@@ -920,3 +920,59 @@ commit and open a PR. after this create a handoff so I can continue working in a
 - **Result:** Committed the default-world fix on `fix/default-world` and opened a pull request into
   `main`. Wrote a handoff for the next session in Claude Code's project memory (outside the repo):
   project state, D3 split of work and agreements, open items and how the user likes to work.
+
+### 2026-12-05 17:43 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+read the handoff
+````
+
+- **Result:** Read the handoff from project memory and checked the repository: PR #15 is merged,
+  so `fix/default-world` is done. Summarised the state and the candidate next tasks; no files
+  changed apart from this log.
+
+### 2026-12-05 17:51 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+do the housekeeping work. before we work on the sugested items, I want to improve the UI forst because the app will need features that will be build on top of the UI, so we need a good UI/UX, so we will chnage some things in the FE first. to do this, I have some GitHub projects with some information in them you can use to create a better design for our app:
+> https://github.com/pbakaus/impeccable
+> https://github.com/VoltAgent/awesome-design-md
+> https://github.com/szilu/ux-designer-skill
+````
+
+- **Result:** Housekeeping: on `main`, pulled, deleted the merged local branches. Studied the three
+  repos and screenshots of the GUI; user chose "restructure, keep the look", a root `DESIGN.md`
+  and vendoring the ux-designer skill (`.claude/skills/ux-designer/`, MIT, registered in AGENTS.md,
+  check_chars and markdownlint). Work continued in the next prompt.
+
+### 2026-12-05 18:13 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+continue
+````
+
+- **Result:** On `feature/ui-shell` (not committed): top navigation (Lab, Saved runs) with an
+  outlined logo (`tools/make_logo.py`); run toolbar above the result with an Options popover;
+  grid fits the window; state survives page changes. Root `DESIGN.md` (tokens, places for
+  Describe / Analysis / Experiment), docs/DESIGN.md section 11 and PLANNING updated; 300 tests pass.
+
+### 2026-12-05 18:35 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+commit and open a PR
+````
+
+- **Result:** Committed the UI restructure, the root `DESIGN.md` and the vendored ux-designer
+  skill on `feature/ui-shell`, pushed it and opened a pull request into `main`.

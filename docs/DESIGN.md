@@ -258,14 +258,17 @@ The full user-facing description is the dataset card, `experiments/DATASET.md`.
 
 ## 11. Graphical interface
 
-Implemented in `cellab.ui` with Streamlit (`app.py`, `components.py`); theme in
-`.streamlit/config.toml`. Designed with the `frontend-design` skill (see `AGENTS.md`).
+Implemented in `cellab.ui` with Streamlit: `app.py` is the entry point (page setup, logo, top
+navigation) and the pages are scripts in `app_pages/` (*Lab*, *Saved runs*); theme in
+`.streamlit/config.toml`. The visual design system (tokens, components, do's and don'ts) is
+[`DESIGN.md`](../DESIGN.md) at the repository root; this section describes behaviour. Designed
+with the `frontend-design` and `ux-designer` skills (see `AGENTS.md`).
 
 **Audience and job.** The team and the evaluators, often on a projector: turn a description into a
 running world and ask questions about it. Legibility from a distance matters more than density.
 
 **Direction: a stained microscope slide.** The subject is literally cells, so the palette comes
-from histology stains rather than from a generic app kit:
+from histology stains rather than from a generic app kit (full token list in `DESIGN.md`):
 
 | Token | Hex | Role |
 | --- | --- | --- |
@@ -276,7 +279,7 @@ from histology stains rather than from a generic app kit:
 | Methylene blue | `#1F5FA6` | the only accent: primary actions, selected controls, focus (white text about 6.5:1). Replaced eosin (`#C2306A`) because a red accent made selections look like errors |
 | Eosin | `#D9467A` | a state colour only (e.g. firing cells), never for interface controls |
 | Orange G / Light Green SF | `#E8A33A` / `#4F9D69` | further state colours (fire, tree) |
-| Graticule | `#7A8094` | hairlines, step numbers, secondary text |
+| Graticule | `#7A8094` | swatch borders; too light for text (secondary text and step numbers use `#5C6178`) |
 
 **Type.** Atkinson Hyperlegible Next (body and headings) and Atkinson Hyperlegible Mono (JSON,
 state symbols), from Google Fonts with system fallbacks. Designed for legibility, with clearly
@@ -285,30 +288,44 @@ distinct digits, which matters for counts read from the back of a room.
 **Layout.**
 
 ```text
-CelLab
-Choose or write a cellular automaton, check it, then run it.
+[CelLab]  Lab | Saved runs                          (top navigation)
 
-1 Automaton                          [ World | Definition | JSON | Saved runs ]
-  [Known automata | Build | JSON]     Game of Life: generation 12 of 50.
-  preset picker / form / JSON editor  +--------------------------------+
-2 Initial world                       |   THE GRID (hero, exact cells, |
-  [Random | Centre cell | Text]       |   hairlines when cells are big)|
-3 Run                                 +--------------------------------+
-  Generations, Keep (all/every k/     Generation  o------------------  (scrubber)
-  last), seed for random rules        Cells per state at generation 12: ...
-  [Run 50 generations] [Continue      Cells per generation: [] alive
-  for 50 generations] [Save run]      (line chart of the non-default states)
+1 Automaton                        Generations [50] [Run 50 generations] [Continue] [Save run] [Options]
+  [Known automata | Build | JSON]  [ World | Definition | JSON ]
+  preset picker / form / JSON      Game of Life                 Generation 12 of 50
+2 Initial world                    +--------------------------------+
+  [Random | Centre cell | Text]    |   THE GRID (hero, exact cells, |
+  shares and seed / state / text   |   hairlines when cells are big)|
+                                   +--------------------------------+
+                                   [Previous] o------------ [Next]   (scrubber)
+                                   [Play] [Skip to the end]   Delay [0.2 s | 0.3 s | ...]
+                                   Cells: [] dead 823  [] alive 377
+                                   (line chart of the non-default states)
 ```
 
-- The left column holds the steps in order; they are a real sequence, so they are numbered (quiet
-  graticule numerals). The right column shows the result, and the grid is its hero.
+- **Shell** (UI restructure, Sprint 3): a top navigation with the logo (glider mark and
+  wordmark, `static/logo.svg`, made by `tools/make_logo.py`) and one page per area. *Lab* is the
+  default page; *Saved runs* lists stored runs. Later areas get their place without another
+  restructure: natural-language input becomes a *Describe* source in step 1, the analysis
+  questions an *Analysis* tab after *World*, the neural-network results an *Experiment* page.
+- **Moving between pages** keeps the Lab as it was: Streamlit forgets the widgets of a page that
+  is not shown, so the choices live in plain session keys and are put back when the Lab opens
+  again (the form is reloaded from its saved values).
+- The left column holds the definition steps in order; they are a real sequence, so they are
+  numbered (quiet numerals). The right column starts with the **run toolbar**, so the main action
+  sits next to its result and above the fold, then shows the result; the grid is its hero and is
+  limited to the window height so the playback controls stay in view at 1440 x 900.
 - **Initial world**: *Random* (a share per non-default state, seed), *Centre cell* (default for 1D
   automata) or *Text* (typed symbols, centred). Each automaton gets its own default world
   (section 5). The World tab previews generation 0 before anything runs.
-- **Run**: generations (up to 10,000 in the GUI; a larger number is explained and blocks *Run*
-  instead of being silently replaced), which generations to keep, a seed shown only
-  for automata with random rules; *Run*, *Continue* (extends the same run) and *Save run* (to
-  `data/runs/`, or `CELLAB_RUNS_DIR`). Saved runs are reopened from the *Saved runs* tab.
+- **Run toolbar**: generations (up to 10,000 in the GUI; a larger number is explained and blocks
+  *Run* instead of being silently replaced); *Run N generations* (the page's one primary button),
+  *Continue* (extends the same run by the same number) and *Save run* (to `data/runs/`, or
+  `CELLAB_RUNS_DIR`). The rarely changed settings sit in an *Options* popover at the end of the
+  row: which generations to keep and, for automata with random rules, their seed.
+- **Saved runs page**: a picker of the stored runs (newest first) and *Open run*, which loads the
+  run and returns to the Lab, where it is shown with the current settings until they change. With
+  no runs, the page says how to make one and links back to the Lab.
 - **Viewer**: the grid drawn as an image with exact state colours (pixel-perfect scaling, no
   blur), embedded in the page as an inline PNG so a fast playback never shows a missing image.
   1D automata are shown as a space-time picture (one row per generation, time downwards), which
@@ -343,8 +360,9 @@ Choose or write a cellular automaton, check it, then run it.
   Elementary automata ask for a rule number instead of a rules table. The form logic
   (`ui/builder.py`) is pure Python and unit-tested; any definition the form can show survives
   definition -> form -> definition unchanged. The left column widens while building.
-- **Visual refinement** (after the Sprint 2 preview): a compact header with a glider mark (the
-  five cells of Life's best-known pattern) beside the wordmark; steps separated by hairlines;
+- **Visual refinement** (after the Sprint 2 preview): the glider mark (the five cells of Life's
+  best-known pattern) beside the wordmark, now the logo in the top navigation; steps separated by
+  hairlines;
   white fields; the World tab's content on a single white **stage** with a hairline border (the
   only framed surface), headed by the automaton name and *Generation g of n*; playback
   controls in one row with the delay as a segmented control; one line that is both legend and
@@ -365,4 +383,4 @@ Choose or write a cellular automaton, check it, then run it.
 | Analysis | All five questions |
 | Scope | Finite, synchronous grids with explicit boundaries; agents/numeric cells only as stretch goals |
 | Stack | Python, NumPy, Streamlit, JSON + npz files, pytest, ruff; PyTorch only for D3 |
-| GUI | Streamlit, "stained slide" theme, steps on the left, result on the right |
+| GUI | Streamlit, "stained slide" theme (`DESIGN.md`), top navigation (Lab, Saved runs), definition steps on the left, run toolbar and result on the right |
