@@ -812,3 +812,84 @@ you can now open a new PR. however, before that, give me 2 JSON files for 2 auto
   50 generations, 6 Nov 2026, 02:27"; shared `run_label`), with tests. Added two new automata in
   `examples/automata/`: a 4-state cyclic automaton (spiral waves) and crystal growth (symmetric
   fractal from a centre cell), validated and simulated. Committed on `fix/e2e-findings`, PR opened.
+
+### 2026-12-05 13:13 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+in this folder I have a python project about celular automata. you can find the general specifications in @"proiect (1).pdf" (delete this file after you read it). read the specifications files, like the claude files and the @README.md so we can get started working on the application. deliverable 1 and 2 are done, so we will work on deliverable 3 after you get on with the project.
+````
+
+- **Pasted:** `proiect (1).pdf`, the official course statement (task, grading, lab schedule with
+  deliverables, 15 example automata); already summarised in `docs/SPECIFICATION.md`.
+- **Result:** Read the PDF (then deleted it, as asked), README, AGENTS/CLAUDE, SPECIFICATION,
+  DESIGN and PLANNING, and the engine/model APIs. No code changed. Noted for D3 (due 11 Dec):
+  PR #13 is merged so the local branch is stale, `experiments/` is empty, torch not installed.
+
+### 2026-12-05 13:28 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+I don't have experience with NN or RL, but I have 2 teammates that worked with this. from what my teacher told we, we should chose the easier option between NN and RL, and he sugested we use Kagel (or how it is called) and the experiment can be based on "predicting" what the n'th state of the automata will be, but without having to go through every state untill the n'th one, or something like this. my teammate told me I should give him a big and well formed dataset so that he can use. what can you tell me about this and what should we implement for deliverable 3 out of this information?
+````
+
+- **Result:** Explained Kaggle and the "predict generation t+n directly" NN task (supervised CNN,
+  receptive-field limit, Rule 30 link). Proposed our part of D3: a seeded generator writing full
+  trajectories per automaton (.npz + metadata + splits + dataset card), sanity checks and a loader;
+  teammate trains on Kaggle. Open: confirm automata, grid size, length. No code changed.
+
+### 2026-12-05 14:57 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+one side question before we proceed: start the application so I can showcase it to my teammates.
+````
+
+- **Result:** Started the Streamlit GUI in the background (`streamlit run src/cellab/ui/app.py`,
+  headless, port 8501); health check OK at <http://localhost:8501>. No code changed.
+
+### 2026-12-05 16:05 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+you can stop the app now. my teammate approved the dimensions. the only thing it told me is something about the given matrix data to be as a 1 dimensional vector and not 2 dimensional. what can you tell me about that?
+````
+
+- **Result:** Stopped the Streamlit app. Explained flattening grids to 1D vectors (lossless reshape,
+  MLP vs CNN trade-off, per-cell patch alternative, one-hot). Proposed: store 2D, loader offers a
+  flat view. Open: ask teammate which layout/library they use. No code changed.
+
+### 2026-12-05 16:20 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+go with your recommendation. he talked about flattening and .npz is good for him. we can now go to creating the files we need. we must also have some documentation for the dataset so my teamamtes know what it is, how to use, what to do with it, and what they must provide back so we can integrate it into the application. one wxtra question, first: the JSON for the cyclic automata that I was given in my last session for deliverable 2, tested in app, didn't produce any cyclic behavior from my tests. the behaviour was more like a single color dominated the others and covered the entire board. what is with this behaviour? it is important because you told me we will include the cyclic automata in our dataset.
+````
+
+- **Result:** Cyclic CA: rules are correct; the GUI's default world (70% `zero`) freezes it into one
+  state, while equal shares give spirals and period-8 cycles (dataset uses equal shares). On branch
+  `feature/d3-dataset`: `experiments/` generator, NumPy loader, baselines, `DATASET.md`, sample,
+  tests, Voter example; full dataset built (78 MB). Docs updated. Open: fix GUI default world.
+
+### 2026-12-05 17:04 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+commit and open a PR. we don't need to upload anything to Kaggle since they will have the scripts and documentation from GitHub, so they have all the necessary information they need.
+````
+
+- **Result:** `DATASET.md` now says teammates build the dataset themselves (locally, or inside a
+  Kaggle notebook by cloning the repo) instead of receiving an upload. Committed the D3 dataset
+  work on `feature/d3-dataset` and opened a pull request into `main`.

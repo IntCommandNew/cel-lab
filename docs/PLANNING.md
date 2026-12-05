@@ -83,9 +83,12 @@ Built in chunks; each chunk ends with passing tests and is checked before the ne
 *By L11 (11 Dec):*
 
 - [ ] Probabilistic rules with seeded RNG (stochastic Forest Fire / SIR)
-- [ ] Dataset generator script (`experiments/`), seeded and documented; sample committed
+- [x] Dataset generator script (`experiments/`), seeded and documented; sample committed
+      (`make_dataset.py`, loader `cellab_dataset.py`, `baselines.py`, card `DATASET.md`;
+      6 automata x 3000 runs x 64 steps, including Voter, added as an example)
 - [ ] NN experiment: CNN learns transition rule; baselines; per-cell / per-grid / rollout metrics
 - [ ] Optional Q/A dataset from the analysis engine (stabilises? period?) + classifier
+      (labels done: `cycle_start` / `cycle_period` per run in the dataset; classifier open)
 - [ ] Experiment report `docs/EXPERIMENTS.md` (setup, results, conclusions)
 
 ## Sprint 4 - Natural-language parsing (due L13, 8 Jan 2027)

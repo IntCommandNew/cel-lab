@@ -1,0 +1,341 @@
+{
+  "name": "CelLab cellular automata trajectories",
+  "format_version": 1,
+  "created": "2026-12-05T14:44:26+00:00",
+  "generator": "experiments/make_dataset.py",
+  "command": "python experiments/make_dataset.py --runs 20 --steps 16 --qa-limit 128 --out experiments/sample --jobs 1",
+  "base_seed": 2026,
+  "runs_per_automaton": 20,
+  "steps": 16,
+  "qa_limit": 128,
+  "splits": [
+    "train",
+    "val",
+    "test"
+  ],
+  "split_shares": [
+    0.8,
+    0.1,
+    0.1
+  ],
+  "seconds_to_build": 3.8,
+  "automata": [
+    {
+      "id": "game-of-life",
+      "name": "Game of Life",
+      "file": "game-of-life.npz",
+      "definition_file": "game-of-life.json",
+      "states": [
+        "dead",
+        "alive"
+      ],
+      "colors": [
+        "#F3F5F8",
+        "#2E2A5C"
+      ],
+      "default_state": "dead",
+      "neighborhood": {
+        "type": "moore",
+        "radius": 1
+      },
+      "boundary": "wrap",
+      "height": 32,
+      "width": 32,
+      "trajectories_shape": [
+        20,
+        17,
+        32,
+        32
+      ],
+      "start": {
+        "non_default_share": [
+          0.05,
+          0.6
+        ],
+        "split_between_states": "equal"
+      },
+      "duplicate_starts_redrawn": 0,
+      "summary": {
+        "runs_per_split": {
+          "train": 16,
+          "val": 2,
+          "test": 2
+        },
+        "share_stable_within_limit": 0.0,
+        "share_cycling_within_limit": 0.2,
+        "share_repeating_within_stored_steps": 0.0,
+        "median_cycle_start": 106.5,
+        "cycle_periods": {
+          "2": 4
+        },
+        "qa_limit": 128
+      },
+      "sha256": "bc49931961b488a28c4c74095b2efafea0341baa56205d6135e166ca9f0bba76"
+    },
+    {
+      "id": "brians-brain",
+      "name": "Brian's Brain",
+      "file": "brians-brain.npz",
+      "definition_file": "brians-brain.json",
+      "states": [
+        "off",
+        "firing",
+        "dying"
+      ],
+      "colors": [
+        "#F3F5F8",
+        "#D9467A",
+        "#8E86C9"
+      ],
+      "default_state": "off",
+      "neighborhood": {
+        "type": "moore",
+        "radius": 1
+      },
+      "boundary": "wrap",
+      "height": 32,
+      "width": 32,
+      "trajectories_shape": [
+        20,
+        17,
+        32,
+        32
+      ],
+      "start": {
+        "non_default_share": [
+          0.05,
+          0.5
+        ],
+        "split_between_states": "random"
+      },
+      "duplicate_starts_redrawn": 0,
+      "summary": {
+        "runs_per_split": {
+          "train": 16,
+          "val": 2,
+          "test": 2
+        },
+        "share_stable_within_limit": 0.1,
+        "share_cycling_within_limit": 0.7,
+        "share_repeating_within_stored_steps": 0.05,
+        "median_cycle_start": 39.5,
+        "cycle_periods": {
+          "1": 2,
+          "32": 12
+        },
+        "qa_limit": 128
+      },
+      "sha256": "8cebbaa3121dba5a883ce2f92db689f62f8aa4f7f436702d013f67783bcd230f"
+    },
+    {
+      "id": "cyclic-4",
+      "name": "Cyclic automaton (4 states)",
+      "file": "cyclic-4.npz",
+      "definition_file": "cyclic-4.json",
+      "states": [
+        "zero",
+        "one",
+        "two",
+        "three"
+      ],
+      "colors": [
+        "#2E2A5C",
+        "#D9467A",
+        "#E8A33A",
+        "#4F9D69"
+      ],
+      "default_state": "zero",
+      "neighborhood": {
+        "type": "moore",
+        "radius": 1
+      },
+      "boundary": "wrap",
+      "height": 32,
+      "width": 32,
+      "trajectories_shape": [
+        20,
+        17,
+        32,
+        32
+      ],
+      "start": {
+        "non_default_share": [
+          0.7,
+          0.8
+        ],
+        "split_between_states": "equal"
+      },
+      "duplicate_starts_redrawn": 0,
+      "summary": {
+        "runs_per_split": {
+          "train": 16,
+          "val": 2,
+          "test": 2
+        },
+        "share_stable_within_limit": 0.0,
+        "share_cycling_within_limit": 0.8,
+        "share_repeating_within_stored_steps": 0.0,
+        "median_cycle_start": 82.5,
+        "cycle_periods": {
+          "8": 16
+        },
+        "qa_limit": 128
+      },
+      "sha256": "e4c1dc5204ffdffd060d1e0d3b34193f2091dddfc4e5f0eeeb626ef22306f8b4"
+    },
+    {
+      "id": "voter",
+      "name": "Voter model",
+      "file": "voter.npz",
+      "definition_file": "voter.json",
+      "states": [
+        "a",
+        "b"
+      ],
+      "colors": [
+        "#1F5FA6",
+        "#E8A33A"
+      ],
+      "default_state": "a",
+      "neighborhood": {
+        "type": "moore",
+        "radius": 1
+      },
+      "boundary": "wrap",
+      "height": 32,
+      "width": 32,
+      "trajectories_shape": [
+        20,
+        17,
+        32,
+        32
+      ],
+      "start": {
+        "non_default_share": [
+          0.3,
+          0.7
+        ],
+        "split_between_states": "equal"
+      },
+      "duplicate_starts_redrawn": 0,
+      "summary": {
+        "runs_per_split": {
+          "train": 16,
+          "val": 2,
+          "test": 2
+        },
+        "share_stable_within_limit": 1.0,
+        "share_cycling_within_limit": 1.0,
+        "share_repeating_within_stored_steps": 0.7,
+        "median_cycle_start": 12.5,
+        "cycle_periods": {
+          "1": 20
+        },
+        "qa_limit": 128
+      },
+      "sha256": "8c16282399f72ce586d9c4bfa342c3da9690479a70d6ed1ab9fd70ed3dfa7231"
+    },
+    {
+      "id": "crystal-growth",
+      "name": "Crystal growth",
+      "file": "crystal-growth.npz",
+      "definition_file": "crystal-growth.json",
+      "states": [
+        "empty",
+        "crystal"
+      ],
+      "colors": [
+        "#F3F5F8",
+        "#1F5FA6"
+      ],
+      "default_state": "empty",
+      "neighborhood": {
+        "type": "von_neumann",
+        "radius": 1
+      },
+      "boundary": "wrap",
+      "height": 32,
+      "width": 32,
+      "trajectories_shape": [
+        20,
+        17,
+        32,
+        32
+      ],
+      "start": {
+        "non_default_share": [
+          0.005,
+          0.05
+        ],
+        "split_between_states": "equal"
+      },
+      "duplicate_starts_redrawn": 0,
+      "summary": {
+        "runs_per_split": {
+          "train": 16,
+          "val": 2,
+          "test": 2
+        },
+        "share_stable_within_limit": 1.0,
+        "share_cycling_within_limit": 1.0,
+        "share_repeating_within_stored_steps": 0.85,
+        "median_cycle_start": 11.0,
+        "cycle_periods": {
+          "1": 20
+        },
+        "qa_limit": 128
+      },
+      "sha256": "09c7ce6792284584b55e07cf39bafc597fe291f77edae5a1df4f519886bff3a7"
+    },
+    {
+      "id": "rule-30",
+      "name": "Rule 30",
+      "file": "rule-30.npz",
+      "definition_file": "rule-30.json",
+      "states": [
+        "dead",
+        "alive"
+      ],
+      "colors": [
+        "#F3F5F8",
+        "#2E2A5C"
+      ],
+      "default_state": "dead",
+      "neighborhood": {
+        "type": "elementary",
+        "radius": 1
+      },
+      "boundary": "wrap",
+      "height": 1,
+      "width": 128,
+      "trajectories_shape": [
+        20,
+        17,
+        1,
+        128
+      ],
+      "start": {
+        "non_default_share": [
+          0.1,
+          0.9
+        ],
+        "split_between_states": "equal"
+      },
+      "duplicate_starts_redrawn": 0,
+      "summary": {
+        "runs_per_split": {
+          "train": 16,
+          "val": 2,
+          "test": 2
+        },
+        "share_stable_within_limit": 0.0,
+        "share_cycling_within_limit": 0.0,
+        "share_repeating_within_stored_steps": 0.0,
+        "median_cycle_start": null,
+        "cycle_periods": {},
+        "qa_limit": 128
+      },
+      "sha256": "4af60ec5e166ff63b6e9f3ebfe992228ccd1214b02ad2734e555d95cb2b68b21"
+    }
+  ]
+}

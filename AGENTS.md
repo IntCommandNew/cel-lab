@@ -64,6 +64,7 @@ ruff check . && ruff format .            # lint + format
 python tools/check_chars.py              # character rules (see below)
 npx markdownlint-cli2 "**/*.md" "#.venv"  # Markdown lint (needs Node.js; same rules as VS Code)
 streamlit run src/cellab/ui/app.py       # GUI
+python experiments/make_dataset.py       # D3 dataset -> data/datasets/cellab-d3 (~6 min)
 ```
 
 ## Layout

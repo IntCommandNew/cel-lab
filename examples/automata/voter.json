@@ -1,0 +1,15 @@
+{
+  "name": "Voter model",
+  "description": "Every cell holds opinion A or B and adopts the majority opinion of its eight neighbours; on a 4 to 4 tie it keeps its own. From a random start, opinions clump into regions whose borders smooth out and then freeze.",
+  "grid": { "width": 60, "height": 45, "boundary": "wrap" },
+  "states": [
+    { "name": "a", "symbol": "A", "color": "#1F5FA6" },
+    { "name": "b", "symbol": "B", "color": "#E8A33A" }
+  ],
+  "default_state": "a",
+  "neighborhood": { "type": "moore", "radius": 1 },
+  "rules": [
+    { "from": "a", "to": "b", "when": { "count": "b", "ge": 5 } },
+    { "from": "b", "to": "a", "when": { "count": "a", "ge": 5 } }
+  ]
+}

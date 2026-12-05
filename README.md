@@ -9,7 +9,7 @@ every generation and answers questions about its behaviour.
 > models.** Natural language is interpreted with deterministic rules, regular expressions and
 > templates only.
 
-**Status:** in development - currently in **Sprint 2** (see [planning](docs/PLANNING.md)).
+**Status:** in development - currently in **Sprint 3** (see [planning](docs/PLANNING.md)).
 
 ## Team
 
@@ -136,6 +136,8 @@ pip install -e ".[dev,ml]"     # ... plus PyTorch for the NN experiment
 
 ```bash
 streamlit run src/cellab/ui/app.py   # start the graphical interface
+python experiments/make_dataset.py   # build the Deliverable 3 dataset (experiments/DATASET.md)
+python experiments/baselines.py      # score the trivial baselines on it
 python -m pytest                     # run the test suite
 ruff check . && ruff format .        # lint and format
 python tools/check_chars.py          # character rules (keyboard characters only in code/Markdown)

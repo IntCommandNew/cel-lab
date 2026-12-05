@@ -36,6 +36,7 @@ packages = ["src/cellab"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]  # lets tests import the experiments/ scripts
 addopts = "-q"
 filterwarnings = [
     # raised inside Streamlit's chart code with pandas 3.1, not by CelLab
@@ -49,3 +50,6 @@ src = ["src", "tests", "experiments"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["cellab", "experiments"]
