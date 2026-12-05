@@ -1122,3 +1122,69 @@ commit and open the PR
 
 - **Result:** Committed chunks 4-6 (saved answers, Analysis tab, docs) on
   `feature/analysis-storage`, pushed it and opened a pull request into `main`.
+
+### 2026-12-05 21:00 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+merged. update the handoff so that the next thing I will work on in the new session will be an option to draw the state directly on the grid, besides beeing able to input the state as text or random values.
+````
+
+- **Result:** PR #18 merged; switched to `main`, pulled, deleted `feature/analysis-storage`.
+  Updated the handoff (Claude Code's project memory, outside the repo): next session adds a
+  *Draw* option for the initial world (paint states on the grid). This entry waits
+  uncommitted on `main` until the next branch.
+
+### 2026-12-05 21:06 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+read the handoff
+````
+
+- **Result:** Read the handoff and summarised it: next task is a *Draw* option for the initial
+  world (paint states on the grid). No files changed besides this log.
+
+### 2026-12-05 21:12 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yes. also, store the drawing as text symbols.
+````
+
+- **Result:** Created `feature/draw-world`. Compared the two widget options for drawing (custom
+  canvas component vs Altair heatmap with click selection) and recommended the canvas component;
+  decided that a drawing is stored as text symbols. Nothing built yet, waiting for the go-ahead.
+
+### 2026-12-05 21:22 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yes
+````
+
+- **Result:** Added the *Draw* initial world: custom component `src/cellab/ui/draw_widget.py`
+  (drag or keyboard painting, brush swatches), Clear / Start from, `apply_stroke` and helpers in
+  `run_logic.py`; drawings are stored as text symbols shared with *Text*. 8 new tests (379 pass);
+  checked in Chrome at 1440 and 390 px; DESIGN.md, docs/DESIGN.md, PLANNING, README updated.
+
+### 2026-12-05 23:30 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+commit and open the PR, then update the handoff.
+````
+
+- **Result:** Committed the *Draw* initial world (with the pending PROMPTS.md entries) on
+  `feature/draw-world`, pushed it and opened a pull request into `main`. Updated the handoff
+  (Claude Code's project memory, outside the repo).

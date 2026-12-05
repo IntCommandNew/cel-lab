@@ -14,18 +14,24 @@ from cellab.engine import (
     RunSettings,
     SimulationError,
     WorldError,
+    empty_world,
     needs_rng,
     simulate,
+    world_from_text,
 )
 from cellab.model import Automaton
 from cellab.storage import DEFAULT_ROOT, StorageError, list_runs, load_run, save_run
 from cellab.ui.components import swatch
+from cellab.ui.draw_widget import draw_widget
 from cellab.ui.run_logic import (
     DEFAULT_PLAY_DELAY,
     PLAY_DELAYS,
+    apply_stroke,
     build_world,
     chart_colors,
     default_world,
+    drawing_text,
+    drawing_world,
     generations_label,
     neighbour_view,
     next_view,
@@ -35,7 +41,7 @@ from cellab.ui.run_logic import (
     space_time,
 )
 
-WORLD_KINDS = {"random": "Random", "centre": "Centre cell", "text": "Text"}
+WORLD_KINDS = {"random": "Random", "centre": "Centre cell", "text": "Text", "draw": "Draw"}
 HISTORY = {"all": "Every generation", "every": "Every k-th", "final": "Only the last"}
 MAX_GUI_GENERATIONS = 10_000
 
@@ -77,6 +83,135 @@ def runs_root() -> str:
 # --- step 2: initial world ------------------------------------------------------------------
 
 
+def _default_shares(automaton: Automaton, default: dict) -> dict[str, float]:
+    others = [s for s in automaton.state_names if s != automaton.default_state]
+    return default.get("probabilities") or dict.fromkeys(
+        others, round(0.3 / max(len(others), 1), 3)
+    )
+
+
+def _centre_state(automaton: Automaton, default: dict) -> str:
+    """The centre cell's state: the saved choice if still valid, else the suggested one."""
+    ss = st.session_state
+    names = [s for s in automaton.state_names if s != automaton.default_state]
+    names = names or [automaton.default_state]
+    first = default["state"] if default.get("state") in names else names[-1]
+    if ss.get("_saved_w_centre") not in names:
+        ss["_saved_w_centre"] = first
+    return first
+
+
+def _saved_setting(automaton: Automaton, kind: str, default: dict) -> dict:
+    """The Random or Centre cell setting as last entered, also when its widgets are hidden."""
+    ss = st.session_state
+    if kind == "random":
+        shares = _default_shares(automaton, default)
+        probabilities = {n: ss.get(f"_saved_w_p_{n}", float(v)) for n, v in shares.items()}
+        seed = int(ss.get("_saved_w_seed", default.get("seed", 1)))
+        return {"kind": "random", "probabilities": probabilities, "seed": seed}
+    _centre_state(automaton, default)
+    return {"kind": "centre", "state": ss["_saved_w_centre"]}
+
+
+# --- Draw: the drawing is the Text option's text, kept as the whole grid of symbols ----------
+
+DRAW_KEY = "w_draw"  # the drawing widget's state: the chosen brush and the last stroke
+START_FROM = {"empty": "Empty world", "random": "Random world", "centre": "Centre cell"}
+
+
+def _set_drawing(automaton: Automaton, world: np.ndarray) -> None:
+    st.session_state["_saved_w_text"] = drawing_text(automaton, world)
+
+
+def _on_stroke(automaton: Automaton) -> None:
+    ss = st.session_state
+    stroke = ss[DRAW_KEY].stroke
+    if not stroke:
+        return
+    ss["_saved_w_text"] = apply_stroke(automaton, ss.get("_saved_w_text", ""), stroke)
+    ss["_draw_ack"] = max(ss.get("_draw_ack", 0), int(stroke.get("seq", 0)))
+
+
+def _start_drawing_from(automaton: Automaton, default: dict) -> None:
+    choice = st.session_state.get("w_draw_from")
+    if choice == "empty":
+        world = empty_world(automaton)
+    elif choice in ("random", "centre"):
+        world = build_world(automaton, _saved_setting(automaton, choice, default))
+    else:
+        return
+    _set_drawing(automaton, world)
+    st.session_state.draw_edit = True
+
+
+def _clear_drawing(automaton: Automaton) -> None:
+    _set_drawing(automaton, empty_world(automaton))
+    st.session_state.draw_edit = True
+
+
+def _edit_drawing() -> None:
+    st.session_state.draw_edit = True
+    show_world_tab()
+
+
+def _draw_section(automaton: Automaton, default: dict) -> str:
+    """Step 2 for Draw: hints and the button back to the canvas; returns the drawing's text."""
+    ss = st.session_state
+    text = ss["_saved_w_text"]
+    world = drawing_world(automaton, text)
+    if text.strip():
+        try:
+            world_from_text(automaton, text)
+        except WorldError:
+            st.warning(
+                "The text world could not be read, so the drawing starts from an empty world. "
+                "Painting replaces the text."
+            )
+    st.caption(
+        "Paint on the grid in the World tab: drag to paint, or use the keyboard (arrow keys "
+        "move, Space paints). The drawing is kept as text, so the Text option shows it too."
+    )
+    return drawing_text(automaton, world)
+
+
+def draw_stage(automaton: Automaton, world: np.ndarray, default: dict | None = None) -> None:
+    """The drawing widget on the stage, with Clear and Start from below it."""
+    ss = st.session_state
+    default = default or default_world(automaton)
+    names = automaton.state_names
+    others = [i for i, n in enumerate(names) if n != automaton.default_state]
+    brush = (ss.get(DRAW_KEY) or {}).get("brush")
+    if not isinstance(brush, int) or not 0 <= brush < len(names):
+        brush = others[0] if others else 0
+    draw_widget(
+        automaton,
+        world,
+        brush,
+        ss.get("_draw_ack", 0),
+        key=DRAW_KEY,
+        on_stroke=lambda: _on_stroke(automaton),
+        on_brush=lambda: None,
+    )
+    with st.container(horizontal=True, vertical_alignment="center"):
+        st.button(
+            "Clear",
+            icon=":material/ink_eraser:",
+            help=f"Set every cell to {automaton.default_state}.",
+            on_click=_clear_drawing,
+            args=(automaton,),
+        )
+        st.menu_button(
+            "Start from",
+            list(START_FROM),
+            format_func=START_FROM.get,
+            key="w_draw_from",
+            help="Replace the drawing with another initial world (Random and Centre cell use "
+            "their current settings), then paint on it.",
+            on_click=_start_drawing_from,
+            args=(automaton, default),
+        )
+
+
 def world_section(automaton: Automaton) -> tuple[np.ndarray | None, dict]:
     """Draw the initial-world settings; return generation 0 (None if invalid) and the setting."""
     ss = st.session_state
@@ -93,10 +228,9 @@ def world_section(automaton: Automaton) -> tuple[np.ndarray | None, dict]:
     )
     others = [s for s in automaton.state_names if s != automaton.default_state]
     setting: dict = {"kind": kind}
+    ss.setdefault("_saved_w_text", default.get("text", ""))  # shared by Text and Draw
     if kind == "random":
-        shares = default.get("probabilities") or dict.fromkeys(
-            others, round(0.3 / max(len(others), 1), 3)
-        )
+        shares = _default_shares(automaton, default)
         with st.container(horizontal=True):
             probabilities = {}
             for name in others:
@@ -119,11 +253,11 @@ def world_section(automaton: Automaton) -> tuple[np.ndarray | None, dict]:
         setting |= {"probabilities": probabilities, "seed": int(seed)}
     elif kind == "centre":
         names = others or [automaton.default_state]
-        first = default["state"] if default.get("state") in names else names[-1]
-        if ss.get("_saved_w_centre") not in names:
-            ss["_saved_w_centre"] = first
+        first = _centre_state(automaton, default)
         state = st.selectbox("State of the centre cell", names, **keep("w_centre", first))
         setting["state"] = state
+    elif kind == "draw":
+        setting["text"] = _draw_section(automaton, default)
     else:
         symbols = ", ".join(f"{s.symbol} {s.name}" for s in automaton.states)
         text = st.text_area(
@@ -234,6 +368,7 @@ def _run_buttons(
                 with st.spinner("Running..."):
                     ss.run = simulate(automaton, world, generations, settings, setting)
                 ss.run_context = (automaton, setting)
+                ss.draw_edit = False
                 stop_playback()
                 show_world_tab()
                 ss.view_gen = None  # show the last generation
@@ -474,7 +609,8 @@ def world_tab(
 ) -> None:
     ss = st.session_state
     ss.setdefault("play_state", "stopped")
-    if not showing_run(automaton, setting):
+    drawing = setting is not None and setting.get("kind") == "draw"
+    if not showing_run(automaton, setting) or (drawing and ss.get("draw_edit")):
         stop_playback()
         if automaton is None or preview is None:
             st.markdown("The world appears here once the automaton and initial world are valid.")
@@ -484,7 +620,10 @@ def world_tab(
                 _stage_head(automaton.name, "Initial world, not run yet")
             else:
                 _stage_head(automaton.name, "Initial world for the current settings")
-            show_grid(automaton, preview, alt=f"Initial world of {automaton.name}")
+            if drawing:
+                draw_stage(automaton, preview)
+            else:
+                show_grid(automaton, preview, alt=f"Initial world of {automaton.name}")
             _counts_line(automaton, np.bincount(preview.ravel(), minlength=len(automaton.states)))
         if ss.get("run") is not None:
             st.caption(
@@ -503,6 +642,8 @@ def world_tab(
     delay = ss.get("_saved_play_delay", DEFAULT_PLAY_DELAY)
     with st.container(key="stage"):
         st.fragment(_player, run_every=delay if ss.play_state == "playing" else None)()
+    if drawing:
+        st.button("Edit the drawing", icon=":material/brush:", on_click=_edit_drawing)
     _population_chart(run)
     if not run.is_deterministic and run.settings.history != "all":
         st.caption("This automaton has random rules, so only the stored generations can be shown.")

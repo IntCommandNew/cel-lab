@@ -5,6 +5,10 @@ A world setting is a plain dict, also stored with saved runs as their `world_sou
     {"kind": "random", "probabilities": {"alive": 0.3}, "seed": 1}
     {"kind": "centre", "state": "alive"}
     {"kind": "text", "text": ". # .\\n. # .\\n. # ."}
+    {"kind": "draw", "text": ".#.\\n.#.\\n.#."}  (painted on the grid: the whole grid as symbols)
+
+Text and Draw share their text: a drawing is stored as rows of state symbols, so a saved run's
+`world_source` stays readable and the Text option shows (and edits) what was drawn.
 """
 
 from __future__ import annotations
@@ -16,6 +20,7 @@ import numpy as np
 from PIL import Image
 
 from cellab.engine import Run, centre_cell, empty_world, random_world, world_from_text
+from cellab.engine.world import WorldError, world_to_text
 from cellab.model import Automaton
 
 MAX_IMAGE_PX = 720  # widest grid image, in pixels
@@ -46,7 +51,49 @@ def build_world(automaton: Automaton, setting: dict) -> np.ndarray:
         return centre_cell(automaton, setting["state"])
     if kind == "text":
         return world_from_text(automaton, setting.get("text", ""))
+    if kind == "draw":
+        return drawing_world(automaton, setting.get("text", ""))
     return empty_world(automaton)
+
+
+# --- drawing --------------------------------------------------------------------------------
+
+
+def drawing_world(automaton: Automaton, text: str) -> np.ndarray:
+    """The world a drawing starts from: the text world (a pattern smaller than the grid is
+    centred, as for Text), or the empty world when the text is empty or cannot be read."""
+    if not text.strip():
+        return empty_world(automaton)
+    try:
+        return world_from_text(automaton, text)
+    except WorldError:
+        return empty_world(automaton)
+
+
+def drawing_text(automaton: Automaton, world: np.ndarray) -> str:
+    """The whole grid as symbols, one row per line; no spaces, so big grids stay compact."""
+    return world_to_text(automaton, world, sep="")
+
+
+def paint(world: np.ndarray, cells, state: int) -> np.ndarray:
+    """A copy of `world` with the given cells (flat indices, row by row) set to `state`.
+    Cells outside the grid are ignored: the browser may send a stale stroke after a resize."""
+    out = world.copy()
+    flat = np.asarray(list(cells), dtype=np.int64)
+    flat = flat[(flat >= 0) & (flat < out.size)]
+    if 0 <= state < 256:
+        out.ravel()[flat] = state
+    return out
+
+
+def apply_stroke(automaton: Automaton, text: str, stroke: dict) -> str:
+    """The drawing's text after one stroke from the drawing widget: {"state": i, "cells": [...]}.
+    A stroke with an unknown state changes nothing."""
+    state = stroke.get("state")
+    if not isinstance(state, int) or not 0 <= state < len(automaton.states):
+        return text
+    world = paint(drawing_world(automaton, text), stroke.get("cells") or [], state)
+    return drawing_text(automaton, world)
 
 
 def _rgb(color: str) -> tuple[int, int, int]:

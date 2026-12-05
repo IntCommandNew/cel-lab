@@ -82,6 +82,8 @@ Built in chunks; each chunk ends with passing tests and is checked before the ne
         grid fits the window, places reserved for Describe / Analysis / Experiment; `DESIGN.md`
   - [x] Analysis form (*Analysis* tab): question picker, inputs, answers with status badges,
         "Show generation g", earlier answers saved with the run; `AppTest` tests
+  - [x] *Draw* initial world: paint states on the grid (drag or keyboard), stored as text
+        symbols shared with *Text*; custom component `ui/draw_widget.py`
 - [ ] More automata: Cyclic CA, Forest Fire, Voter, Crystal growth, SIR (deterministic)
 
 *By L11 (11 Dec):*

@@ -178,7 +178,7 @@ Errors, warnings and success messages use Streamlit's alert colours (`st.error`,
   [Known automata | Build | JSON]     World | Analysis | Definition | JSON
   picker / form / JSON editor         +-------------------------------------------+
 2 Initial world                       | Game of Life             Generation 12 of 50|
-  [Random | Centre cell | Text]       |               THE GRID                    |
+  [Random|Centre cell|Text|Draw]      |               THE GRID                    |
   shares, seed / state / text         | [Previous] ----o---------------- [Next]   |
                                       | [Play] [Skip to the end]      Delay [...] |
                                       | Cells: [] dead 823  [] alive 377          |
@@ -220,6 +220,11 @@ except Streamlit's own.
   select boxes for longer lists.
 - **Stage**: the World tab's content on white, headed by the automaton name and the generation
   status; it holds the grid, the playback controls and the counts line.
+- **Drawing surface** (*Draw* initial world): replaces the grid on the stage. Above it one
+  swatch button per state (swatch, name, number key); the brush in use is pressed (accent
+  border, bold). The grid has the viewer's exact colours and hairlines; the keyboard cursor is a
+  2px accent outline with a white halo, and a line under the grid names the cursor's cell for
+  screen readers. *Clear* and *Start from* (a menu button) sit under it, then the counts line.
 - **Counts line**: legend and counts in one: swatch in the real cell colour, state name, number.
 - **Population chart**: Altair, page font, no own legend (the counts line is the legend), state
   colours.

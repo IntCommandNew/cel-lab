@@ -139,6 +139,10 @@ user).
   state), from an explicit `seed`.
 - **Centre cell:** the default world with one cell of a chosen state at `(height // 2,
   width // 2)`, e.g. Rule 30's starting row.
+- **Drawn:** states painted on the grid in the GUI. A drawing is stored like a manual world, as
+  rows of state symbols - always the whole grid, without spaces - so a saved run's `world_source`
+  (`{"kind": "draw", "text": ...}`) stays readable and loads with the same text parser. The GUI's
+  *Text* and *Draw* options share this text: each shows (and edits) what the other made.
 - **Patterns:** named patterns (single centre cell, glider, blinker, ...) placed at coordinates on
   top of a background (default state or random).
 - Combinable: generate, then edit by hand. The result must match the grid size and declared states.
@@ -325,7 +329,7 @@ distinct digits, which matters for counts read from the back of a room.
   [Known automata | Build | JSON]  [ World | Analysis | Definition | JSON ]
   preset picker / form / JSON      Game of Life                 Generation 12 of 50
 2 Initial world                    +--------------------------------+
-  [Random | Centre cell | Text]    |   THE GRID (hero, exact cells, |
+  [Random|Centre cell|Text|Draw]   |   THE GRID (hero, exact cells, |
   shares and seed / state / text   |   hairlines when cells are big)|
                                    +--------------------------------+
                                    [Previous] o------------ [Next]   (scrubber)
@@ -348,8 +352,18 @@ distinct digits, which matters for counts read from the back of a room.
   sits next to its result and above the fold, then shows the result; the grid is its hero and is
   limited to the window height so the playback controls stay in view at 1440 x 900.
 - **Initial world**: *Random* (a share per non-default state, seed), *Centre cell* (default for 1D
-  automata) or *Text* (typed symbols, centred). Each automaton gets its own default world
-  (section 5). The World tab previews generation 0 before anything runs.
+  automata), *Text* (typed symbols, centred) or *Draw* (painted on the grid). Each automaton gets
+  its own default world (section 5). The World tab previews generation 0 before anything runs.
+- **Draw**: the World tab's stage becomes the drawing surface (`ui/draw_widget.py`, a custom
+  component with inline HTML/JS, `st.components.v2`, no build step; Streamlit has no
+  paint-on-a-grid widget). One swatch button per state picks the brush; dragging paints every cell
+  the pointer crosses; the keyboard works too (arrow keys move a cursor, Space paints, Shift with
+  an arrow paints while moving, 1-9 choose the state). *Clear* sets every cell to the default
+  state; *Start from* copies the Random or Centre cell world (with their current settings) into
+  the drawing. A stroke reaches Python when the pointer is released; what it does is
+  `run_logic.apply_stroke`, plain Python with tests (AppTest cannot run the component's
+  JavaScript). Cells are whole pixels sized to fit the column, so hairlines stay crisp. After
+  *Run* the stage shows the run; *Edit the drawing* under it brings the drawing back.
 - **Run toolbar**: generations (up to 10,000 in the GUI; a larger number is explained and blocks
   *Run* instead of being silently replaced); *Run N generations* (the page's one primary button),
   *Continue* (extends the same run by the same number) and *Save run* (to `data/runs/`, or
