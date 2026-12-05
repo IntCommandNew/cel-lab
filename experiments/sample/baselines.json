@@ -1,0 +1,499 @@
+{
+  "dataset": {
+    "format_version": 1,
+    "base_seed": 2026,
+    "created": "2026-12-05T14:44:26+00:00",
+    "steps": 16
+  },
+  "split": "test",
+  "models": {
+    "copy": {
+      "description": "generation t + n predicted to equal generation t"
+    },
+    "majority": {
+      "description": "every cell predicted as the most common training target"
+    }
+  },
+  "results": [
+    {
+      "automaton": "game-of-life",
+      "model": "copy",
+      "n": 1,
+      "pairs": 32,
+      "cell_accuracy": 0.7959,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "game-of-life",
+      "model": "majority",
+      "n": 1,
+      "pairs": 32,
+      "cell_accuracy": 0.7839,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "game-of-life",
+      "model": "copy",
+      "n": 2,
+      "pairs": 30,
+      "cell_accuracy": 0.7366,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "game-of-life",
+      "model": "majority",
+      "n": 2,
+      "pairs": 30,
+      "cell_accuracy": 0.788,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "game-of-life",
+      "model": "copy",
+      "n": 4,
+      "pairs": 26,
+      "cell_accuracy": 0.6992,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "game-of-life",
+      "model": "majority",
+      "n": 4,
+      "pairs": 26,
+      "cell_accuracy": 0.7944,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "game-of-life",
+      "model": "copy",
+      "n": 8,
+      "pairs": 18,
+      "cell_accuracy": 0.6698,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "game-of-life",
+      "model": "majority",
+      "n": 8,
+      "pairs": 18,
+      "cell_accuracy": 0.8037,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "game-of-life",
+      "model": "copy",
+      "n": 16,
+      "pairs": 2,
+      "cell_accuracy": 0.583,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "game-of-life",
+      "model": "majority",
+      "n": 16,
+      "pairs": 2,
+      "cell_accuracy": 0.8306,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "brians-brain",
+      "model": "copy",
+      "n": 1,
+      "pairs": 32,
+      "cell_accuracy": 0.7885,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "brians-brain",
+      "model": "majority",
+      "n": 1,
+      "pairs": 32,
+      "cell_accuracy": 0.8687,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "brians-brain",
+      "model": "copy",
+      "n": 2,
+      "pairs": 30,
+      "cell_accuracy": 0.7414,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "brians-brain",
+      "model": "majority",
+      "n": 2,
+      "pairs": 30,
+      "cell_accuracy": 0.877,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "brians-brain",
+      "model": "copy",
+      "n": 4,
+      "pairs": 26,
+      "cell_accuracy": 0.7751,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "brians-brain",
+      "model": "majority",
+      "n": 4,
+      "pairs": 26,
+      "cell_accuracy": 0.885,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "brians-brain",
+      "model": "copy",
+      "n": 8,
+      "pairs": 18,
+      "cell_accuracy": 0.756,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "brians-brain",
+      "model": "majority",
+      "n": 8,
+      "pairs": 18,
+      "cell_accuracy": 0.8969,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "brians-brain",
+      "model": "copy",
+      "n": 16,
+      "pairs": 2,
+      "cell_accuracy": 0.6108,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "brians-brain",
+      "model": "majority",
+      "n": 16,
+      "pairs": 2,
+      "cell_accuracy": 0.9185,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "cyclic-4",
+      "model": "copy",
+      "n": 1,
+      "pairs": 32,
+      "cell_accuracy": 0.6667,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "cyclic-4",
+      "model": "majority",
+      "n": 1,
+      "pairs": 32,
+      "cell_accuracy": 0.2298,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "cyclic-4",
+      "model": "copy",
+      "n": 2,
+      "pairs": 30,
+      "cell_accuracy": 0.4614,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "cyclic-4",
+      "model": "majority",
+      "n": 2,
+      "pairs": 30,
+      "cell_accuracy": 0.2282,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "cyclic-4",
+      "model": "copy",
+      "n": 4,
+      "pairs": 26,
+      "cell_accuracy": 0.2672,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "cyclic-4",
+      "model": "majority",
+      "n": 4,
+      "pairs": 26,
+      "cell_accuracy": 0.2201,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "cyclic-4",
+      "model": "copy",
+      "n": 8,
+      "pairs": 18,
+      "cell_accuracy": 0.2188,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "cyclic-4",
+      "model": "majority",
+      "n": 8,
+      "pairs": 18,
+      "cell_accuracy": 0.1929,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "cyclic-4",
+      "model": "copy",
+      "n": 16,
+      "pairs": 2,
+      "cell_accuracy": 0.2622,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "cyclic-4",
+      "model": "majority",
+      "n": 16,
+      "pairs": 2,
+      "cell_accuracy": 0.1318,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "voter",
+      "model": "copy",
+      "n": 1,
+      "pairs": 32,
+      "cell_accuracy": 0.9608,
+      "grid_exact": 0.1875
+    },
+    {
+      "automaton": "voter",
+      "model": "majority",
+      "n": 1,
+      "pairs": 32,
+      "cell_accuracy": 0.373,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "voter",
+      "model": "copy",
+      "n": 2,
+      "pairs": 30,
+      "cell_accuracy": 0.9584,
+      "grid_exact": 0.1333
+    },
+    {
+      "automaton": "voter",
+      "model": "majority",
+      "n": 2,
+      "pairs": 30,
+      "cell_accuracy": 0.3707,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "voter",
+      "model": "copy",
+      "n": 4,
+      "pairs": 26,
+      "cell_accuracy": 0.9413,
+      "grid_exact": 0.0769
+    },
+    {
+      "automaton": "voter",
+      "model": "majority",
+      "n": 4,
+      "pairs": 26,
+      "cell_accuracy": 0.369,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "voter",
+      "model": "copy",
+      "n": 8,
+      "pairs": 18,
+      "cell_accuracy": 0.9096,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "voter",
+      "model": "majority",
+      "n": 8,
+      "pairs": 18,
+      "cell_accuracy": 0.3684,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "voter",
+      "model": "copy",
+      "n": 16,
+      "pairs": 2,
+      "cell_accuracy": 0.6377,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "voter",
+      "model": "majority",
+      "n": 16,
+      "pairs": 2,
+      "cell_accuracy": 0.3696,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "crystal-growth",
+      "model": "copy",
+      "n": 1,
+      "pairs": 32,
+      "cell_accuracy": 0.9615,
+      "grid_exact": 0.2812
+    },
+    {
+      "automaton": "crystal-growth",
+      "model": "majority",
+      "n": 1,
+      "pairs": 32,
+      "cell_accuracy": 0.5047,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "crystal-growth",
+      "model": "copy",
+      "n": 2,
+      "pairs": 30,
+      "cell_accuracy": 0.9245,
+      "grid_exact": 0.2667
+    },
+    {
+      "automaton": "crystal-growth",
+      "model": "majority",
+      "n": 2,
+      "pairs": 30,
+      "cell_accuracy": 0.5299,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "crystal-growth",
+      "model": "copy",
+      "n": 4,
+      "pairs": 26,
+      "cell_accuracy": 0.8557,
+      "grid_exact": 0.2308
+    },
+    {
+      "automaton": "crystal-growth",
+      "model": "majority",
+      "n": 4,
+      "pairs": 26,
+      "cell_accuracy": 0.5705,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "crystal-growth",
+      "model": "copy",
+      "n": 8,
+      "pairs": 18,
+      "cell_accuracy": 0.7234,
+      "grid_exact": 0.1111
+    },
+    {
+      "automaton": "crystal-growth",
+      "model": "majority",
+      "n": 8,
+      "pairs": 18,
+      "cell_accuracy": 0.62,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "crystal-growth",
+      "model": "copy",
+      "n": 16,
+      "pairs": 2,
+      "cell_accuracy": 0.3848,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "crystal-growth",
+      "model": "majority",
+      "n": 16,
+      "pairs": 2,
+      "cell_accuracy": 0.6436,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "rule-30",
+      "model": "copy",
+      "n": 1,
+      "pairs": 32,
+      "cell_accuracy": 0.51,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "rule-30",
+      "model": "majority",
+      "n": 1,
+      "pairs": 32,
+      "cell_accuracy": 0.5076,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "rule-30",
+      "model": "copy",
+      "n": 2,
+      "pairs": 30,
+      "cell_accuracy": 0.5029,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "rule-30",
+      "model": "majority",
+      "n": 2,
+      "pairs": 30,
+      "cell_accuracy": 0.5039,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "rule-30",
+      "model": "copy",
+      "n": 4,
+      "pairs": 26,
+      "cell_accuracy": 0.5129,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "rule-30",
+      "model": "majority",
+      "n": 4,
+      "pairs": 26,
+      "cell_accuracy": 0.5021,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "rule-30",
+      "model": "copy",
+      "n": 8,
+      "pairs": 18,
+      "cell_accuracy": 0.5148,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "rule-30",
+      "model": "majority",
+      "n": 8,
+      "pairs": 18,
+      "cell_accuracy": 0.4974,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "rule-30",
+      "model": "copy",
+      "n": 16,
+      "pairs": 2,
+      "cell_accuracy": 0.543,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "rule-30",
+      "model": "majority",
+      "n": 16,
+      "pairs": 2,
+      "cell_accuracy": 0.4414,
+      "grid_exact": 0.0
+    }
+  ]
+}
