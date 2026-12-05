@@ -976,3 +976,95 @@ commit and open a PR
 
 - **Result:** Committed the UI restructure, the root `DESIGN.md` and the vendored ux-designer
   skill on `feature/ui-shell`, pushed it and opened a pull request into `main`.
+
+### 2026-12-05 18:41 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+merged. update the handoff.
+````
+
+- **Result:** Confirmed PR #16 is merged; switched to `main`, pulled and deleted
+  `feature/ui-shell`. Updated the handoff in Claude Code's project memory (outside the repo).
+
+### 2026-12-05 18:45 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+read the handoff
+````
+
+- **Result:** Read the handoff from project memory and summarised the state (PR #16 merged, D3 NN
+  with teammates, open points) and the candidate next tasks; no files changed.
+
+### 2026-12-05 18:50 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+first, raise the minimum version; the projector testing will be done later. second, create an implementation plan for the analysis engine.
+````
+
+- **Result:** On new branch `feature/analysis-engine`: `pyproject.toml` now needs
+  `streamlit>=1.66` (projector check postponed). Wrote an implementation plan for the analysis
+  engine in 6 chunks (answer type, cycles/stability, state/count, patterns, storage, Analysis
+  tab); open questions: private continuation vs extending the run, where to keep the plan.
+
+### 2026-12-05 19:06 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+1. OK
+2. only here since I will integrate it from start to finish while the dataset is used.
+````
+
+- **Result:** Chunk 1 of the analysis plan: `src/cellab/analysis/` with `answer.py` (Answer,
+  statuses), `walk.py` (private continuation) and `cycles.py` (cycle and stability questions);
+  `tests/analysis/test_cycles.py` (21 tests, checked against a brute-force search); 321 pass.
+
+### 2026-12-05 19:25 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+start Chunk 2
+````
+
+- **Result:** Chunk 2: `src/cellab/analysis/state.py` (state after N with cycle jump-ahead, cell
+  counts from the recorded populations); shared fixtures moved to `tests/analysis/conftest.py`;
+  `tests/analysis/test_state.py` (14 tests); 335 pass, ruff and character check clean.
+
+### 2026-12-05 19:33 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+start Chunk 3
+````
+
+- **Result:** Chunk 3: `src/cellab/analysis/pattern.py` (pattern search: `?` wildcard, wrap,
+  rotations/reflections, whole-world matches by hash, "never" once the world repeats);
+  `parse_pattern` takes an optional wildcard; `tests/analysis/test_pattern.py` (17 tests, checked
+  against a brute-force matcher); 352 pass, ruff and character check clean.
+
+### 2026-12-05 19:45 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+commit and open a PR, then update the handoff.
+````
+
+- **Result:** Committed chunks 1-3 of the analysis engine and the `streamlit>=1.66` bump on
+  `feature/analysis-engine`, pushed it and opened a pull request into `main`. Updated the handoff
+  in Claude Code's project memory (outside the repo).

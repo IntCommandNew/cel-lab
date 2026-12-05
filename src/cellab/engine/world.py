@@ -21,9 +21,19 @@ def empty_world(automaton: Automaton) -> np.ndarray:
     return np.full((g.height, g.width), automaton.state_index(automaton.default_state), DTYPE)
 
 
-def parse_pattern(automaton: Automaton, text: str) -> np.ndarray:
-    """Parse rows of state symbols, e.g. ". # ." or ".#.". Spaces between symbols are optional."""
+WILDCARD = -1  # a cell of any state, in patterns parsed with a wildcard symbol
+
+
+def parse_pattern(automaton: Automaton, text: str, wildcard: str | None = None) -> np.ndarray:
+    """Parse rows of state symbols, e.g. ". # ." or ".#.". Spaces between symbols are optional.
+
+    With `wildcard` (e.g. "?"), that symbol stands for a cell of any state and the result is an
+    int16 array with WILDCARD there (every uint8 value can be a state). A state that uses the
+    same symbol takes precedence.
+    """
     symbols = {s.symbol: i for i, s in enumerate(automaton.states)}
+    if wildcard is not None and wildcard not in symbols:
+        symbols[wildcard] = WILDCARD
     rows = []
     for line in text.splitlines():
         cells = [c for c in line if not c.isspace()]
@@ -41,8 +51,11 @@ def parse_pattern(automaton: Automaton, text: str) -> np.ndarray:
         unknown = sorted({c for c in row if c not in symbols})
         if unknown:
             known = ", ".join(f"{s.symbol} ({s.name})" for s in automaton.states)
+            if symbols.get(wildcard) == WILDCARD:
+                known += f", {wildcard} (any state)"
             raise WorldError(f"Row {n} uses unknown symbols {', '.join(unknown)}. Use: {known}.")
-    return np.array([[symbols[c] for c in row] for row in rows], dtype=DTYPE)
+    dtype = np.int16 if wildcard is not None else DTYPE
+    return np.array([[symbols[c] for c in row] for row in rows], dtype=dtype)
 
 
 def place(world: np.ndarray, pattern: np.ndarray, top: int | None = None, left: int | None = None):

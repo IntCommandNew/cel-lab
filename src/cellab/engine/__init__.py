@@ -11,6 +11,7 @@ from cellab.engine.simulate import (
 )
 from cellab.engine.step import DTYPE, needs_rng, step
 from cellab.engine.world import (
+    WILDCARD,
     WorldError,
     centre_cell,
     check_world,
@@ -31,6 +32,7 @@ __all__ = [
     "grid_hash",
     "simulate",
     "NeighbourCounts",
+    "WILDCARD",
     "WorldError",
     "centre_cell",
     "check_world",
