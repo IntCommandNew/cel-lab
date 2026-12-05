@@ -323,7 +323,7 @@ def _population_chart(run) -> None:
     )
 
 
-def _show_grid(automaton: Automaton, grid: np.ndarray, alt: str) -> None:
+def show_grid(automaton: Automaton, grid: np.ndarray, alt: str) -> None:
     image = render(automaton, grid)
     height, width = image.shape[:2]
     st.html(
@@ -341,7 +341,7 @@ def stop_playback() -> None:
     st.session_state.play_state = "stopped"
 
 
-def _view_options(run) -> list[int]:
+def view_options(run) -> list[int]:
     # random runs: generations that were not stored cannot be recomputed
     if run.is_deterministic:
         return list(range(run.last_generation + 1))
@@ -359,7 +359,7 @@ def _toggle_play() -> None:
     if ss.play_state == "playing":
         ss.play_state = "paused"
     else:
-        options = _view_options(ss.run)
+        options = view_options(ss.run)
         if ss.view_gen == options[-1]:  # at the end: play again from the start
             ss.view_gen = options[0]
         ss.play_state = "playing"
@@ -367,13 +367,13 @@ def _toggle_play() -> None:
 
 def _skip_to_end() -> None:
     ss = st.session_state
-    ss.view_gen = _view_options(ss.run)[-1]
+    ss.view_gen = view_options(ss.run)[-1]
     ss.play_state = "stopped"
 
 
 def _step(step: int) -> None:
     ss = st.session_state
-    ss.view_gen = neighbour_view(_view_options(ss.run), ss.view_gen, step)
+    ss.view_gen = neighbour_view(view_options(ss.run), ss.view_gen, step)
 
 
 def _on_slider() -> None:
@@ -385,7 +385,7 @@ def _player() -> None:
     ss = st.session_state
     run = ss.run
     a = run.automaton
-    options = _view_options(run)
+    options = view_options(run)
     if ss.get("view_gen") not in options:
         ss.view_gen = options[-1]
     playing = ss.play_state == "playing"
@@ -399,10 +399,10 @@ def _player() -> None:
 
     _stage_head(a.name, f"Generation {g} of {last}")
     if a.is_elementary:
-        _show_grid(a, space_time(run, g), alt=f"{a.name}, generations 0 to {g}, time downwards")
+        show_grid(a, space_time(run, g), alt=f"{a.name}, generations 0 to {g}, time downwards")
         st.caption("Each row is one generation; time runs downwards.")
     else:
-        _show_grid(a, run.generation(g), alt=f"{a.name} at generation {g}")
+        show_grid(a, run.generation(g), alt=f"{a.name} at generation {g}")
 
     if len(options) > 1:
         with st.container(horizontal=True, vertical_alignment="center"):
@@ -484,7 +484,7 @@ def world_tab(
                 _stage_head(automaton.name, "Initial world, not run yet")
             else:
                 _stage_head(automaton.name, "Initial world for the current settings")
-            _show_grid(automaton, preview, alt=f"Initial world of {automaton.name}")
+            show_grid(automaton, preview, alt=f"Initial world of {automaton.name}")
             _counts_line(automaton, np.bincount(preview.ravel(), minlength=len(automaton.states)))
         if ss.get("run") is not None:
             st.caption(

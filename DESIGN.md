@@ -167,15 +167,15 @@ Errors, warnings and success messages use Streamlit's alert colours (`st.error`,
 - **Where new features go** (decided now so the layout does not have to change again):
   - Natural-language input (Deliverable 4): a fourth source, **Describe**, first in the
     Automaton step's source control.
-  - Analysis questions: an **Analysis** tab after World in the result tabs, working on the run
-    that is shown.
+  - Analysis questions: the **Analysis** tab after World in the result tabs, working on the run
+    that is shown (done in Sprint 3).
   - Neural-network results (Deliverable 3): an **Experiment** page in the top navigation.
 
 ### Lab page
 
 ```text
 1 Automaton                           Generations [50]  [Run 50 generations] [Continue] [Save run]  [Options]
-  [Known automata | Build | JSON]     World | Definition | JSON
+  [Known automata | Build | JSON]     World | Analysis | Definition | JSON
   picker / form / JSON editor         +-------------------------------------------+
 2 Initial world                       | Game of Life             Generation 12 of 50|
   [Random | Centre cell | Text]       |               THE GRID                    |
@@ -214,7 +214,8 @@ except Streamlit's own.
 ## Components
 
 - **Primary button**: one per area. On the Lab page it is *Run N generations*; on Saved runs it
-  is *Open run*. Everything else is secondary.
+  is *Open run*. Everything else is secondary, including *Ask* in the Analysis tab, because the
+  toolbar's *Run* stays in view above it.
 - **Segmented control** for 2-5 visible choices (source, world kind, edges, neighbours, delay);
   select boxes for longer lists.
 - **Stage**: the World tab's content on white, headed by the automaton name and the generation
@@ -222,6 +223,14 @@ except Streamlit's own.
 - **Counts line**: legend and counts in one: swatch in the real cell colour, state name, number.
 - **Population chart**: Altair, page font, no own legend (the counts line is the legend), state
   colours.
+- **Answer list** (Analysis tab): the latest answer starts at a hairline (`{colors.hairline}`)
+  with the question in bold, a status badge on the same line and the answer as body text; earlier
+  answers follow, newest first, each under a fainter hairline (`{colors.hairline-faint}`) with
+  the answer as secondary text. *Show generation g in the World tab* is a tertiary (text) button.
+  A grid shown in an answer is limited to 20rem high, so the list stays in view.
+- **Status badges**: Streamlit badges in semantic colours, never the accent: green *Answered*,
+  orange *Not found within N generations*, grey *Not applicable* and *This seed only*. The words
+  carry the meaning; the colour only helps scanning.
 - **Messages**: errors name the field (`rules[0].to`) and the fix; warnings never block; empty
   states say what to do next ("Run an automaton on the Lab page and press Save run").
 

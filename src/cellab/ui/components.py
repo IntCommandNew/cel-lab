@@ -44,6 +44,10 @@ img.cl-grid { display: block; margin: 0.4rem auto; width: auto; height: auto; ma
   max-height: calc(100vh - 27rem); min-height: 12rem; object-fit: contain;
   image-rendering: pixelated; }
 .cl-legend { color: #5C6178; font-size: 0.875rem; }
+/* Analysis tab: the latest answer and each earlier one start at a hairline */
+.st-key-answer { border-top: 1px solid #D5DAE3; padding-top: 1rem; margin-top: 0.5rem; }
+.st-key-answer img.cl-grid { max-height: 20rem; min-height: 0; margin: 0.4rem 0; }
+[class*="st-key-earlier_"] { border-top: 1px solid #E1E5EC; padding-top: 0.6rem; }
 .cl-legend .cl-swatch { margin-left: 0.6em; }
 .cl-symbol { font-family: "Atkinson Hyperlegible Mono", monospace; color: #5C6178;
   margin-left: 0.35em; }

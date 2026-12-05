@@ -519,3 +519,100 @@ def test_arrow_buttons_have_text_labels(app):
     run_button(app).click().run()
     assert by_key(app, "view_prev").label == "Previous"
     assert by_key(app, "view_next").label == "Next"
+
+
+# --- Analysis tab ---------------------------------------------------------------------------
+
+
+def ask(at, question, **inputs):
+    """Choose a question, fill its inputs (by widget key), press Ask."""
+    group(at, "q_kind").set_value(question).run()
+    for key, value in inputs.items():
+        if key == "q_pattern":
+            at.text_area(key=key).input(value).run()
+        else:
+            find = {"q_state": at.selectbox, "q_turn": at.checkbox}.get(key, at.number_input)
+            find(key=key).set_value(value).run()
+    by_key(at, "ask").click().run()
+    assert not at.exception
+    return at
+
+
+def badges(at):
+    return [m.value for m in at.markdown if "-badge[" in m.value]
+
+
+def test_analysis_tab_waits_for_a_run(app):
+    assert [t.label for t in app.tabs] == ["World", "Analysis", "Definition", "JSON"]
+    assert "Run the automaton, then ask them here." in texts(app)
+    assert not [b for b in app.button if b.key == "ask"]
+
+
+def test_ask_state_after_n_inside_the_run(app):
+    run_button(app).click().run()
+    ask(app, "state_after", q_n=10)
+    run = app.session_state["run"]
+    assert [a.question for a in run.analyses] == ["state_after"]
+    assert run.last_generation == 50  # asking never changes the run
+    assert "Generation 10: " in texts(app)
+    assert any("Answered" in b for b in badges(app))
+    by_key(app, "answer_show").click().run()
+    assert app.session_state["result_tab"] == "World"
+    assert headline(app) == "**Game of Life**: generation 10 of 50."
+
+
+def test_state_past_the_run_is_shown_in_the_tab(app):
+    run_button(app).click().run()
+    ask(app, "state_after", q_n=400)
+    assert app.session_state["run"].last_generation == 50
+    assert "after the end of the run" in texts(app)
+    assert not [b for b in app.button if b.key == "answer_show"]
+
+
+def test_every_question_can_be_asked(app):
+    run_button(app).click().run()
+    ask(app, "stable")
+    ask(app, "cycle", q_limit=20)
+    ask(app, "count", q_n=5, q_state="alive")
+    ask(app, "pattern", q_pattern="##", q_turn=True)
+    run = app.session_state["run"]
+    assert [a.question for a in run.analyses] == ["stable", "cycle", "count", "pattern"]
+    assert any("Not found within 50 generations" in b for b in badges(app))  # limit < run
+    assert "Earlier answers" in texts(app)
+    assert "Cells in state 'alive' after 5 generations" in texts(app)
+
+
+def test_question_errors_are_explained(app):
+    run_button(app).click().run()
+    ask(app, "pattern", q_pattern="")
+    assert "The pattern is empty" in texts(app)
+    assert app.session_state["run"].analyses == []
+
+
+def test_random_rules_answers_say_this_seed_only(app):
+    use_json(app, json.dumps(NOISY))
+    run_button(app).click().run()
+    ask(app, "cycle")
+    assert any("This seed only" in b for b in badges(app))
+
+
+def test_answers_are_saved_and_reopened(app, tmp_path, monkeypatch, streamlit_warnings):
+    monkeypatch.setenv("CELLAB_RUNS_DIR", str(tmp_path))
+    run_button(app).click().run()
+    ask(app, "count", q_n=3)
+    button(app, "Save run").click().run()
+    app.session_state["run"] = None
+    open_saved_runs(app)
+    button(app, "Open run").click().run()
+    assert [a.question for a in app.session_state["run"].analyses] == ["count"]
+    assert "after 3 generations" in texts(app)
+    assert not app.exception and streamlit_warnings == []
+
+
+def test_changed_settings_hide_the_answers(app):
+    run_button(app).click().run()
+    ask(app, "stable")
+    app.number_input(key="w_seed").set_value(7).run()
+    assert "The settings have changed since the last run." in texts(app)
+    app.number_input(key="w_seed").set_value(1).run()
+    assert "Does the world become stable?" in texts(app)

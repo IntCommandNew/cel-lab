@@ -184,6 +184,36 @@ Every answer has a status: **confirmed**, **not found within limit** (with the l
 applicable** (e.g. stability/cycles on a stochastic automaton - reported only as "observed in this
 seeded run").
 
+**Implementation** (`cellab.analysis`). Each question is one function that takes the run and
+returns an `Answer`: question, status, one or two plain-English sentences, a JSON-friendly value,
+the generation it points to, the limit searched, the inputs, and whether it holds only for this
+seed (`observed`).
+
+| Question | Function | Inputs |
+| --- | --- | --- |
+| State after *N* | `state_after(run, n, limit)` | *N* (the answer has the counts per state and the grid) |
+| When is it stable? | `stable_answer(run, limit)` | - |
+| Does *P* occur? | `find_pattern(run, text, limit, transforms)` | pattern as symbols, `?` = any state |
+| Cells of type *X* after *N* | `count_cells(run, n, state, limit)` | *N*, state name |
+| Does it enter a cycle? | `cycle_answer(run, limit)` | - |
+
+- **A question never changes the run.** Generations after its last one come from a private
+  continuation (`walk.py`): the run's latest grid and a copy of its random generator, so it gives
+  exactly what *Continue* would, but the run stays as it is.
+- **Search limit**: default 10,000 generations, at most 100,000. The generations the run already
+  has are always searched, even past the limit.
+- **Patterns** smaller than the world are searched at every position (wrapping round on a wrap
+  grid), optionally also rotated and reflected; a pattern as big as the world is compared with the
+  whole world, by hash first when it has no `?` and is not rotated or reflected. Once a
+  deterministic world repeats, a pattern not seen so far is reported as never occurring
+  (confirmed), not as "not found".
+- **Random rules**: answers about generations are labelled as this seed's outcome; stability and
+  cycles are *not applicable* (a repeated world does not make the next step repeat), with the
+  first repeat seen in this run reported as an observation. A generation a random run did not
+  store cannot be recomputed, so its state is not applicable either (its cell counts are still
+  known: populations are recorded for every generation).
+- Answers are saved with the run (section 8).
+
 ## 8. Storage & recovery
 
 Implemented in `cellab.storage` (`runs.py`). One folder per run:
@@ -192,7 +222,7 @@ Implemented in `cellab.storage` (`runs.py`). One folder per run:
 data/runs/2026-11-06_093012_game-of-life/
 |-- definition.json     validated automaton definition
 |-- experiment.json     history settings, seed, initial-world source, last generation, timings,
-|                       random generator state, format version
+|                       random generator state, format version, answers to analysis questions
 `-- history.npz         stored generations (uint8) + their indices, latest grid, hashes and
                         per-state populations of every generation (compressed)
 ```
@@ -200,7 +230,8 @@ data/runs/2026-11-06_093012_game-of-life/
 A run can be reloaded to browse it, recompute missing generations, re-run analyses, or **resume**
 the simulation exactly where it stopped. Damaged or incomplete folders give a clear error and are
 skipped in run listings. As an indication, 1001 generations of a 40 x 30 Game of Life take about
-35 KB. Analysis answers will be added to `experiment.json` in Sprint 3.
+35 KB. Answers to analysis questions are kept in `experiment.json` (`"analyses"`, oldest first;
+their grids are recomputed, not saved); folders saved before that load with no answers.
 
 ## 9. Natural-language parser (Deliverable 4, draft)
 
@@ -291,7 +322,7 @@ distinct digits, which matters for counts read from the back of a room.
 [CelLab]  Lab | Saved runs                          (top navigation)
 
 1 Automaton                        Generations [50] [Run 50 generations] [Continue] [Save run] [Options]
-  [Known automata | Build | JSON]  [ World | Definition | JSON ]
+  [Known automata | Build | JSON]  [ World | Analysis | Definition | JSON ]
   preset picker / form / JSON      Game of Life                 Generation 12 of 50
 2 Initial world                    +--------------------------------+
   [Random | Centre cell | Text]    |   THE GRID (hero, exact cells, |
@@ -306,8 +337,9 @@ distinct digits, which matters for counts read from the back of a room.
 - **Shell** (UI restructure, Sprint 3): a top navigation with the logo (glider mark and
   wordmark, `static/logo.svg`, made by `tools/make_logo.py`) and one page per area. *Lab* is the
   default page; *Saved runs* lists stored runs. Later areas get their place without another
-  restructure: natural-language input becomes a *Describe* source in step 1, the analysis
-  questions an *Analysis* tab after *World*, the neural-network results an *Experiment* page.
+  restructure: natural-language input becomes a *Describe* source in step 1 and the
+  neural-network results an *Experiment* page. The analysis questions are the *Analysis* tab after
+  *World* (Sprint 3).
 - **Moving between pages** keeps the Lab as it was: Streamlit forgets the widgets of a page that
   is not shown, so the choices live in plain session keys and are put back when the Lab opens
   again (the form is reloaded from its saved values).
@@ -343,8 +375,21 @@ distinct digits, which matters for counts read from the back of a room.
   Changing either shows the new initial world instead (so the effect of a setting is visible
   immediately), and *Continue* / *Save run* are hidden; returning to the run's settings shows the
   run again.
-- **Tabs follow the action**: *Run*, *Continue* and *Open run* switch the right column to
-  the *World* tab, so the result is always in view.
+- **Tabs follow the action**: *Run*, *Continue*, *Open run* and *Show generation g* switch the
+  right column to the *World* tab, so the result is always in view.
+- **Analysis tab** (`ui/analysis_panel.py`): questions about the run shown in the *World* tab.
+  A segmented control picks the question (*State after N*, *Stability*, *Pattern*, *Cell count*,
+  *Cycle*), with one line saying what it asks; then only that question's inputs (generation *N*,
+  state, pattern with `?` and "rotated or reflected", and *Search up to generation*) and *Ask*.
+  *Ask* is a secondary button: *Run N generations* stays the page's one primary action. The
+  latest answer follows under a hairline: the question, its status as a badge (*Answered*, green;
+  *Not found within N generations*, orange; *Not applicable*, grey; plus *This seed only* for
+  random rules) and the answer text. *Show generation g in the World tab* jumps the viewer to the
+  generation an answer points to; a state computed past the end of the run is drawn in the tab
+  instead. Earlier answers are listed below it, newest first. Answers belong to the run: they are
+  saved with *Save run* and come back with *Open run*. Before a run, or when the settings no
+  longer match the run, the tab says what to do instead of showing old answers. Errors (an empty
+  pattern, an unknown symbol, a limit too high) appear next to the inputs and add nothing.
 - Every source of a definition (known automaton, form, JSON, later natural language) produces the
   same JSON and goes through the same validator. Errors and warnings name the field and say how to
   fix it; warnings never block.
@@ -380,7 +425,7 @@ distinct digits, which matters for counts read from the back of a room.
 | Rule expressiveness | Neighbour-count rules over named states + elementary lookup rules (+ probability) |
 | Initial state | Manual, random and patterns - combinable |
 | History | Configurable: all / every k / final, hashes always kept |
-| Analysis | All five questions |
+| Analysis | All five questions, each answer with a status (confirmed / not found within limit / not applicable); never changes the run |
 | Scope | Finite, synchronous grids with explicit boundaries; agents/numeric cells only as stretch goals |
 | Stack | Python, NumPy, Streamlit, JSON + npz files, pytest, ruff; PyTorch only for D3 |
 | GUI | Streamlit, "stained slide" theme (`DESIGN.md`), top navigation (Lab, Saved runs), definition steps on the left, run toolbar and result on the right |

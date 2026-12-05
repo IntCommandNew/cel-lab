@@ -1068,3 +1068,57 @@ commit and open a PR, then update the handoff.
 - **Result:** Committed chunks 1-3 of the analysis engine and the `streamlit>=1.66` bump on
   `feature/analysis-engine`, pushed it and opened a pull request into `main`. Updated the handoff
   in Claude Code's project memory (outside the repo).
+
+### 2026-12-05 19:48 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+start Chunk 4
+````
+
+- **Result:** Chunk 4 on new branch `feature/analysis-storage` (PR #17 was merged): `Run.analyses`
+  (answers, oldest first) saved in `experiment.json` `"analyses"` and loaded back; old folders
+  load with none, damaged entries give a clear error; `tests/storage/test_run_analyses.py`
+  (11 tests); docs/DESIGN.md sec. 8 updated; all tests, ruff and character check pass.
+
+### 2026-12-05 19:56 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+start Chunk 5
+````
+
+- **Result:** Chunk 5: *Analysis* tab after World (`src/cellab/ui/analysis_panel.py`): question
+  picker, inputs per question, Ask, latest answer with status badge (grid shown when past the
+  run), "Show generation g" opening the World tab, earlier answers; 8 AppTests; checked in
+  headless Chrome at 1440 and 390 px. Still uncommitted on `feature/analysis-storage`.
+
+### 2026-12-05 20:36 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+start Chunk 6
+````
+
+- **Result:** Chunk 6 (docs): docs/DESIGN.md sec. 7 (implementation: functions, private
+  continuation, limits, patterns, random rules), sec. 11 (Analysis tab) and sec. 12; root
+  `DESIGN.md` (answer list, status badges, Ask is secondary); PLANNING ticks; README note.
+  Markdown lint and character check clean. Chunks 4-6 still uncommitted.
+
+### 2026-12-05 20:53 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+commit and open the PR
+````
+
+- **Result:** Committed chunks 4-6 (saved answers, Analysis tab, docs) on
+  `feature/analysis-storage`, pushed it and opened a pull request into `main`.
