@@ -18,7 +18,7 @@ authors = [
 dependencies = [
     "numpy>=2.0",
     "pillow>=10.0",
-    "streamlit>=1.40",
+    "streamlit>=1.66",
 ]
 
 [project.optional-dependencies]
