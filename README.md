@@ -27,8 +27,8 @@ every generation and answers questions about its behaviour.
   deterministically into a formal definition you can review and edit before simulating.
 - **Validation** with clear errors and warnings (unknown states, impossible conditions, overlapping
   rules).
-- **Initial worlds** set by hand, generated randomly (seeded, with probabilities per state) or built
-  from patterns - and combinable.
+- **Initial worlds** typed as text or drawn on the grid, generated randomly (seeded, with
+  probabilities per state) or built from patterns - and combinable.
 - **Simulation** of any number of generations, with configurable history: keep all, every *k*-th, or
   only the final generation.
 - **Analysis - all five questions:**

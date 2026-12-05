@@ -10,11 +10,15 @@ from cellab.presets import load_preset
 from cellab.ui.run_logic import (
     CHART_FALLBACK,
     GRID_LINE,
+    apply_stroke,
     build_world,
     cell_size,
     chart_colors,
     default_world,
+    drawing_text,
+    drawing_world,
     generations_label,
+    paint,
     render,
     space_time,
 )
@@ -178,3 +182,50 @@ def test_run_label_is_the_same_everywhere():
     assert (
         run_label("Rule 30", 1, "2026-11-06T02:27:54") == "Rule 30, 1 generation, 6 Nov 2026, 02:27"
     )
+
+
+# --- drawing --------------------------------------------------------------------------------
+
+
+def test_drawing_world_centres_text_and_falls_back_to_empty():
+    life = preset("game-of-life")
+    world = drawing_world(life, "###")
+    assert world.shape == (30, 40)
+    assert world.sum() == 3 and world[15, 19:22].tolist() == [1, 1, 1]
+    assert drawing_world(life, "").sum() == 0
+    assert drawing_world(life, "#x#").sum() == 0  # unreadable text: an empty drawing
+
+
+def test_drawing_text_is_the_whole_grid_and_reads_back():
+    life = preset("game-of-life")
+    world = build_world(life, {"kind": "random", "probabilities": {"alive": 0.4}, "seed": 2})
+    text = drawing_text(life, world)
+    rows = text.splitlines()
+    assert len(rows) == 30 and {len(r) for r in rows} == {40}
+    assert " " not in text
+    assert (build_world(life, {"kind": "draw", "text": text}) == world).all()
+
+
+def test_paint_copies_and_ignores_cells_outside_the_grid():
+    world = np.zeros((3, 4), dtype=np.uint8)
+    out = paint(world, [0, 5, 11, 12, -1], 2)
+    assert world.sum() == 0
+    assert out.ravel().tolist() == [2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]
+
+
+def test_apply_stroke_paints_and_erases():
+    life = preset("game-of-life")
+    text = apply_stroke(life, "", {"seq": 1, "state": 1, "cells": [0, 1, 41]})
+    world = build_world(life, {"kind": "draw", "text": text})
+    assert world.sum() == 3 and world[0, :2].tolist() == [1, 1] and world[1, 1] == 1
+    text = apply_stroke(life, text, {"seq": 2, "state": 0, "cells": [1]})
+    assert build_world(life, {"kind": "draw", "text": text}).sum() == 2
+    # a centred text pattern becomes the whole grid on the first stroke
+    text = apply_stroke(life, "###", {"seq": 3, "state": 1, "cells": [0]})
+    assert build_world(life, {"kind": "draw", "text": text}).sum() == 4
+
+
+def test_apply_stroke_ignores_unknown_states():
+    life = preset("game-of-life")
+    assert apply_stroke(life, "###", {"state": 7, "cells": [0]}) == "###"
+    assert apply_stroke(life, "###", {"state": None, "cells": [0]}) == "###"

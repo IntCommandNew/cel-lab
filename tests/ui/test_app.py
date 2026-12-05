@@ -616,3 +616,61 @@ def test_changed_settings_hide_the_answers(app):
     assert "The settings have changed since the last run." in texts(app)
     app.number_input(key="w_seed").set_value(1).run()
     assert "Does the world become stable?" in texts(app)
+
+
+# --- Draw -----------------------------------------------------------------------------------
+
+
+def drawing(at):
+    """What the drawing widget shows: its data, with the grid as rows of symbols."""
+    widgets = at.get("bidi_component")
+    if not widgets:
+        return None
+    data = json.loads(widgets[0].proto.json)
+    w = data["width"]
+    data["rows"] = [data["grid"][i : i + w] for i in range(0, len(data["grid"]), w)]
+    return data
+
+
+def test_draw_starts_from_the_text_world_and_shares_it(app, streamlit_warnings):
+    group(app, "w_kind").set_value("text").run()
+    app.text_area(key="w_text").input("###").run()
+    group(app, "w_kind").set_value("draw").run()
+    assert not app.exception
+    data = drawing(app)
+    assert (data["width"], data["height"]) == (40, 30)
+    assert data["rows"][15] == "." * 19 + "###" + "." * 18
+    assert data["names"] == ["dead", "alive"] and data["brush"] == 1  # a non-default state
+    button(app, "Clear").click().run()
+    assert "#" not in drawing(app)["grid"]
+    group(app, "w_kind").set_value("text").run()
+    assert app.text_area(key="w_text").value == "\n".join(["." * 40] * 30)
+    assert streamlit_warnings == []
+
+
+def test_draw_can_start_from_the_random_world(app):
+    group(app, "w_kind").set_value("draw").run()
+    app.get("menu_button")[0].set_value("random").run()
+    assert not app.exception
+    random = {"kind": "random", "probabilities": {"alive": 0.3}, "seed": 1}
+    from cellab.presets import load_preset
+    from cellab.ui.run_logic import build_world, drawing_text
+
+    life = load_preset("game-of-life").automaton
+    assert "\n".join(drawing(app)["rows"]) == drawing_text(life, build_world(life, random))
+
+
+def test_a_drawn_world_runs_and_is_stored_as_text(app):
+    group(app, "w_kind").set_value("text").run()
+    app.text_area(key="w_text").input(".#.\n..#\n###").run()
+    group(app, "w_kind").set_value("draw").run()
+    run_button(app).click().run()
+    assert not app.exception
+    source_ = app.session_state["run"].world_source
+    assert source_["kind"] == "draw"
+    rows = source_["text"].splitlines()
+    assert len(rows) == 30 and rows[14] == "." * 19 + ".#." + "." * 18
+    assert drawing(app) is None  # the stage shows the run
+    button(app, "Edit the drawing").click().run()
+    assert drawing(app) is not None
+    assert not any(b.label == "Edit the drawing" for b in app.button)
