@@ -100,3 +100,18 @@ def test_elementary_rule():
 )
 def test_rule_phrases(rule, expected):
     assert describe_rule(rule).endswith(expected)
+
+
+def test_suggested_start_is_described():
+    from cellab.model import automaton_from_dict, automaton_to_dict
+
+    fire = load_preset("forest-fire").automaton
+    assert describe(fire).splitlines()[-1] == (
+        "Suggested start: random, 55% tree and 0.5% fire (seed 1), the rest empty"
+    )
+    life = automaton_to_dict(load_preset("game-of-life").automaton)
+    assert "Suggested start" not in describe(automaton_from_dict(life))
+    centre = automaton_from_dict(life | {"initial_world": {"kind": "centre", "state": "alive"}})
+    assert describe(centre).endswith("Suggested start: one alive cell in the centre")
+    text = automaton_from_dict(life | {"initial_world": {"kind": "text", "text": "###\n# #"}})
+    assert describe(text).endswith("a 3 x 2 pattern in the centre, the rest dead")

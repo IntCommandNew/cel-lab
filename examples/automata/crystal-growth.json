@@ -1,6 +1,6 @@
 {
   "name": "Crystal growth",
-  "description": "An empty cell crystallises when exactly one of its four orthogonal neighbours is crystal. Start from a single crystal in the centre (Initial world: Centre cell) to grow a branching, snowflake-like fractal.",
+  "description": "An empty cell crystallises when exactly one of its four orthogonal neighbours is crystal. Starting from a single crystal in the centre, it grows a branching, snowflake-like fractal.",
   "grid": { "width": 63, "height": 63, "boundary": { "fixed": "empty" } },
   "states": [
     { "name": "empty", "symbol": ".", "color": "#F3F5F8" },
@@ -10,5 +10,6 @@
   "neighborhood": { "type": "von_neumann", "radius": 1 },
   "rules": [
     { "from": "empty", "to": "crystal", "when": { "count": "crystal", "eq": 1 } }
-  ]
+  ],
+  "initial_world": { "kind": "centre", "state": "crystal" }
 }

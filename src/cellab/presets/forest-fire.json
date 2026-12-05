@@ -12,5 +12,6 @@
   "rules": [
     { "from": "fire", "to": "empty" },
     { "from": "tree", "to": "fire", "when": { "count": "fire", "ge": 1 } }
-  ]
+  ],
+  "initial_world": { "kind": "random", "probabilities": { "tree": 0.55, "fire": 0.005 }, "seed": 1 }
 }

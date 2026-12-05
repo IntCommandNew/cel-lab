@@ -97,6 +97,12 @@ Implemented in `cellab.model` (dataclasses in `definition.py`, checks in `valida
   states (0 and 1, in order), the `elementary` neighbourhood and grid height 1.
 - **Templates such as Cyclic CA** ("x becomes (x+1) mod k") are expanded into one concrete rule per
   state by the parser/presets, so the engine stays simple.
+- **Suggested start** (optional): `"initial_world"` holds the world the automaton should start
+  from in the GUI, in the same form as a saved run's world settings:
+  `{"kind": "random", "probabilities": {"tree": 0.55, "fire": 0.005}, "seed": 1}`,
+  `{"kind": "centre", "state": "crystal"}` or `{"kind": "text", "text": "###"}` (rows separated
+  by newlines). It is validated like a world typed in the GUI (declared states and symbols, shares
+  of the non-default states at most 1, fits the grid).
 - Unknown fields are reported as warnings and ignored.
 
 ### Semantics (explicit, no hidden cases)
@@ -136,6 +142,14 @@ user).
 - **Patterns:** named patterns (single centre cell, glider, blinker, ...) placed at coordinates on
   top of a background (default state or random).
 - Combinable: generate, then edit by hand. The result must match the grid size and declared states.
+- **Default world in the GUI:** the definition's `initial_world` if it has one; otherwise one centre
+  cell for 1D automata and 30% non-default cells, shared equally, for the others. No single
+  generic rule suits every automaton: with 70% of one state the cyclic automaton freezes into a
+  single colour within about 15 generations, while equal shares give spirals and period-8 cycles;
+  Forest Fire needs a dense forest with a few sparks (55% trees, 0.5% fire). So the presets and
+  examples whose behaviour depends on the start carry their own (Forest Fire, Cyclic, Voter,
+  Crystal growth). The natural-language parser (section 9) will fill the same field from sentences
+  like "start with 20% alive cells at random".
 
 ## 6. Simulation & history
 
@@ -289,8 +303,8 @@ Choose or write a cellular automaton, check it, then run it.
 - The left column holds the steps in order; they are a real sequence, so they are numbered (quiet
   graticule numerals). The right column shows the result, and the grid is its hero.
 - **Initial world**: *Random* (a share per non-default state, seed), *Centre cell* (default for 1D
-  automata) or *Text* (typed symbols, centred). Each automaton gets its own default world. The
-  World tab previews generation 0 before anything runs.
+  automata) or *Text* (typed symbols, centred). Each automaton gets its own default world
+  (section 5). The World tab previews generation 0 before anything runs.
 - **Run**: generations (up to 10,000 in the GUI; a larger number is explained and blocks *Run*
   instead of being silently replaced), which generations to keep, a seed shown only
   for automata with random rules; *Run*, *Continue* (extends the same run) and *Save run* (to

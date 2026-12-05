@@ -223,8 +223,9 @@ def builder_section() -> tuple[ValidationResult, dict]:
         )
         rules = _rules_editor(names)
 
+    world = ss.form.get("initial_world")  # no widget: carried over from the loaded definition
     ss.form = {field: ss[widget] for widget, field in FIELDS.items() if widget in ss}
-    ss.form |= {"states": states, "rules": rules}
+    ss.form |= {"states": states, "rules": rules, "initial_world": world}
     for field, value in blank_form().items():
         ss.form.setdefault(field, value)
 

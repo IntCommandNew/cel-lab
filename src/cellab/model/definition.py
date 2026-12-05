@@ -18,6 +18,7 @@ SCALAR_OPS = ("eq", "ne", "lt", "le", "gt", "ge")
 LIST_OPS = ("in", "not_in")
 RANGE_OPS = ("between",)
 COUNT_OPS = SCALAR_OPS + LIST_OPS + RANGE_OPS
+WORLD_KINDS = ("random", "centre", "text")
 ANY_STATE = "any"
 
 
@@ -102,6 +103,39 @@ class ElementaryRule:
 
 
 @dataclass(frozen=True)
+class InitialWorld:
+    """The starting world a definition suggests (the GUI's default for this automaton).
+
+    Same shape as the GUI's world settings and a saved run's `world_source`:
+    random (a share per state, the rest default; seeded), centre (one cell of `state` in the
+    middle) or text (rows of state symbols, centred). Tuples keep the automaton hashable.
+    """
+
+    kind: str  # one of WORLD_KINDS
+    probabilities: tuple[tuple[str, float], ...] = ()  # random: (state, share) pairs
+    seed: int = 1  # random
+    state: str | None = None  # centre
+    text: str = ""  # text
+
+    def to_dict(self) -> dict:
+        if self.kind == "random":
+            return {"kind": "random", "probabilities": dict(self.probabilities), "seed": self.seed}
+        if self.kind == "centre":
+            return {"kind": "centre", "state": self.state}
+        return {"kind": "text", "text": self.text}
+
+
+def initial_world_from_dict(data: dict) -> InitialWorld:
+    kind = data["kind"]
+    if kind == "random":
+        probabilities = tuple((k, float(v)) for k, v in data.get("probabilities", {}).items())
+        return InitialWorld(kind, probabilities=probabilities, seed=int(data.get("seed", 1)))
+    if kind == "centre":
+        return InitialWorld(kind, state=data["state"])
+    return InitialWorld(kind, text=data["text"])
+
+
+@dataclass(frozen=True)
 class Automaton:
     name: str
     grid: Grid
@@ -110,6 +144,7 @@ class Automaton:
     neighborhood: Neighborhood
     rules: tuple[Rule | ElementaryRule, ...]
     description: str = ""
+    initial_world: InitialWorld | None = None  # suggested start; None = the GUI's generic one
 
     @property
     def state_names(self) -> tuple[str, ...]:
@@ -201,6 +236,8 @@ def automaton_to_dict(a: Automaton) -> dict:
         "neighborhood": {"type": a.neighborhood.type, "radius": a.neighborhood.radius},
         "rules": [rule_to_dict(r) for r in a.rules],
     }
+    if a.initial_world is not None:
+        out["initial_world"] = a.initial_world.to_dict()
     return out
 
 
@@ -222,6 +259,9 @@ def automaton_from_dict(data: dict) -> Automaton:
         default_state=data["default_state"],
         neighborhood=Neighborhood(nb.get("type", "moore"), nb.get("radius", 1)),
         rules=tuple(rule_from_dict(r) for r in data["rules"]),
+        initial_world=(
+            initial_world_from_dict(data["initial_world"]) if "initial_world" in data else None
+        ),
     )
 
 

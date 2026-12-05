@@ -98,7 +98,10 @@ def dataset_automaton(spec: dict) -> Automaton:
     if not result.ok:
         raise ValueError(f"{spec['source']}: {'; '.join(map(str, result.errors))}")
     height, width = spec["size"]
-    automaton = dataclasses.replace(result.automaton, grid=Grid(width, height, "wrap"))
+    # every run starts from its own random world, so the definition's suggested start is dropped
+    automaton = dataclasses.replace(
+        result.automaton, grid=Grid(width, height, "wrap"), initial_world=None
+    )
     check = validate(automaton_to_dict(automaton))  # the resized definition must still be valid
     if not check.ok:
         raise ValueError(f"{spec['id']}: {'; '.join(map(str, check.errors))}")
