@@ -23,7 +23,7 @@ CHECKED_SUFFIXES = {
 CHECKED_NAMES = {".gitignore", ".gitattributes", ".editorconfig"}
 # Third-party files copied verbatim (see "Third-party files" in AGENTS.md): kept unmodified for
 # their license and for clean updates, so the character rules do not apply to them.
-THIRD_PARTY_DIRS = (".claude/skills/frontend-design/",)
+THIRD_PARTY_DIRS = (".claude/skills/frontend-design/", ".claude/skills/ux-designer/")
 FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
 
 

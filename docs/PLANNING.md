@@ -78,6 +78,9 @@ Built in chunks; each chunk ends with passing tests and is checked before the ne
       cell count, cycle detection - with confirmed / not-found / not-applicable statuses
 - [x] GUI playback (play / pause / resume / skip, editable delay) and saved runs browser
 - [ ] Streamlit GUI v1: refine the Sprint 2 preview (analysis form, design polish)
+  - [x] Shell and design system: top navigation (Lab, Saved runs), run toolbar above the result,
+        grid fits the window, places reserved for Describe / Analysis / Experiment; `DESIGN.md`
+  - [ ] Analysis form (*Analysis* tab), once the analysis engine exists
 - [ ] More automata: Cyclic CA, Forest Fire, Voter, Crystal growth, SIR (deterministic)
 
 *By L11 (11 Dec):*

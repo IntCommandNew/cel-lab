@@ -4,6 +4,7 @@
     ".venv/**",
     "node_modules/**",
     // Third-party files copied verbatim (see "Third-party files" in AGENTS.md).
-    ".claude/skills/frontend-design/**"
+    ".claude/skills/frontend-design/**",
+    ".claude/skills/ux-designer/**"
   ]
 }

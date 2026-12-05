@@ -58,9 +58,11 @@ def test_starts_with_game_of_life(app):
 def test_steps_are_shown_in_order(app):
     headings = [h.value for h in app.get("html") if h.value.startswith('<h3 class="cl-step')]
     for number, title, heading in zip(
-        (1, 2, 3), ("Automaton", "Initial world", "Run"), headings, strict=True
+        (1, 2), ("Automaton", "Initial world"), headings, strict=True
     ):
         assert f">{number}</span>{title}</h3>" in heading
+    # step 3 is the run toolbar above the result
+    assert run_button(app).label == "Run 50 generations"
 
 
 @pytest.mark.parametrize("preset_id", preset_ids())
@@ -280,6 +282,12 @@ def test_clear_the_form_resets_only_the_form(app):
 # --- initial world, run, viewer, saved runs -------------------------------------------------
 
 
+def open_saved_runs(at):
+    at.switch_page("app_pages/saved_runs.py").run()
+    assert not at.exception
+    return at
+
+
 def run_button(at):
     return next(b for b in at.button if b.label.startswith("Run "))
 
@@ -323,7 +331,7 @@ def test_run_and_browse_generations(app):
 
 def test_continue_extends_the_run(app):
     run_button(app).click().run()
-    button(app, "Continue for 50 generations").click().run()
+    button(app, "Continue").click().run()
     assert app.session_state["run"].last_generation == 100
     assert headline(app) == "**Game of Life**: generation 100 of 100."
 
@@ -341,8 +349,10 @@ def test_save_and_open_a_run(app, tmp_path, monkeypatch):
     ), saved
     assert len(list(tmp_path.iterdir())) == 1
     run_button(app).click().run()  # a new run replaces the shown one
+    open_saved_runs(app)
     button(app, "Open run").click().run()
     assert not app.exception
+    assert app.session_state["page"] == "", "Open run returns to the Lab page"
     assert app.session_state["run"].last_generation == 12
     opened = app.success[0].value
     assert re.fullmatch(
@@ -397,7 +407,7 @@ def test_changing_the_automaton_previews_its_world_and_keeps_the_run(app):
     run_button(app).click().run()
     app.selectbox(key="preset_id").set_value("brians-brain").run()
     assert headline(app) == "**Brian's Brain**: initial world for the current settings."
-    assert not [b for b in app.button if b.label in ("Save run", "Continue for 50 generations")]
+    assert not [b for b in app.button if b.label in ("Save run", "Continue")]
     app.selectbox(key="preset_id").set_value("game-of-life").run()
     assert headline(app) == "**Game of Life**: generation 50 of 50."
 
@@ -468,8 +478,9 @@ def test_opening_a_saved_run_shows_the_world_tab(app, tmp_path, monkeypatch, str
     monkeypatch.setenv("CELLAB_RUNS_DIR", str(tmp_path))
     run_button(app).click().run()
     button(app, "Save run").click().run()
-    app.session_state["result_tab"] = "Saved runs"  # the user opens the Saved runs tab
+    app.session_state["result_tab"] = "Definition"  # the user was looking at another tab
     app.run()
+    open_saved_runs(app)
     button(app, "Open run").click().run()
     assert app.session_state["result_tab"] == "World"
     assert not app.exception and streamlit_warnings == []

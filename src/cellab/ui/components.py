@@ -12,15 +12,7 @@ from cellab.model.describe import describe_grid, describe_neighborhood
 # Only what the theme in .streamlit/config.toml cannot do.
 CSS = """
 <style>
-[data-testid="stMainBlockContainer"] { padding-top: 2rem; }
-.cl-header { display: flex; align-items: center; gap: 0.9rem; padding-bottom: 1.1rem;
-  border-bottom: 1px solid #D5DAE3; margin-bottom: 0.5rem; }
-.cl-header h1 { font-size: 1.75rem; font-weight: 700; margin: 0; padding: 0;
-  letter-spacing: -0.01em; line-height: 1; }
-.cl-header p { margin: 0 0 0 0.4rem; color: #5C6178; font-size: 0.95rem; }
-.cl-mark { display: grid; grid-template-columns: repeat(3, 7px); gap: 2px; }
-.cl-mark i { width: 7px; height: 7px; background: #E1E5EC; }
-.cl-mark i.on { background: #2E2A5C; }
+[data-testid="stMainBlockContainer"] { padding-top: 4.25rem; }
 .cl-step { display: flex; align-items: baseline; gap: 0.6rem; margin: 1.25rem 0 0.25rem;
   padding-top: 1.25rem; border-top: 1px solid #D5DAE3;
   font-size: 1.35rem; font-weight: 700; line-height: 1.2; }
@@ -35,7 +27,7 @@ CSS = """
 .cl-counts .cl-swatch { margin-left: 0.9em; }
 .cl-counts .cl-swatch:first-of-type { margin-left: 0.35em; }
 .cl-counts b { color: #2E2A5C; font-weight: 700; margin-left: 0.25em; }
-.cl-step-n { font-weight: 400; color: #7A8094; min-width: 1ch; }
+.cl-step-n { font-weight: 400; color: #5C6178; min-width: 1ch; }
 .cl-swatch {
   display: inline-block; width: 0.95em; height: 0.95em; margin-right: 0.45em;
   border: 1px solid #7A8094; border-radius: 2px; vertical-align: -0.12em;
@@ -47,7 +39,9 @@ CSS = """
 .cl-facts { margin-left: 0 !important; padding-left: 0 !important; }
 textarea[aria-label="Definition (JSON)"] {
   font-family: "Atkinson Hyperlegible Mono", monospace; font-size: 0.85rem; }
-img.cl-grid { display: block; margin: 0.4rem auto; max-width: 100%; height: auto;
+/* the grid fits the window, so the playback controls under it stay in view */
+img.cl-grid { display: block; margin: 0.4rem auto; width: auto; height: auto; max-width: 100%;
+  max-height: calc(100vh - 27rem); min-height: 12rem; object-fit: contain;
   image-rendering: pixelated; }
 .cl-legend { color: #5C6178; font-size: 0.875rem; }
 .cl-legend .cl-swatch { margin-left: 0.6em; }
@@ -59,18 +53,6 @@ img.cl-grid { display: block; margin: 0.4rem auto; max-width: 100%; height: auto
 
 def inject_css() -> None:
     st.html(CSS)
-
-
-GLIDER = (0, 1, 0, 0, 0, 1, 1, 1, 1)  # the mark: a glider, the best-known pattern of Life
-
-
-def page_header() -> None:
-    cells = "".join('<i class="on"></i>' if on else "<i></i>" for on in GLIDER)
-    st.html(
-        f'<header class="cl-header"><span class="cl-mark" aria-hidden="true">{cells}</span>'
-        "<h1>CelLab</h1><p>Choose or write a cellular automaton, check it, then run it.</p>"
-        "</header>"
-    )
 
 
 def step_heading(number: int, title: str) -> None:

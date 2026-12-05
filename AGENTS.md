@@ -114,27 +114,34 @@ them from there; they are used automatically when relevant or invoked with `/<na
 | Skill | Use it for | Source |
 | --- | --- | --- |
 | `frontend-design` | Visual/UX design of the Streamlit GUI: palette, typography, layout, interface wording, grid colours | [anthropics/skills](https://github.com/anthropics/skills/tree/main/skills/frontend-design) at commit `41bbe19`, Apache-2.0 |
+| `ux-designer` | Usability and accessibility rules with numbers (WCAG 2.2, forms, navigation, states, data visualisation, microcopy), review workflow | [szilu/ux-designer-skill](https://github.com/szilu/ux-designer-skill) at commit `342ccb8`, MIT |
 
-The skill targets HTML/CSS/React pages. In this project apply its guidance through Streamlit's
-means: the theme in `.streamlit/config.toml`, layout primitives (columns, tabs, containers), and
-custom CSS only where the theme is not enough.
+Both skills target HTML/CSS/React pages. In this project apply their guidance through Streamlit's
+means: the theme in `.streamlit/config.toml`, layout primitives (navigation, columns, tabs,
+containers), and custom CSS only where the theme is not enough.
 
-**Use `frontend-design` implicitly**, without being asked, whenever work touches UI/UX: GUI
-layout and styling, terminal output meant for people (CLI rendering, messages), visualisations
-(grid colours, charts) and interface wording (labels, buttons, errors).
+**The GUI's design system is [`DESIGN.md`](DESIGN.md)** (repository root; tokens, components,
+do's and don'ts, in the [DESIGN.md format](https://github.com/VoltAgent/awesome-design-md)).
+`docs/DESIGN.md` section 11 describes the GUI's behaviour. Follow both; update `DESIGN.md` when a
+visual decision changes.
+
+**Use `frontend-design` and `ux-designer` implicitly**, without being asked, whenever work touches
+UI/UX: GUI layout and styling, terminal output meant for people (CLI rendering, messages),
+visualisations (grid colours, charts) and interface wording (labels, buttons, errors).
 
 **Streamlit's official skill `developing-with-streamlit`** is installed per person, not in the
 repository: run `streamlit skills` once in the activated virtual environment. It loads reference
 docs that match the installed Streamlit version; use it for all Streamlit work (widgets, session
-state, theming, testing) together with `frontend-design`.
+state, theming, testing) together with `frontend-design` and `ux-designer`.
 
 ## Third-party files
 
-Files copied verbatim from other projects (currently `.claude/skills/frontend-design/`) are kept
-**unmodified**, with their license file next to them, so they can be updated cleanly. They are
-exempt from the character rules and markdownlint (`THIRD_PARTY_DIRS` in `tools/check_chars.py`,
-`ignores` in `.markdownlint-cli2.jsonc`). To update one, copy the new upstream version over it and
-change the commit in the table above. Add new third-party files to both exemption lists.
+Files copied verbatim from other projects (currently `.claude/skills/frontend-design/` and
+`.claude/skills/ux-designer/`) are kept **unmodified**, with their license file next to them, so
+they can be updated cleanly. They are exempt from the character rules and markdownlint
+(`THIRD_PARTY_DIRS` in `tools/check_chars.py`, `ignores` in `.markdownlint-cli2.jsonc`). To update
+one, copy the new upstream version over it and change the commit in the table above. Add new
+third-party files to both exemption lists.
 
 ## Conventions
 
