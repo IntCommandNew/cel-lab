@@ -37,6 +37,10 @@ every generation and answers questions about its behaviour.
   3. Does a particular configuration ever occur?
   4. How many cells of type *X* exist after *N* iterations?
   5. Does the simulation enter a cycle (and with what period)?
+
+  Available in the GUI's *Analysis* tab. Each answer says whether it is confirmed, not found
+  within a search limit, or not applicable (e.g. cycles under random rules), and is saved with the
+  run.
 - **Save & resume** experiments; every run is reproducible from its definition, seed and parameters.
 - **Built-in examples:** Game of Life, Brian's Brain, Rule 30, Cyclic CA, Forest Fire, Voter model,
   Crystal growth, SIR epidemic.

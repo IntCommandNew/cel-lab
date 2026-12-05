@@ -65,6 +65,7 @@ class Run:
     rng: np.random.Generator | None = None
     elapsed: float = 0.0  # seconds spent computing
     meta: dict = field(default_factory=dict)  # free-form (e.g. created, saved folder)
+    analyses: list = field(default_factory=list)  # cellab.analysis.Answer, oldest first
 
     @property
     def last_generation(self) -> int:

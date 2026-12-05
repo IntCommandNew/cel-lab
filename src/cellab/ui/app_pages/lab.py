@@ -1,8 +1,9 @@
 # Lab page: define an automaton and its initial world on the left; run it and look at the result
-# on the right (run toolbar above the World / Definition / JSON tabs). See DESIGN.md.
+# on the right (run toolbar above the World / Analysis / Definition / JSON tabs). See DESIGN.md.
 
 import streamlit as st
 
+from cellab.ui.analysis_panel import analysis_tab
 from cellab.ui.components import step_heading
 from cellab.ui.definition_panel import (
     automaton_section,
@@ -41,11 +42,13 @@ with right:
         run_toolbar(automaton, world, setting)
     # a keyed tab bar: code can switch to the World tab (after Run, Continue, Open run)
     ss.setdefault("result_tab", "World")
-    world_view, definition_view, json_view = st.tabs(
-        ["World", "Definition", "JSON"], key="result_tab", on_change="rerun"
+    world_view, analysis_view, definition_view, json_view = st.tabs(
+        ["World", "Analysis", "Definition", "JSON"], key="result_tab", on_change="rerun"
     )
     with world_view:
         world_tab(automaton, world, setting)
+    with analysis_view:
+        analysis_tab(automaton, setting)
     with definition_view:
         definition_tab(result)
     with json_view:

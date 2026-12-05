@@ -7,6 +7,9 @@ A run is a folder:
     |-- experiment.json   settings, initial-world source, generations, random state, timings
     `-- history.npz       stored generations, their indices, hashes and populations
 
+`experiment.json` also keeps the answers to the analysis questions asked about the run
+(`"analyses"`, oldest first). Folders saved before answers existed load with none.
+
 Everything needed to browse the run, recompute missing generations (deterministic automata) or
 continue it exactly where it stopped is in the folder.
 """
@@ -21,6 +24,7 @@ from pathlib import Path
 
 import numpy as np
 
+from cellab.analysis.answer import QUESTIONS, STATUSES, Answer
 from cellab.engine.simulate import Run, RunSettings
 from cellab.engine.world import WorldError, check_world
 from cellab.model import automaton_to_dict, validate
@@ -70,6 +74,7 @@ def save_run(run: Run, folder: str | Path | None = None, root: str | Path = DEFA
         "stored_generations": len(generations),
         "elapsed_seconds": round(run.elapsed, 4),
         "rng_state": None if run.rng is None else run.rng.bit_generator.state,
+        "analyses": [a.to_dict() for a in run.analyses],
     }
     (folder / DEFINITION).write_text(
         json.dumps(automaton_to_dict(run.automaton), indent=2) + "\n", encoding="utf-8"
@@ -97,6 +102,25 @@ def _read_json(path: Path) -> dict:
         ) from exc
     except json.JSONDecodeError as exc:
         raise StorageError(f"{path} is damaged: {exc.msg} (line {exc.lineno}).") from exc
+
+
+def _load_analyses(folder: Path, entries: object) -> list[Answer]:
+    """The saved answers; a damaged entry makes the whole run unreadable rather than lost."""
+    if entries is None:
+        return []
+    damaged = StorageError(f"{folder / EXPERIMENT} is damaged: its saved answers are not readable.")
+    if not isinstance(entries, list):
+        raise damaged
+    answers = []
+    for entry in entries:
+        try:
+            answer = Answer.from_dict(entry)
+        except (KeyError, TypeError, AttributeError) as exc:
+            raise damaged from exc
+        if answer.question not in QUESTIONS or answer.status not in STATUSES:
+            raise damaged
+        answers.append(answer)
+    return answers
 
 
 def load_run(folder: str | Path) -> Run:
@@ -136,6 +160,7 @@ def load_run(folder: str | Path) -> Run:
     except WorldError as exc:
         raise StorageError(f"{folder.name} does not match its definition: {exc}") from exc
 
+    analyses = _load_analyses(folder, experiment.get("analyses"))
     s = experiment["settings"]
     rng = None
     if experiment.get("rng_state") is not None:
@@ -152,6 +177,7 @@ def load_run(folder: str | Path) -> Run:
         rng=rng,
         elapsed=experiment.get("elapsed_seconds", 0.0),
         meta={"folder": str(folder), "created": experiment.get("created")},
+        analyses=analyses,
     )
 
 
