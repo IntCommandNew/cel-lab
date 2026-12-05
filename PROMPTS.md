@@ -892,4 +892,31 @@ commit and open a PR. we don't need to upload anything to Kaggle since they will
 
 - **Result:** `DATASET.md` now says teammates build the dataset themselves (locally, or inside a
   Kaggle notebook by cloning the repo) instead of receiving an upload. Committed the D3 dataset
-  work on `feature/d3-dataset` and opened a pull request into `main`.
+  work on `feature/d3-dataset` and opened PR #14 into `main`.
+
+### 2026-12-05 17:14 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+merged. fix the app default starting world.
+````
+
+- **Result:** Definitions may suggest a start (`initial_world`: random / centre / text), validated,
+  described, kept by the form builder and used as the GUI default; Forest Fire, Cyclic, Voter and
+  Crystal growth now carry one (generic fallback unchanged). Tests added (300 pass), DESIGN
+  updated. On branch `fix/default-world`, not committed yet.
+
+### 2026-12-05 17:32 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+commit and open a PR. after this create a handoff so I can continue working in a different session since this one is getting to big. I will state at the beginning of the next session what I want to work on while my teammates work with the dataset.
+````
+
+- **Result:** Committed the default-world fix on `fix/default-world` and opened a pull request into
+  `main`. Wrote a handoff for the next session in Claude Code's project memory (outside the repo):
+  project state, D3 split of work and agreements, open items and how the user likes to work.

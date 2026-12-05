@@ -359,6 +359,23 @@ def test_one_dimensional_automata_start_from_a_centre_cell(app):
     assert "time runs downwards" in texts(app)
 
 
+def test_known_automaton_starts_from_its_suggested_world(app):
+    app.selectbox(key="preset_id").set_value("forest-fire").run()
+    assert group(app, "w_kind").value == "random"
+    assert app.number_input(key="w_p_tree").value == 0.55
+    assert app.number_input(key="w_p_fire").value == 0.005
+
+
+def test_json_suggested_world_is_used_and_updates_when_edited(app):
+    data = json.loads(preset_path("game-of-life").read_text(encoding="utf-8"))
+    use_json(app, json.dumps(data | {"initial_world": {"kind": "centre", "state": "alive"}}))
+    assert group(app, "w_kind").value == "centre"
+    world = {"kind": "text", "text": "###"}
+    app.text_area(key="json_text").input(json.dumps(data | {"initial_world": world})).run()
+    assert group(app, "w_kind").value == "text"
+    assert app.text_area(key="w_text").value == "###"
+
+
 def test_text_world_errors_disable_running(app):
     group(app, "w_kind").set_value("text").run()
     app.text_area(key="w_text").input("#x#").run()

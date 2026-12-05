@@ -19,6 +19,7 @@ from cellab.model.definition import (
     LIST_OPS,
     NEIGHBORHOODS,
     RANGE_OPS,
+    WORLD_KINDS,
     Automaton,
     automaton_from_dict,
 )
@@ -27,7 +28,16 @@ MAX_GRID_SIDE = 1000
 MAX_STATES = 256  # grids store state indices as uint8
 MAX_RADIUS = 5
 COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
-TOP_LEVEL_KEYS = {"name", "description", "grid", "states", "default_state", "neighborhood", "rules"}
+TOP_LEVEL_KEYS = {
+    "name",
+    "description",
+    "grid",
+    "states",
+    "default_state",
+    "neighborhood",
+    "rules",
+    "initial_world",
+}
 RULE_KEYS = {"from", "to", "when", "probability"}
 NEIGHBORHOOD_NAMES = {
     "moore": "Moore (8 surrounding cells at radius 1)",
@@ -80,6 +90,7 @@ class _Checker:
     def __init__(self) -> None:
         self.issues: list[Issue] = []
         self.states: list[str] = []
+        self.symbols: list[str] = []
         self.neighbours: int | None = None  # neighbourhood size, once known to be valid
 
     def error(self, path: str, message: str) -> None:
@@ -126,6 +137,79 @@ class _Checker:
         self.check_grid(data.get("grid"))
         nb_type = self.check_neighborhood(data.get("neighborhood", {}))
         self.check_rules(data.get("rules"), nb_type, data.get("grid"))
+        if "initial_world" in data:
+            self.check_initial_world(
+                data["initial_world"], data.get("grid"), data.get("default_state")
+            )
+
+    def check_initial_world(self, world: object, grid: object, default: object) -> None:
+        """The suggested starting world: same rules as entering it in the GUI."""
+        path = "initial_world"
+        if not isinstance(world, dict) or world.get("kind") not in WORLD_KINDS:
+            self.error(
+                path,
+                'The initial world must be {"kind": "random", "probabilities": {...}}, '
+                '{"kind": "centre", "state": "..."} or {"kind": "text", "text": "..."}.',
+            )
+            return
+        kind = world["kind"]
+        if kind == "random":
+            self.unknown_keys(world, {"kind", "probabilities", "seed"}, path, "random world")
+            self.check_shares(world.get("probabilities", {}), f"{path}.probabilities", default)
+            seed = world.get("seed", 1)
+            if not _is_int(seed) or seed < 0:
+                self.error(f"{path}.seed", "The seed must be a whole number, 0 or more.")
+        elif kind == "centre":
+            self.unknown_keys(world, {"kind", "state"}, path, "centre-cell world")
+            if self.states:
+                self.state_ref(world.get("state"), f"{path}.state", "The centre cell")
+        else:
+            self.unknown_keys(world, {"kind", "text"}, path, "text world")
+            self.check_world_text(world.get("text"), f"{path}.text", grid)
+
+    def check_shares(self, shares: object, path: str, default: object) -> None:
+        if not isinstance(shares, dict):
+            self.error(path, 'Give a share per state, e.g. {"alive": 0.3}.')
+            return
+        total = 0.0
+        for name, share in shares.items():
+            where = f"{path}.{name}"
+            if self.states and not self.state_ref(name, where, "The initial world"):
+                continue
+            if not _is_number(share) or not 0 <= share <= 1:
+                self.error(where, f"The share of '{name}' must be a number from 0 to 1.")
+            elif name != default:
+                total += share
+        if total > 1 + 1e-9:
+            self.error(
+                path,
+                "The shares add up to more than 1 (the default state gets what is left).",
+            )
+
+    def check_world_text(self, text: object, path: str, grid: object) -> None:
+        if not isinstance(text, str) or not text.strip():
+            self.error(path, "Give the world as rows of state symbols, one row per line.")
+            return
+        rows = [[c for c in line if not c.isspace()] for line in text.splitlines()]
+        rows = [row for row in rows if row]
+        if len({len(row) for row in rows}) > 1:
+            self.error(path, "All rows of the initial world need the same number of cells.")
+            return
+        unknown = sorted({c for row in rows for c in row} - set(self.symbols))
+        if self.symbols and unknown:
+            self.error(
+                path,
+                f"The initial world uses unknown symbols {', '.join(unknown)}. "
+                f"Use: {', '.join(self.symbols)}.",
+            )
+        if isinstance(grid, dict) and _is_int(grid.get("width")) and _is_int(grid.get("height")):
+            width, height = len(rows[0]), len(rows)
+            if width > grid["width"] or height > grid["height"]:
+                self.error(
+                    path,
+                    f"The initial world is {width} x {height} cells but the grid is only "
+                    f"{grid['width']} x {grid['height']}.",
+                )
 
     def check_states(self, states: object) -> None:
         if not isinstance(states, list) or not states:
@@ -167,6 +251,7 @@ class _Checker:
                 self.error(f"{path}.symbol", f"The symbol '{symbol}' is used by two states.")
             else:
                 seen_symbols.add(symbol)
+                self.symbols.append(symbol)
             color = state.get("color")
             if not (isinstance(color, str) and COLOR.match(color)):
                 self.error(

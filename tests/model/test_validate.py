@@ -215,3 +215,62 @@ def test_elementary_constraints(base_definition, mutate, path):
     result = validate(data)
     assert not result.ok
     assert issues_at(result, path), [str(i) for i in result.issues]
+
+
+# --- suggested initial world ------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "world",
+    [
+        {"kind": "random", "probabilities": {"alive": 0.25}, "seed": 4},
+        {"kind": "random", "probabilities": {}},
+        {"kind": "centre", "state": "alive"},
+        {"kind": "text", "text": ". # .\n# # #"},
+    ],
+)
+def test_initial_world_kinds_are_valid_and_round_trip(base_definition, world):
+    from cellab.model import automaton_to_dict
+
+    result = validate(base_definition | {"initial_world": world})
+    assert result.ok and result.issues == []
+    again = automaton_to_dict(result.automaton)["initial_world"]
+    default_seed = {"seed": 1} if world["kind"] == "random" else {}
+    assert again == default_seed | world  # a random world without a seed gets seed 1
+
+
+@pytest.mark.parametrize(
+    "world, path, message",
+    [
+        ("random", "initial_world", "must be"),
+        ({"kind": "spiral"}, "initial_world", "must be"),
+        ({"kind": "random", "probabilities": {"ghost": 0.1}},
+         "initial_world.probabilities.ghost", "not declared"),
+        ({"kind": "random", "probabilities": {"alive": 1.5}},
+         "initial_world.probabilities.alive", "from 0 to 1"),
+        ({"kind": "random", "probabilities": [0.3]}, "initial_world.probabilities", "share per"),
+        ({"kind": "random", "seed": -1}, "initial_world.seed", "0 or more"),
+        ({"kind": "centre", "state": "ghost"}, "initial_world.state", "not declared"),
+        ({"kind": "text", "text": "  "}, "initial_world.text", "rows of state symbols"),
+        ({"kind": "text", "text": "#x#"}, "initial_world.text", "unknown symbols x"),
+        ({"kind": "text", "text": "##\n#"}, "initial_world.text", "same number of cells"),
+        ({"kind": "text", "text": "#" * 11}, "initial_world.text", "grid is only 10 x 8"),
+    ],
+)  # fmt: skip
+def test_initial_world_errors(base_definition, world, path, message):
+    result = validate(base_definition | {"initial_world": world})
+    assert not result.ok
+    assert any(message in i.message for i in issues_at(result, path)), result.issues
+
+
+def test_initial_world_shares_above_one_are_an_error(base_definition):
+    base_definition["states"].append({"name": "old", "symbol": "o", "color": "#7A8094"})
+    world = {"kind": "random", "probabilities": {"alive": 0.7, "old": 0.4, "dead": 0.9}}
+    result = validate(base_definition | {"initial_world": world})
+    assert issues_at(result, "initial_world.probabilities")  # 0.7 + 0.4; dead gets the rest
+
+
+def test_initial_world_unknown_keys_are_warnings(base_definition):
+    world = {"kind": "centre", "state": "alive", "seed": 3}
+    result = validate(base_definition | {"initial_world": world})
+    assert result.ok and issues_at(result, "initial_world.seed", "warning")

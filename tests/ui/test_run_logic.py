@@ -1,9 +1,11 @@
 from dataclasses import replace
+from pathlib import Path
 
 import numpy as np
 import pytest
 
 from cellab.engine import WorldError, simulate
+from cellab.model import load_definition
 from cellab.presets import load_preset
 from cellab.ui.run_logic import (
     CHART_FALLBACK,
@@ -17,6 +19,8 @@ from cellab.ui.run_logic import (
     space_time,
 )
 
+EXAMPLES = Path(__file__).resolve().parents[2] / "examples" / "automata"
+
 
 def preset(preset_id):
     return load_preset(preset_id).automaton
@@ -28,8 +32,30 @@ def test_default_worlds():
         "probabilities": {"alive": 0.3},
         "seed": 1,
     }
-    assert default_world(preset("forest-fire"))["probabilities"] == {"tree": 0.15, "fire": 0.15}
+    # no suggested world: non-default states share 30%
+    assert default_world(preset("brians-brain"))["probabilities"] == {"firing": 0.15, "dying": 0.15}
     assert default_world(preset("rule-30")) == {"kind": "centre", "state": "alive"}
+
+
+def test_the_definitions_suggested_world_is_the_default():
+    assert default_world(preset("forest-fire")) == {
+        "kind": "random",
+        "probabilities": {"tree": 0.55, "fire": 0.005},
+        "seed": 1,
+    }
+    crystal = load_definition(EXAMPLES / "crystal-growth.json").automaton
+    assert default_world(crystal) == {"kind": "centre", "state": "crystal"}
+
+
+def test_cyclic_example_starts_with_equal_shares_and_keeps_cycling():
+    # with the old default (70% zero) it froze into a single state within 15 generations
+    cyclic = load_definition(EXAMPLES / "cyclic-4.json").automaton
+    setting = default_world(cyclic)
+    assert setting["probabilities"] == {"one": 0.25, "two": 0.25, "three": 0.25}
+    run = simulate(cyclic, build_world(cyclic, setting), 200)
+    last = run.population_table()[-1]
+    assert (last > 0.15 * last.sum()).all()  # every state still present after 200 generations
+    assert run.hashes[-1] != run.hashes[-2]
 
 
 def test_build_world_kinds():

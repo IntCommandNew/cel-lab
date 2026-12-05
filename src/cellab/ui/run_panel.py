@@ -57,12 +57,17 @@ def keep(key: str, default) -> dict:
     return {"key": key, "on_change": _save, "args": (key,)}
 
 
+def _world_owner(automaton: Automaton) -> str:
+    # the name and the suggested world: editing a definition's initial_world resets the settings
+    return f"{automaton.name}|{default_world(automaton)}"
+
+
 def _reset_world_settings(automaton: Automaton) -> None:
     """A different automaton gets its own default world (e.g. a centre cell for Rule 30)."""
     ss = st.session_state
     for key in [k for k in ss if str(k).startswith("_saved_w_")]:
         del ss[key]
-    ss._world_for = automaton.name
+    ss._world_for = _world_owner(automaton)
 
 
 def runs_root() -> str:
@@ -75,7 +80,7 @@ def runs_root() -> str:
 def world_section(automaton: Automaton) -> tuple[np.ndarray | None, dict]:
     """Draw the initial-world settings; return generation 0 (None if invalid) and the setting."""
     ss = st.session_state
-    if ss.get("_world_for") != automaton.name:
+    if ss.get("_world_for") != _world_owner(automaton):
         _reset_world_settings(automaton)
     default = default_world(automaton)
     kind = st.segmented_control(
@@ -100,19 +105,24 @@ def world_section(automaton: Automaton) -> tuple[np.ndarray | None, dict]:
                     min_value=0.0,
                     max_value=1.0,
                     step=0.05,
-                    format="%.2f",
+                    format="%g",  # 0.005 stays 0.005 instead of showing as 0.01
                     **keep(f"w_p_{name}", float(shares.get(name, 0.0))),
                 )
             seed = st.number_input(
-                "Seed", min_value=0, step=1, help="Same seed, same world.", **keep("w_seed", 1)
+                "Seed",
+                min_value=0,
+                step=1,
+                help="Same seed, same world.",
+                **keep("w_seed", int(default.get("seed", 1))),
             )
         st.caption(f"The rest of the cells are {automaton.default_state}.")
         setting |= {"probabilities": probabilities, "seed": int(seed)}
     elif kind == "centre":
         names = others or [automaton.default_state]
+        first = default["state"] if default.get("state") in names else names[-1]
         if ss.get("_saved_w_centre") not in names:
-            ss["_saved_w_centre"] = names[-1]
-        state = st.selectbox("State of the centre cell", names, **keep("w_centre", names[-1]))
+            ss["_saved_w_centre"] = first
+        state = st.selectbox("State of the centre cell", names, **keep("w_centre", first))
         setting["state"] = state
     else:
         symbols = ", ".join(f"{s.symbol} {s.name}" for s in automaton.states)
@@ -122,7 +132,7 @@ def world_section(automaton: Automaton) -> tuple[np.ndarray | None, dict]:
             placeholder=". # .\n. . #\n# # #",
             help="One row per line, one symbol per cell; spaces are optional. Smaller than the "
             "grid is fine: it is placed in the centre.",
-            **keep("w_text", ""),
+            **keep("w_text", default.get("text", "")),
         )
         st.caption(f"Symbols: {symbols}.")
         setting["text"] = text

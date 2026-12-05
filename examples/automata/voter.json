@@ -11,5 +11,6 @@
   "rules": [
     { "from": "a", "to": "b", "when": { "count": "b", "ge": 5 } },
     { "from": "b", "to": "a", "when": { "count": "a", "ge": 5 } }
-  ]
+  ],
+  "initial_world": { "kind": "random", "probabilities": { "b": 0.5 }, "seed": 1 }
 }

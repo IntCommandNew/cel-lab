@@ -26,7 +26,10 @@ CHART_FALLBACK = "#7A8094"  # graticule grey for state colours too pale to see o
 
 
 def default_world(automaton: Automaton) -> dict:
-    """A sensible first world: one centre cell for 1D automata, else 30% non-default cells."""
+    """The first world shown: the one the definition suggests (`initial_world`), otherwise one
+    centre cell for 1D automata and 30% non-default cells, shared equally, for the others."""
+    if automaton.initial_world is not None:
+        return automaton.initial_world.to_dict()
     others = [s for s in automaton.state_names if s != automaton.default_state]
     if automaton.is_elementary:
         return {"kind": "centre", "state": others[-1] if others else automaton.default_state}

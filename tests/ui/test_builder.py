@@ -243,3 +243,27 @@ def test_values_ignored_by_always_are_pointed_out_without_blocking():
     assert validate(data).ok
     form["rules"] = [rule_row(to="alive", comparison="always", count="alive")]
     assert "Neighbours in state is ignored" in definition_from_form(form)[1][0].message
+
+
+def test_suggested_world_survives_the_form_and_follows_renames():
+    from cellab.ui.builder import apply_renames
+
+    original = validate(preset_data("forest-fire")).automaton
+    form, _ = form_from_definition(preset_data("forest-fire"))
+    result, _ = build(form)
+    assert result.automaton == original  # includes the initial world
+    renamed = apply_renames(form, {"tree": "pine"})
+    renamed["states"][1]["name"] = "pine"
+    rows = {r["from"]: r for r in renamed["rules"]}
+    assert "pine" in rows
+    data, _ = definition_from_form(renamed)
+    assert data["initial_world"]["probabilities"] == {"pine": 0.55, "fire": 0.005}
+
+
+def test_suggested_world_that_no_longer_fits_is_dropped():
+    form, _ = form_from_definition(preset_data("forest-fire"))
+    form["states"] = [s for s in form["states"] if s["name"] != "fire"]
+    form["rules"] = []
+    data, _ = definition_from_form(form)
+    assert "initial_world" not in data  # the app's generic default is used instead
+    assert "initial_world" not in definition_from_form(blank_form())[0]

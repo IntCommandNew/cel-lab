@@ -133,4 +133,22 @@ def describe(a: Automaton) -> str:
         "Rules, checked in order (a cell no rule applies to keeps its state):",
     ]
     lines += [f"  {i}. {describe_rule(r)}" for i, r in enumerate(a.rules, 1)]
+    if a.initial_world is not None:
+        lines.append(f"Suggested start: {describe_initial_world(a)}")
     return "\n".join(lines)
+
+
+def describe_initial_world(a: Automaton) -> str:
+    world = a.initial_world
+    if world.kind == "centre":
+        return f"one {world.state} cell in the centre"
+    if world.kind == "text":
+        rows = [line for line in world.text.splitlines() if line.strip()]
+        width = len([c for c in rows[0] if not c.isspace()])
+        return f"a {width} x {len(rows)} pattern in the centre, the rest {a.default_state}"
+    shares = [f"{share * 100:g}% {name}" for name, share in world.probabilities if share]
+    return (
+        f"random, {_join(shares, 'and')} (seed {world.seed}), the rest {a.default_state}"
+        if shares
+        else f"every cell {a.default_state}"
+    )

@@ -15,5 +15,6 @@
     { "from": "one", "to": "two", "when": { "count": "two", "ge": 2 } },
     { "from": "two", "to": "three", "when": { "count": "three", "ge": 2 } },
     { "from": "three", "to": "zero", "when": { "count": "zero", "ge": 2 } }
-  ]
+  ],
+  "initial_world": { "kind": "random", "probabilities": { "one": 0.25, "two": 0.25, "three": 0.25 }, "seed": 1 }
 }

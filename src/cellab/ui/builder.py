@@ -9,7 +9,8 @@ A form is a plain dict (it lives in Streamlit's session state):
     name, description, width, height, boundary ("wrap" | "fixed"), fixed_state,
     default_state, neighborhood ("moore" | "von_neumann" | "elementary"), radius,
     elementary_code, states: [{name, symbol, color}], rules: [{from, to, comparison, value,
-    count, probability}]
+    count, probability}], initial_world (the definition's suggested world, or None; the form
+    does not edit it but keeps it, following state renames)
 """
 
 from __future__ import annotations
@@ -60,6 +61,7 @@ def blank_form() -> dict:
             {"name": "alive", "symbol": "#", "color": STATE_COLORS[1]},
         ],
         "rules": [],
+        "initial_world": None,
     }
 
 
@@ -105,6 +107,7 @@ def form_from_definition(data: dict) -> tuple[dict | None, str | None]:
         "radius": nb.get("radius", 1),
         "states": [{k: s[k] for k in STATE_COLUMNS} for s in data["states"]],
         "rules": [],
+        "initial_world": copy.deepcopy(data.get("initial_world")),
     }
     for i, rule in enumerate(data["rules"], 1):
         if rule.get("kind") == "elementary":
@@ -258,9 +261,10 @@ def definition_from_form(form: dict) -> tuple[dict, list[Issue]]:
         "rules": [],
     }
     issues: list[Issue] = []
+    world = _kept_world(form.get("initial_world"), states)
     if elementary:
         data["rules"] = [{"kind": "elementary", "code": int(form["elementary_code"])}]
-        return data, issues
+        return _with_world(data, world), issues
     number = 0
     for row in form["rules"]:
         if _empty_rule_row(row):
@@ -269,7 +273,31 @@ def definition_from_form(form: dict) -> tuple[dict, list[Issue]]:
         rule, rule_issues = _rule_from_row(row, number)
         data["rules"].append(rule)
         issues += rule_issues
-    return data, issues
+    return _with_world(data, world), issues
+
+
+def _kept_world(world: dict | None, states: list[dict]) -> dict | None:
+    """The suggested world, if it still fits the states; otherwise None (the app's default)."""
+    if not world:
+        return None
+    names = {s["name"] for s in states}
+    symbols = {s["symbol"] for s in states}
+    match world.get("kind"):
+        case "random":
+            ok = set(world.get("probabilities", {})) <= names
+        case "centre":
+            ok = world.get("state") in names
+        case "text":
+            ok = {c for c in world.get("text", "") if not c.isspace()} <= symbols
+        case _:
+            ok = False
+    return copy.deepcopy(world) if ok else None
+
+
+def _with_world(data: dict, world: dict | None) -> dict:
+    if world is not None:
+        data["initial_world"] = world
+    return data
 
 
 def copy_form(form: dict) -> dict:
@@ -300,6 +328,13 @@ def apply_renames(form: dict, renames: dict[str, str]) -> dict:
     form = copy_form(form)
     for key in ("default_state", "fixed_state"):
         form[key] = renames.get(form[key], form[key])
+    world = form.get("initial_world")
+    if world and world.get("kind") == "random":
+        world["probabilities"] = {
+            renames.get(k, k): v for k, v in world.get("probabilities", {}).items()
+        }
+    elif world and world.get("kind") == "centre":
+        world["state"] = renames.get(world.get("state"), world.get("state"))
     for row in form["rules"]:
         for key in ("from", "to", "count"):
             value = _text(row.get(key))
