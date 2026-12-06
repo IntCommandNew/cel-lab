@@ -187,6 +187,44 @@ img.cl-grid { display: block; margin: 0.4rem auto; width: auto; height: auto; ma
   .st-key-scope_controls [data-testid="stElementContainer"]:has([data-testid="stProgress"]) {
     order: -1; flex-basis: 100%; }
 }
+/* The population chart as a chart recorder's strip: paper with a major grid (one line per
+   axis label, --nx x --ny divisions) and a minor one (5 per division), perforated edges, the
+   ink as an image, and the pen: an arm across the paper and a nib on each trace. */
+.cl-rec { display: grid; grid-template-columns: var(--yw) 1fr; column-gap: 0.5rem;
+  margin-top: -0.35rem; padding-right: 0.9rem; color: #5C6178; font-size: 0.75rem;
+  font-variant-numeric: tabular-nums; }
+.cl-rec-title { grid-column: 2; margin-bottom: 0.3rem; font-size: 0.8rem; }
+.cl-rec-y, .cl-rec-paper { padding: 0.55rem 0; }
+.cl-rec-y > div { position: relative; height: 7rem; }
+.cl-rec-y span { position: absolute; right: 0; translate: 0 50%; line-height: 1; }
+.cl-rec-paper { position: relative; background-color: #FBF9F3;
+  background-image: radial-gradient(circle, #FFFFFF 0.13rem, rgba(0, 0, 0, 0.06) 0.15rem,
+    transparent 0.17rem), radial-gradient(circle, #FFFFFF 0.13rem, rgba(0, 0, 0, 0.06) 0.15rem,
+    transparent 0.17rem);
+  background-size: 1rem 0.55rem; background-position: 0.5rem 0, 0.5rem 100%;
+  background-repeat: repeat-x; box-shadow: 0 0 0 1px #E4E0D4, 0 1px 3px rgba(46, 42, 92, 0.1); }
+.cl-rec-plot { position: relative; height: 7rem; background-color: #FDFCF8;
+  border-right: 1px solid #C3CEDF; border-bottom: 1px solid #C3CEDF;
+  background-image:
+    linear-gradient(90deg, #C3CEDF 1px, transparent 1px),
+    linear-gradient(#C3CEDF 1px, transparent 1px),
+    linear-gradient(90deg, #E8EDF4 1px, transparent 1px),
+    linear-gradient(#E8EDF4 1px, transparent 1px);
+  background-size: calc(100% / var(--nx)) 100%, 100% calc(100% / var(--ny)),
+    calc(100% / var(--nx) / 5) 100%, 100% calc(100% / var(--ny) / 5); }
+.cl-rec-plot img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.cl-rec-pen { position: absolute; top: -0.55rem; bottom: -0.55rem; width: 2px; translate: -1px 0;
+  background: #5C6178; }
+.cl-rec-pen::before { content: ""; position: absolute; top: -0.35rem; left: 50%;
+  translate: -50% 0; border: 0.35rem solid transparent; border-top-color: #5C6178;
+  border-bottom: none; }
+.cl-rec-nib { position: absolute; width: 0.65rem; height: 0.65rem; translate: -50% -50%;
+  border-radius: 50%; border: 2px solid #FFFFFF; box-shadow: 0 0 0 1px rgba(46, 42, 92, 0.4); }
+.cl-rec-x { grid-column: 2; position: relative; height: 1.1rem; margin-top: 0.15rem; }
+.cl-rec-x > span { position: absolute; top: 0; translate: -50% 0; }
+@media (max-width: 640px) {
+  .cl-rec-x > .cl-rec-odd { display: none; }
+}
 /* focusing: once, when a new automaton is placed on the stage */
 .cl-focus .cl-field { animation: cl-lamp 0.7s ease-out both; }
 .cl-focus .cl-slide { animation: cl-focus 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both; }

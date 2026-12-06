@@ -111,7 +111,7 @@ the later pages reuse; then the pages; the frame around them last, so it matches
       round knobs (previous, play/pause, next, skip to end), the generation slider as the focus
       track, the delay in a small popover; keyboard keys `j` `k` `l` `End`. Counts and chart come
       back above the fold at 1440x900.
-- [ ] **2. Chart recorder:** the population chart drawn as a recorder strip on graph paper, the
+- [x] **2. Chart recorder:** the population chart drawn as a recorder strip on graph paper, the
       current generation marked by the pen; the counts line as the recorder's legend.
 - [ ] **3. Lab messages:** errors, warnings, success notes, spinners and progress in the palette and
       in lab wording (alert colours were a known gap in `DESIGN.md`).

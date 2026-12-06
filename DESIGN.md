@@ -256,8 +256,9 @@ Errors, warnings and success messages use Streamlit's alert colours (`st.error`,
   shares, seed / state / text         |-------------------------------------------|
                                       | (<) ((>)) (>) (>|) --o-------- [0.3 s v]  |
                                       | Cells: [] dead 823  [] alive 377          |
+                                      | 600 |##grid##~~~ink~~~|pen ..faded..      |
+                                      |   0 +--+--+--+--+--+--+--+--+--+--+       |
                                       +-------------------------------------------+
-                                      population chart
 ```
 
 - Left column (2/5, or 3/5 while building, because the tables need room): the definition steps,
@@ -339,8 +340,16 @@ Streamlit's own.
   2px accent outline with a white halo, and a line under the grid names the cursor's cell for
   screen readers. *Clear* and *Start from* (a menu button) sit under it, then the counts line.
 - **Counts line**: legend and counts in one: swatch in the real cell colour, state name, number.
-- **Population chart**: Altair, page font, no own legend (the counts line is the legend), state
-  colours.
+- **Chart recorder** (`ui/recorder.py`, the population chart): inside the stage, under the counts
+  line (which is its legend), a strip of recorder paper `#FDFCF8` with perforated edges, a major
+  grid `#C3CEDF` on round numbers (1, 2 or 5 x 10^k; about 10 divisions in time, 4 in cells) and a
+  minor grid `#E8EDF4` (5 per division). The traces of the non-default states are inked in their
+  state colours up to the pen and faded (28 %) after it; the pen is a muted arm across the paper
+  at the generation on the stage, with a nib (state colour, white ring) on each trace. It follows
+  the slider, the knobs and playback, so the ink grows while a run plays. The paper may run past
+  the end of the run to the next grid line. Ink is an SVG image stretched over the plot (lines
+  keep their width); pen, nibs and labels are HTML, so they keep their size on a phone, where
+  every other time label is hidden. No hover values: the slider and the counts line give them.
 - **Notebook** (Analysis tab): a page under the question bench. Paper `{colors.paper}` ruled in
   1.25rem squares (`{colors.paper-ruling}`), a 1.1rem cloth spine (`{colors.spine}`) with dashed
   stitching on the left, a double margin rule (`{colors.margin-rule}`) 2.5rem in; small shadow.
