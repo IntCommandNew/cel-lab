@@ -1424,4 +1424,18 @@ commit and open the PR, then start the next item.
 ````
 
 - **Result:** Committed step 1 (stage controls) on `feature/scope-controls` and opened its pull
-  request into `main`; step 2 (chart recorder) continues on its own branch.
+  request into `main` (#24). Step 2 on `feature/chart-recorder` (from the step 1 branch): the
+  population chart is a chart recorder strip (`ui/recorder.py` + tests), pen at the shown
+  generation, ink written during playback; Altair chart removed. Docs updated. Uncommitted.
+
+### 2026-12-06 19:53 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+the former PR is merged. commit and open the PR, then start step 3.
+````
+
+- **Result:** Committed step 2 (chart recorder) on `feature/chart-recorder` and opened its pull
+  request into `main`; step 3 (lab messages) continues on its own branch.

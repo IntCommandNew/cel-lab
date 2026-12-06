@@ -345,7 +345,7 @@ an upright, unjoined print handwriting, so it stays easy to read.
                                    +--------------------------------------+
                                    | (<) ((>)) (>) (>|) --o------ [0.3 s] | (microscope base)
                                    Cells: [] dead 823  [] alive 377
-                                   (line chart of the non-default states)
+                                   (chart recorder strip, the pen at the shown generation)
 ```
 
 - **Shell** (UI restructure, Sprint 3): a top navigation with the logo (a petri dish with a
@@ -404,7 +404,10 @@ an upright, unjoined print handwriting, so it stays easy to read.
   1D automata are shown as a space-time picture (one row per generation, time downwards), which
   is where Rule 30's triangle appears. A generation slider sits under the grid like a
   scrubber; for random automata only stored generations can be shown, and the GUI says so. A
-  line chart shows the non-default states over time, with a swatch legend in the state colours.
+  **chart recorder** strip (GUI distinction track, step 2; `ui/recorder.py`) shows the
+  non-default states over time: ink in the state colours up to the pen at the generation on the
+  stage, faded after it, so the trace is written while the run plays; the counts line above it
+  is its legend.
 - **Playback** (GUI distinction track, step 1): one row under the eyepiece, drawn as the
   microscope's base: round knobs for *Previous*, *Play* / *Pause* / *Resume*, *Next* and *Skip to
   the end* (icons on screen; the text labels stay their accessible names, so screen readers and
@@ -461,8 +464,8 @@ an upright, unjoined print handwriting, so it stays easy to read.
   white fields; the World tab's content on a single white **stage** with a hairline border (the
   only framed surface), headed by the automaton name and *Generation g of n*; playback
   controls in one row (now the microscope base, see *Playback*); one line that is both legend and
-  counts (swatch in the real cell colour, state, number); the population chart drawn with
-  Altair in the page's font, without its own legend.
+  counts (swatch in the real cell colour, state, number); the population chart (now the
+  chart recorder) without its own legend.
 - Restraint: no cards, shadows, gradients, all-caps labels or emojis; one accent colour, never
   red (red is reserved for errors).
 - Review rule: check new screens in a real browser (desktop and phone width) before merging.

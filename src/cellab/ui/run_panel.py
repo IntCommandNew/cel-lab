@@ -6,9 +6,7 @@ import html
 import math
 import os
 
-import altair as alt
 import numpy as np
-import pandas as pd
 import streamlit as st
 
 from cellab.engine import (
@@ -24,6 +22,7 @@ from cellab.model import Automaton
 from cellab.storage import DEFAULT_ROOT, StorageError, list_runs, load_run, save_run
 from cellab.ui.components import swatch
 from cellab.ui.draw_widget import draw_widget
+from cellab.ui.recorder import recorder_html
 from cellab.ui.run_logic import (
     DEFAULT_PLAY_DELAY,
     PLAY_DELAYS,
@@ -423,43 +422,19 @@ def _counts_line(automaton: Automaton, counts) -> None:
     st.html(f'<div class="cl-counts">Cells: {parts}</div>')
 
 
-def _population_chart(run) -> None:
-    """Cells per generation for the non-default states (the default is the large remainder)."""
+def _recorder(run, g: int) -> None:
+    """Cells per generation for the non-default states (the default is the large remainder),
+    as a chart recorder's strip with the pen at the generation on the stage."""
     a = run.automaton
-    table = run.population_table()
-    shown = [i for i, s in enumerate(a.states) if s.name != a.default_state] or [0]
-    names = [a.states[i].name for i in shown]
-    colors = [chart_colors(a)[i] for i in shown]
-    data = pd.DataFrame(table[:, shown], columns=names)
-    data["Generation"] = range(len(data))
-    long = data.melt("Generation", var_name="State", value_name="Cells")
-    font = "Atkinson Hyperlegible Next, sans-serif"
-    chart = (
-        alt.Chart(long)
-        .mark_line(strokeWidth=1.75)
-        .encode(
-            x=alt.X("Generation:Q", axis=alt.Axis(tickMinStep=1, tickCount=10, grid=False)),
-            y=alt.Y("Cells:Q", axis=alt.Axis(gridColor="#E6E9F0", tickCount=4)),
-            color=alt.Color("State:N", scale=alt.Scale(domain=names, range=colors), legend=None),
-            tooltip=["Generation:Q", "State:N", "Cells:Q"],
+    shown = [i for i, st_ in enumerate(a.states) if st_.name != a.default_state] or [0]
+    colors = chart_colors(a)
+    st.html(
+        recorder_html(
+            run.population_table()[:, shown],
+            [a.states[i].name for i in shown],
+            [colors[i] for i in shown],
+            g,
         )
-        .properties(height=150)
-        .configure_axis(
-            labelFont=font,
-            titleFont=font,
-            labelColor="#5C6178",
-            titleColor="#5C6178",
-            domainColor="#D5DAE3",
-            tickColor="#D5DAE3",
-            titleFontWeight="normal",
-        )
-        .configure_view(strokeWidth=0)
-    )
-    st.altair_chart(
-        chart,
-        width="stretch",
-        theme=None,
-        alt=f"Number of cells in each state over {run.last_generation} generations",
     )
 
 
@@ -672,6 +647,7 @@ def _player() -> None:
         st.caption("Each row is one generation; time runs downwards.")
 
     _counts_line(a, run.population_table()[g])
+    _recorder(run, g)
 
 
 def world_tab(
@@ -717,7 +693,6 @@ def world_tab(
         st.fragment(_player, run_every=delay if ss.play_state == "playing" else None)()
     if drawing:
         st.button("Edit the drawing", icon=":material/brush:", on_click=_edit_drawing)
-    _population_chart(run)
     if not run.is_deterministic and run.settings.history != "all":
         st.caption("This automaton has random rules, so only the stored generations can be shown.")
 
