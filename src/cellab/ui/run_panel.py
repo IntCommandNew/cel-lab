@@ -31,13 +31,16 @@ from cellab.ui.run_logic import (
     build_world,
     chart_colors,
     default_world,
+    dish_png,
     drawing_text,
     drawing_world,
+    friendly_date,
     generations_label,
     neighbour_view,
     next_view,
     png_data_uri,
     render,
+    run_dish,
     run_label,
     scale_cells,
     space_time,
@@ -716,6 +719,43 @@ def _open_run(folder: str) -> bool:
     return True
 
 
+@st.cache_data(max_entries=200)
+def _shelf_dish_css(position: int, folder: str, saved: float) -> str:
+    """One saved run's dish: its last generation grown on the agar (`saved`, the folder's
+    modification time, renews the picture when the run is saved again). A run that cannot be
+    read gets an empty dish; opening it shows why."""
+    try:
+        run = load_run(folder)
+    except StorageError:
+        return ""
+    return (
+        f".st-key-open_choice [role=radiogroup] > div:nth-child({position}) label::before "
+        f'{{ --culture: url("{dish_png(run.automaton, run_dish(run))}"); }}'
+    )
+
+
+def _saved_time(folder) -> float:
+    try:
+        return max(p.stat().st_mtime for p in folder.iterdir())
+    except (OSError, ValueError):
+        return 0.0
+
+
+def shelf_labels(runs) -> dict[str, str]:
+    """Each saved run's name on the shelf: automaton, generations and date on separate lines.
+    The browser tells options apart by their text, so a repeated label gets a number."""
+    labels: dict[str, str] = {}
+    for r in runs:
+        label = (
+            f"{r.automaton}  \n{generations_label(r.last_generation)}  \n{friendly_date(r.created)}"
+        )
+        n, unique = 2, label
+        while unique in labels.values():
+            unique, n = f"{label} ({n})", n + 1
+        labels[str(r.folder)] = unique
+    return labels
+
+
 def saved_runs_page() -> None:
     stop_playback()
     runs = list_runs(runs_root())
@@ -726,14 +766,25 @@ def saved_runs_page() -> None:
         )
         st.page_link(LAB_PAGE, label="Go to the Lab", icon=":material/arrow_back:")
         return
-    labels = {str(r.folder): run_label(r.automaton, r.last_generation, r.created) for r in runs}
-    with st.container(horizontal=True, vertical_alignment="bottom", width=720):
-        choice = st.selectbox(
-            "Saved run", list(labels), format_func=labels.get, key="open_choice", width="stretch"
-        )
-        if st.button("Open run", type="primary") and _open_run(choice):
-            st.switch_page(LAB_PAGE)
     st.caption(
-        f"{len(runs)} saved, newest first, in {runs_root()}. Opening a run shows it on the Lab "
-        "page, where you can continue it and save it again."
+        f"{len(runs)} saved, newest first, in {runs_root()}. Each dish shows the run's last "
+        "generation. Pick one and open it on the Lab page to continue it and save it again."
     )
+    labels = shelf_labels(runs)
+    choice = st.radio(
+        "Saved run",
+        list(labels),
+        format_func=labels.get,
+        key="open_choice",
+        horizontal=True,
+        label_visibility="collapsed",
+    )
+    st.html(
+        "<style>"
+        + "".join(
+            _shelf_dish_css(i, str(r.folder), _saved_time(r.folder)) for i, r in enumerate(runs, 1)
+        )
+        + "</style>"
+    )
+    if st.button("Open run", type="primary") and _open_run(choice):
+        st.switch_page(LAB_PAGE)

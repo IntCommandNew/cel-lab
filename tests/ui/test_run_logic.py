@@ -262,3 +262,53 @@ def test_culture_png_leaves_the_default_state_transparent():
     cell = image.shape[0] // grid.shape[0]
     assert image.shape[2] == 4
     assert ((image[::cell, ::cell, 3] == 0) == (grid == 0)).all()
+
+
+def test_run_dish_is_the_last_generation_as_a_centred_square():
+    from cellab.ui.run_logic import run_dish
+
+    life = preset("game-of-life")
+    run = simulate(life, build_world(life, default_world(life)), 7)
+    dish = run_dish(run)
+    height, width = run.current.shape
+    side = min(height, width)
+    top, left = (height - side) // 2, (width - side) // 2
+    assert (dish == run.current[top : top + side, left : left + side]).all()
+
+
+def test_run_dish_of_a_1d_run_ends_with_its_last_generation():
+    from cellab.engine import RunSettings
+    from cellab.ui.run_logic import run_dish
+
+    rule = preset("rule-30")
+    width = rule.grid.width
+    run = simulate(rule, build_world(rule, default_world(rule)), 100, RunSettings("final"))
+    dish = run_dish(run)  # unstored generations of a deterministic rule are recomputed
+    assert dish.shape == (width // 2, width // 2)
+    left = (width - width // 2) // 2
+    assert (dish[-1] == run.current[0, left : left + width // 2]).all()
+
+    short = simulate(rule, build_world(rule, default_world(rule)), 3)
+    assert run_dish(short).shape == (4, 4)  # generations 0..3
+
+
+def test_run_dish_of_a_random_1d_run_skips_generations_not_stored():
+    from cellab.engine import RunSettings
+    from cellab.model import validate
+    from cellab.ui.run_logic import run_dish
+
+    noisy = validate(
+        {
+            "name": "Noisy line",
+            "grid": {"width": 20, "height": 1},
+            "states": [
+                {"name": "off", "symbol": ".", "color": "#F3F5F8"},
+                {"name": "on", "symbol": "#", "color": "#2E2A5C"},
+            ],
+            "default_state": "off",
+            "rules": [{"from": "off", "to": "on", "probability": 0.5}],
+        }
+    ).automaton
+    world = build_world(noisy, {"kind": "centre", "state": "on"})
+    run = simulate(noisy, world, 30, RunSettings("final", seed=1))
+    assert run_dish(run).shape == (1, 1)  # only the last generation is in range and stored

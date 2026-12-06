@@ -361,6 +361,30 @@ def test_save_and_open_a_run(app, tmp_path, monkeypatch):
     assert "_game-of-life" not in opened  # no folder names in messages
 
 
+def test_saved_runs_are_a_shelf_of_dishes(app, tmp_path, monkeypatch):
+    monkeypatch.setenv("CELLAB_RUNS_DIR", str(tmp_path))
+    app.number_input(key="r_generations").set_value(5).run()
+    run_button(app).click().run()
+    button(app, "Save run").click().run()
+    app.radio(key="preset_id").set_value("rule-30").run()
+    run_button(app).click().run()
+    button(app, "Save run").click().run()
+    open_saved_runs(app)
+    shelf = app.radio(key="open_choice")
+    names = [o.split("  \n")[:2] for o in shelf.options]
+    assert names == [["Rule 30", "5 generations"], ["Game of Life", "5 generations"]]
+    life, rule = sorted(str(f) for f in tmp_path.iterdir())
+    assert shelf.value == rule, "the newest run is picked"
+    dishes = next(
+        h.value for h in app.get("html") if "open_choice [role=radiogroup] > div:nth" in h.value
+    )
+    assert dishes.count("data:image/png;base64,") == 2  # each run's own culture
+    shelf.set_value(life).run()
+    button(app, "Open run").click().run()
+    assert app.session_state["run"].automaton.name == "Game of Life"
+    assert app.session_state["run"].last_generation == 5
+
+
 def test_one_dimensional_automata_start_from_a_centre_cell(app):
     app.radio(key="preset_id").set_value("rule-30").run()
     assert group(app, "w_kind").value == "centre"
@@ -674,3 +698,15 @@ def test_a_drawn_world_runs_and_is_stored_as_text(app):
     button(app, "Edit the drawing").click().run()
     assert drawing(app) is not None
     assert not any(b.label == "Edit the drawing" for b in app.button)
+
+
+def test_shelf_labels_are_unique():
+    from pathlib import Path
+
+    from cellab.storage.runs import RunInfo
+    from cellab.ui.run_panel import shelf_labels
+
+    same = [RunInfo(Path(f"r{i}"), "Game of Life", 50, 51, f"2026-12-06T17:00:0{i}") for i in "123"]
+    labels = list(shelf_labels(same).values())
+    assert labels[0] == "Game of Life  \n50 generations  \n6 Dec 2026, 17:00"
+    assert labels[1:] == [labels[0] + " (2)", labels[0] + " (3)"]

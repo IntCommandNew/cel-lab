@@ -151,21 +151,48 @@ def culture(automaton: Automaton, generations: int = 24) -> np.ndarray:
             return len(grown), min(grown, default=0)
 
         grid = run.generation(max(range(min(4, generations), generations + 1), key=score))
+    return square(grid, top=automaton.is_elementary)
+
+
+def square(grid: np.ndarray, top: bool = False) -> np.ndarray:
+    """The largest centred square of a grid (or the top one, for a space-time picture)."""
     height, width = grid.shape
     side = min(height, width)
-    top, left = (0 if automaton.is_elementary else (height - side) // 2), (width - side) // 2
-    return grid[top : top + side, left : left + side]
+    row = 0 if top else (height - side) // 2
+    left = (width - side) // 2
+    return grid[row : row + side, left : left + side]
 
 
-def culture_png(automaton: Automaton, size: int = 120) -> str:
-    """The culture as an inline PNG with the default state transparent, so the agar of the dish
-    shows through and only the grown cells are drawn."""
-    grid = culture(automaton)
+def dish_png(automaton: Automaton, grid: np.ndarray, size: int = 120) -> str:
+    """A square grid as an inline PNG for a petri dish: the default state transparent, so the
+    agar shows through and only the grown cells are drawn."""
     image = render(automaton, grid, cell=max(1, min(LINE_MIN_CELL_PX - 1, size // grid.shape[1])))
     default = [s.name for s in automaton.states].index(automaton.default_state)
     cell = image.shape[0] // grid.shape[0]
     alpha = np.where(grid == default, 0, 255).astype(np.uint8).repeat(cell, 0).repeat(cell, 1)
     return png_data_uri(np.dstack([image, alpha]))
+
+
+def culture_png(automaton: Automaton, size: int = 120) -> str:
+    """The known automaton's culture in its dish in the picker."""
+    return dish_png(automaton, culture(automaton), size)
+
+
+def run_dish(run: Run) -> np.ndarray:
+    """A saved run's dish on the Saved runs shelf: its last generation (centred square). 1D runs
+    (one-row grids) show the generations leading up to it as a space-time picture; those of a
+    random automaton that were not stored are left out."""
+    if run.current.shape[0] != 1:
+        return square(run.current)
+    width = run.automaton.grid.width
+    first = max(0, run.last_generation - width // 2 + 1)
+    gens = [
+        g
+        for g in range(first, run.last_generation + 1)
+        if run.is_deterministic or g in run.stored or g == run.last_generation
+    ]
+    rows = [run.current if g == run.last_generation else run.generation(g) for g in gens]
+    return square(np.concatenate(rows, axis=0), top=True)
 
 
 def space_time(run: Run, upto: int) -> np.ndarray:

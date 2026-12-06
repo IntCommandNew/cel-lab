@@ -44,21 +44,25 @@ img.cl-grid { display: block; margin: 0.4rem auto; width: auto; height: auto; ma
   max-height: calc(100vh - 27rem); min-height: 12rem; object-fit: contain;
   image-rendering: pixelated; }
 .cl-legend { color: #5C6178; font-size: 0.875rem; }
-/* Known automata as petri dishes seen from above: each radio option is a dish (glass rim,
-   amber agar, the automaton's own culture grown in it) with its name under it. The radio's
-   circle is hidden; the selected dish gets an accent ring. Cultures: definition_panel.py. */
-.st-key-preset_id { width: 100% !important; }
-.st-key-preset_id [role=radiogroup] { display: grid; width: 100%;
+/* Known automata (Lab) and saved runs (Saved runs shelf) as petri dishes seen from above:
+   each radio option is a dish (glass rim, amber agar, a culture grown in it) with its name
+   under it. The radio's circle is hidden; the selected dish gets an accent ring. Cultures:
+   definition_panel.dish_css and run_panel._shelf_dish_css. */
+:is(.st-key-preset_id, .st-key-open_choice) { width: 100% !important; }
+:is(.st-key-preset_id, .st-key-open_choice) [role=radiogroup] { display: grid; width: 100%;
   grid-template-columns: repeat(auto-fill, minmax(6.75rem, 1fr)); gap: 0.6rem 0.4rem; }
-.st-key-preset_id [role=radiogroup] > div { margin: 0; }
-.st-key-preset_id label[data-testid=stRadioOption] { display: flex; flex-direction: column;
-  align-items: center; gap: 0.55rem; width: 100%; margin: 0; padding: 0.45rem 0.2rem 0.4rem;
+:is(.st-key-preset_id, .st-key-open_choice) [role=radiogroup] > div { margin: 0; }
+:is(.st-key-preset_id, .st-key-open_choice) label[data-testid=stRadioOption] {
+  display: flex; flex-direction: column; align-items: center; gap: 0.55rem; width: 100%;
+  margin: 0; padding: 0.45rem 0.2rem 0.4rem;
   border-radius: 6px; cursor: pointer; }
-.st-key-preset_id label[data-testid=stRadioOption] > div { display: block; }
-.st-key-preset_id label[data-testid=stRadioOption] > div > div:not([data-testid]) {
+:is(.st-key-preset_id, .st-key-open_choice) label[data-testid=stRadioOption] > div {
+  display: block; }
+:is(.st-key-preset_id, .st-key-open_choice)
+  label[data-testid=stRadioOption] > div > div:not([data-testid]) {
   display: none; }
-.st-key-preset_id label[data-testid=stRadioOption]::before { content: ""; display: block;
-  width: 5.5rem; aspect-ratio: 1; border-radius: 50%;
+:is(.st-key-preset_id, .st-key-open_choice) label[data-testid=stRadioOption]::before {
+  content: ""; display: block; width: 5.5rem; aspect-ratio: 1; border-radius: 50%;
   background:
     radial-gradient(circle closest-side, transparent 80%, rgba(255, 255, 255, 0.85) 82%,
       #DCE1EA 85%, #F7F8FB 89%, #FFFFFF 93%, #C4CBD8 100%),
@@ -68,16 +72,25 @@ img.cl-grid { display: block; margin: 0.4rem auto; width: auto; height: auto; ma
   image-rendering: pixelated;
   box-shadow: 0 0 0 1px #C4CBD8, 0 0.2rem 0.5rem rgba(46, 42, 92, 0.12);
   transition: box-shadow 0.15s ease-out; }
-.st-key-preset_id label[data-testid=stRadioOption]:hover::before {
+:is(.st-key-preset_id, .st-key-open_choice) label[data-testid=stRadioOption]:hover::before {
   box-shadow: 0 0 0 1px #7A8094, 0 0.3rem 0.7rem rgba(46, 42, 92, 0.18); }
-.st-key-preset_id label[data-selected]::before {
+:is(.st-key-preset_id, .st-key-open_choice) label[data-selected]::before {
   box-shadow: 0 0 0 2px #F3F5F8, 0 0 0 4px #1F5FA6, 0 0.3rem 0.7rem rgba(46, 42, 92, 0.18); }
-.st-key-preset_id label[data-testid=stRadioOption] p { margin: 0; text-align: center;
-  color: #5C6178; line-height: 1.25; }
-.st-key-preset_id label[data-selected] p { color: #2E2A5C; font-weight: 700; }
-.st-key-preset_id label[data-focus-visible] { outline: 2px solid #1F5FA6; outline-offset: 2px; }
+:is(.st-key-preset_id, .st-key-open_choice) label[data-testid=stRadioOption] p {
+  margin: 0; text-align: center; color: #5C6178; line-height: 1.25; }
+:is(.st-key-preset_id, .st-key-open_choice) label[data-selected] p {
+  color: #2E2A5C; font-weight: 700; }
+:is(.st-key-preset_id, .st-key-open_choice) label[data-focus-visible] {
+  outline: 2px solid #1F5FA6; outline-offset: 2px; }
+/* a saved run's label: the automaton's name, then its generations and date in smaller type */
+.st-key-open_choice label[data-testid=stRadioOption] p { font-size: 0.8rem; line-height: 1.35; }
+.st-key-open_choice label[data-testid=stRadioOption] p::first-line { font-size: 1rem; }
+.st-key-open_choice label[data-selected] p { font-weight: 400; }
+.st-key-open_choice label[data-selected] p::first-line { font-weight: 700; }
+.st-key-open_choice [role=radiogroup] { align-items: start; }
 @media (prefers-reduced-motion: reduce) {
-  .st-key-preset_id label[data-testid=stRadioOption]::before { transition: none; }
+  :is(.st-key-preset_id, .st-key-open_choice) label[data-testid=stRadioOption]::before {
+    transition: none; }
 }
 /* The eyepiece (World tab): a round lit field on the dark microscope body, the grid (the
    slide) inside it. Sizes come from the eyepiece's own box: --d is the field's diameter,

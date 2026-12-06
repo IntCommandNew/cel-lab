@@ -125,7 +125,8 @@ comes into focus (once; never during playback).
 
 **Second move: petri dishes.** The known automata are a row of petri dishes seen from above, each
 with its own culture grown on amber agar (the automaton run from its default world). The picture
-says what the automaton does before its name is read.
+says what the automaton does before its name is read. Saved runs sit on a shelf of the same
+dishes, each showing what grew in that run (its last generation).
 
 Everything around the two instruments stays quiet: plain controls on slide glass.
 
@@ -285,6 +286,11 @@ Streamlit's own.
   automata show their space-time triangle. The radio's circle is hidden; the selected dish has an
   accent ring and a bold name; keyboard focus is a 2px accent outline. Being a real radio group,
   it keeps arrow-key navigation, screen-reader names and `AppTest` support.
+- **Shelf of dishes** (Saved runs page): the same dish radio, one dish per saved run (newest
+  first), showing the run's last generation as a centred square (1D runs: the generations leading
+  up to it, time downwards). Under each dish three lines: the automaton's name (body size, bold
+  when selected), then generations and date (small). Labels must be unique, because the browser
+  matches a radio option by its text: a repeated label gets " (2)". *Open run* under the shelf.
 - **Drawing surface** (*Draw* initial world): replaces the grid on the stage. Above it one
   swatch button per state (swatch, name, number key); the brush in use is pressed (accent
   border, bold). The grid has the viewer's exact colours and hairlines; the keyboard cursor is a
@@ -352,6 +358,6 @@ Targets stay at least 24 x 24 px (WCAG 2.5.8); Streamlit's controls are 40px hig
   not drawn in the eyepiece.
 - The petri-dish picker styles Streamlit's radio markup with CSS (`stRadioOption`,
   `data-selected`); check it after upgrading Streamlit.
-- The Saved runs page is still a plain list.
+- Many saved runs make a long shelf; there is no search, filter or delete yet.
 - The run toolbar wraps on medium widths; acceptable, but not designed in detail.
 - Alert colours are Streamlit's defaults, not tuned to the palette.
