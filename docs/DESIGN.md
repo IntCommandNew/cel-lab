@@ -331,7 +331,12 @@ distinct digits, which matters for counts read from the back of a room.
 **Messages.** Errors, warnings and notes are drawn as specimen tags (a coloured tab with a punched
 hole and an icon, the message on a tinted tag) in signal colours tuned to the palette in the
 theme; spinners are a petri dish being scanned and speak lab words (*Growing 50
-generations...*). GUI distinction track, step 3. In the lab notebook,
+generations...*). GUI distinction track, step 3.
+
+**Definition tab.** The checked definition is shown as a specimen (GUI distinction track, step
+4): a microscope slide with the name handwritten on its frosted end and the automaton's culture
+under the cover slip, and the catalogue card filed with it, typed: world, the neighbourhood
+drawn, the states as stain chips (colour and text symbol), the rules in order. In the lab notebook,
 what is written by hand (header values, entry numbers, questions, answers) is in Patrick Hand,
 an upright, unjoined print handwriting, so it stays easy to read.
 

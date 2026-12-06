@@ -1452,4 +1452,19 @@ merged. commit and open the PR, then start the next step.
 ````
 
 - **Result:** Committed step 3 (lab messages) on `feature/lab-messages` and opened its pull
-  request into `main`; step 4 (specimen label) continues on its own branch.
+  request into `main` (#26). Step 4 on `feature/specimen-label` (from the step 3 branch): the
+  Definition tab as a specimen slide (name handwritten, culture under the cover slip) and a typed
+  catalogue card (neighbourhood drawn, stain chips, ruled rules); `ui/specimen.py` + tests. Docs
+  updated; design rules on instruments and the red rule widened. Uncommitted.
+
+### 2026-12-06 20:25 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+merged. commit and open the PR, then start the next step.
+````
+
+- **Result:** Committed step 4 (specimen label) on `feature/specimen-label` and opened its pull
+  request into `main`; step 5 (Build page) continues on its own branch.

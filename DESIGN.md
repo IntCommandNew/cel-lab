@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: CelLab
-description: "A light, restrained laboratory tool styled as a stained microscope slide, with three instruments that carry the theme: the World stage is a microscope eyepiece (dark body, round lit field, the grid inside it as a slide), the known automata and saved runs are petri dishes with their own cultures grown on agar, and the analysis answers are written in a bound lab notebook. Slide-glass page (#F3F5F8), white cover-slip surfaces, hematoxylin ink (#2E2A5C) for all text and the main living state, and methylene blue (#1F5FA6) as the single interface accent. Atkinson Hyperlegible Next for everything printed, Atkinson Hyperlegible Mono for JSON and state symbols, Patrick Hand for what is written in the notebook. Stain colours (eosin, orange G, light green) belong to cell states, never to controls."
+description: "A light, restrained laboratory tool styled as a stained microscope slide, with three instruments that carry the theme: the World stage is a microscope eyepiece (dark body, round lit field, the grid inside it as a slide), the known automata and saved runs are petri dishes with their own cultures grown on agar, the analysis answers are written in a bound lab notebook, and the definition is a specimen slide with its catalogue card. Slide-glass page (#F3F5F8), white cover-slip surfaces, hematoxylin ink (#2E2A5C) for all text and the main living state, and methylene blue (#1F5FA6) as the single interface accent. Atkinson Hyperlegible Next for everything printed, Atkinson Hyperlegible Mono for JSON and state symbols, Patrick Hand for what is written by hand (the notebook, the slide label). Stain colours (eosin, orange G, light green) belong to cell states, never to controls."
 
 colors:
   primary: "#1F5FA6"
@@ -229,7 +229,8 @@ whose ink arc sweeps round (it stands still with reduced motion).
 - **Atkinson Hyperlegible Next** 400 / 700 for everything printed; **Atkinson Hyperlegible Mono**
   for JSON, state symbols and code. Loaded from Google Fonts; without internet the system sans is
   used.
-- **Patrick Hand** 400 only for handwriting in the notebook (`{typography.hand-lead}` for the
+- **Patrick Hand** 400 only for handwriting: the notebook and the specimen slide's label
+  (`{typography.hand-lead}` for the
   answer's first sentence and the entry numbers, about 1.2-1.3rem for header values and
   questions, `{typography.hand-body}` for the rest of an answer). Never on controls. Loaded with
   `@import` in the page CSS; falls back to Atkinson Hyperlegible. A handwriting face is set
@@ -356,6 +357,17 @@ Streamlit's own.
   2px accent outline with a white halo, and a line under the grid names the cursor's cell for
   screen readers. *Clear* and *Start from* (a menu button) sit under it, then the counts line.
 - **Counts line**: legend and counts in one: swatch in the real cell colour, state name, number.
+- **Specimen** (Definition tab, `ui/specimen.py`): a microscope slide and its catalogue card.
+  The slide is glass (3:1 like a 75 x 25 mm slide, cool gradient, a soft reflection that passes
+  under the cover slip) with a frosted end (fine stippled texture) carrying the automaton's name
+  and size handwritten, and the automaton's culture (grown from its default world, default state
+  transparent) under a square cover slip. Below it the catalogue card: off-white `#FFFEFB`, typed
+  in Atkinson Hyperlegible Mono, the name over a `{colors.margin-rule}` header rule, the
+  description, then *World*, *Neighbours* (a small diagram: the cell in ink, the cells it counts
+  in a tint of the accent `#8FB0D8`, beside the sentence) and *States* as stain chips (a square
+  in the state colour with its text symbol on it, white or ink for contrast, then the name), and
+  the rules as a numbered list on faint blue ruling. Below 640px the slide stacks (label above
+  the cover slip) and the card's facts stack.
 - **Chart recorder** (`ui/recorder.py`, the population chart): inside the stage, under the counts
   line (which is its legend), a strip of recorder paper `#FDFCF8` with perforated edges, a major
   grid `#C3CEDF` on round numbers (1, 2 or 5 x 10^k; about 10 divisions in time, 4 in cells) and a
@@ -402,11 +414,11 @@ Streamlit's own.
 ### Don't
 
 - Don't use red or any stain colour for interface controls.
-- Don't add cards, emojis or decorative icons. Don't use shadows, gradients or glass outside the
-  three instruments, and don't add a fourth: each instrument is one place where work happens
-  (look, choose, record).
-- Don't use the notebook's margin rule colour (`{colors.margin-rule}`) anywhere else: it is paper
-  ruling, not a signal, and red stays reserved for errors.
+- Don't add generic cards, emojis or decorative icons. Shadows, gradients and glass belong to the
+  lab objects (eyepiece, dishes, notebook, specimen slide and catalogue card, recorder paper,
+  tags); each one is a real thing from a lab, used for what it is used for there.
+- Use the margin rule colour (`{colors.margin-rule}`) only as paper ruling (the notebook's margin,
+  the catalogue card's header rule), never as a signal: red stays reserved for errors.
 - Don't let the eyepiece hide any part of the grid: the slide always fits inside the field.
 - Don't put a kicker or eyebrow label above a heading.
 - Don't hide the grid below the fold behind settings.

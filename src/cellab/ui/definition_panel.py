@@ -11,7 +11,7 @@ import re
 
 import streamlit as st
 
-from cellab.model import ValidationResult, to_json, validate_json
+from cellab.model import Automaton, ValidationResult, to_json, validate_json
 from cellab.presets import preset_ids, preset_path
 from cellab.ui.build_form import (
     builder_section,
@@ -20,8 +20,9 @@ from cellab.ui.build_form import (
     load_form,
 )
 from cellab.ui.builder import definition_from_form, form_from_definition
-from cellab.ui.components import render_issues, render_summary
+from cellab.ui.components import render_issues
 from cellab.ui.run_logic import culture_png
+from cellab.ui.specimen import specimen_html
 
 SOURCES = {"preset": "Known automata", "build": "Build", "json": "JSON"}
 DEFAULT_PRESET = "game-of-life"
@@ -232,6 +233,12 @@ def automaton_section() -> ValidationResult | None:
 # --- Definition and JSON tabs ---------------------------------------------------------------
 
 
+@st.cache_data(max_entries=50)
+def _specimen(automaton: Automaton) -> str:
+    """The slide and its catalogue card (cached: growing the culture runs a short simulation)."""
+    return specimen_html(automaton, culture_png(automaton, 240))
+
+
 def definition_tab(result: ValidationResult | None) -> None:
     if result is None:
         st.markdown(
@@ -241,7 +248,7 @@ def definition_tab(result: ValidationResult | None) -> None:
         return
     render_issues(result)
     if result.ok:
-        render_summary(result.automaton)
+        st.html(_specimen(result.automaton))
 
 
 def json_tab(result: ValidationResult | None) -> None:
