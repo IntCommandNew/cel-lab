@@ -7,6 +7,7 @@ import html
 import streamlit as st
 
 from cellab.model import ValidationResult
+from cellab.ui.bench import bench_html
 
 # Only what the theme in .streamlit/config.toml cannot do.
 CSS = """
@@ -114,6 +115,48 @@ CSS = """
   .st-key-printout { padding-left: 1.9rem; padding-right: 1.9rem; }
   .st-key-printout::before { left: 1.7rem; }
   .st-key-printout::after { right: 1.7rem; }
+}
+/* Empty states: the empty object on the bench, then what to do. */
+.cl-bench { display: flex; flex-direction: column; align-items: center; gap: 0.6rem;
+  padding: 1.75rem 1.25rem 1.5rem; border: 1px dashed #C9CFDA; border-radius: 6px;
+  background: rgba(255, 255, 255, 0.55); text-align: center; color: #5C6178; }
+.cl-bench img { width: 10rem; max-width: 60%; height: auto; }
+.cl-bench p { max-width: 32rem; margin: 0; text-wrap: pretty; }
+.cl-bench code { font-size: 0.85em; overflow-wrap: anywhere; }
+/* Result tabs as index dividers, each in the material of what it holds: the microscope body
+   (World), notebook paper (Analysis), slide glass (Definition), green-bar paper (JSON). The
+   open one stands taller and bold; its icon comes from the Material Symbols font. */
+[data-testid="stTabs"] [role="tablist"] { gap: 0.3rem; align-items: flex-end;
+  border-bottom: 1px solid #C9CFDA; }
+[data-testid="stTabs"] .react-aria-SelectionIndicator { display: none; }
+[data-testid="stTab"] { --tab-bg: #FFFEFB; --tab-ink: #2E2A5C; position: relative;
+  display: flex; align-items: center; gap: 0.4rem; margin-bottom: -1px;
+  padding: 0.35rem 0.85rem 0.3rem; border: 1px solid rgba(46, 42, 92, 0.2); border-bottom: none;
+  border-radius: 7px 7px 0 0; background: var(--tab-bg); color: var(--tab-ink);
+  opacity: 0.72; }
+[data-testid="stTab"]:hover { opacity: 0.9; }
+[data-testid="stTab"] p { color: var(--tab-ink); }
+[data-testid="stTab"]::before { font: 1.05rem/1 "Material Symbols Rounded";
+  font-feature-settings: "liga"; content: var(--tab-icon); opacity: 0.8; }
+[data-testid="stTab"][aria-selected="true"] { opacity: 1; padding-top: 0.6rem;
+  padding-bottom: 0.45rem; border-top: 3px solid #1F5FA6;
+  box-shadow: 0 -2px 5px rgba(46, 42, 92, 0.12); }
+[data-testid="stTab"][aria-selected="true"] p { font-weight: 700; }
+[data-testid="stTab"][aria-selected="true"]::before { opacity: 1; }
+[data-testid="stTab"]:focus-visible { outline: 2px solid #1F5FA6; outline-offset: 2px; }
+[data-testid="stTab"][data-key="0"] { --tab-bg: #24223D; --tab-ink: #EEEBF8;
+  --tab-icon: "biotech"; }
+[data-testid="stTab"][data-key="1"] { --tab-icon: "edit_note";
+  background: linear-gradient(90deg, transparent 0.55rem, #D98080 0.55rem 0.65rem,
+    transparent 0.65rem), #FDFCF8; }
+[data-testid="stTab"][data-key="2"] { --tab-icon: "label";
+  background: linear-gradient(120deg, #DCE6EE, #F2F6F9 45%, #E3EBF1); }
+[data-testid="stTab"][data-key="3"] { --tab-icon: "receipt_long";
+  background: repeating-linear-gradient(#E3EEE2 0 0.45rem, #FFFEFB 0.45rem 0.9rem); }
+@media (max-width: 640px) {  /* four tabs fit a phone without their icons */
+  [data-testid="stTabs"] [role="tablist"] { gap: 0.2rem; }
+  [data-testid="stTab"] { padding-left: 0.55rem; padding-right: 0.55rem; }
+  [data-testid="stTab"]::before { display: none; }
 }
 /* Definition tab: the specimen. A glass slide (75 x 25 mm, so 3:1) with the name written on
    its frosted end and the culture under a cover slip, then the catalogue card filed with it:
@@ -468,6 +511,11 @@ img.cl-grid { display: block; margin: 0.4rem auto; width: auto; height: auto; ma
   margin-left: 0.35em; }
 </style>
 """
+
+
+def empty_bench(thing: str, message_html: str) -> None:
+    """An empty state: the empty object on the bench (ui/bench.py) and what to do."""
+    st.html(bench_html(thing, message_html))
 
 
 def inject_css() -> None:

@@ -1523,4 +1523,18 @@ merged. commit and open the PR, then start the next step.
 ````
 
 - **Result:** Committed step 7 (JSON printout) on `feature/json-printout` and opened its pull
-  request into `main`; step 8 (frame) continues on its own branch.
+  request into `main` (#30; #29 was still open). Step 8 on `feature/frame` (from the step 7
+  branch): result tabs as index dividers in each object's material, empty states as an empty
+  bench (`ui/bench.py` + tests); top navigation unchanged. Docs updated. Uncommitted.
+
+### 2026-12-06 21:54 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+merged. commit and open the PR, then start the next step.
+````
+
+- **Result:** Committed step 8 (frame) on `feature/frame` and opened its pull request into `main`;
+  step 9 (final pass) continues on its own branch.

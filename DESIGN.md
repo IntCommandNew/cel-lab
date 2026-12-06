@@ -351,6 +351,18 @@ Streamlit's own.
   up to it, time downwards). Under each dish three lines: the automaton's name (body size, bold
   when selected), then generations and date (small). Labels must be unique, because the browser
   matches a radio option by its text: a repeated label gets " (2)". *Open run* under the shelf.
+- **Result tabs** (World, Analysis, Definition, JSON): index dividers, each in the material of
+  what it holds and with its icon (Material Symbols): World the microscope body (`#24223D`,
+  light text, *biotech*), Analysis notebook paper with a sliver of the margin rule
+  (*edit_note*), Definition slide glass (*label*), JSON green-bar paper (*receipt_long*). Rounded
+  top corners, no bottom edge, standing on a hairline. Closed tabs are faded (0.72); the open one
+  is opaque, taller, bold, with a 3px accent top edge, so the choice never depends on colour
+  alone. Streamlit's sliding underline is hidden. Below 640px the icons drop so all four fit.
+- **Empty states** (`ui/bench.py`, `components.empty_bench`): an empty bench. A dashed outline
+  on a faint white wash holds a line drawing (muted ink, decorative, no alt text) of the empty
+  object that will hold the result, standing on a bench line: a blank slide (World, Definition),
+  a closed notebook (Analysis), a blank printout (JSON), an empty petri dish (Saved runs). Under
+  it the one sentence that says what to do, centred.
 - **Printout** (JSON tab): the checked definition printed on continuous computer paper. Paper
   `#FFFEFB` with a small shadow; sprocket holes every 1.5rem down both margins behind dashed
   perforations; a printed header (*CelLab definition printout*, the file name and line count)
