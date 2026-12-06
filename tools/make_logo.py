@@ -1,11 +1,15 @@
-"""Build the GUI logo (src/cellab/ui/static/logo.svg): the glider mark and the word "CelLab" as
-outlines in Atkinson Hyperlegible Next Bold, so the logo looks right without the web font.
+"""Build the GUI logo and favicon (src/cellab/ui/static/logo.svg and mark.svg).
 
-Developer tool, not part of the product. Needs fontTools (`pip install fonttools`) and the
-variable font file from Google Fonts:
+The mark is a petri dish seen from above (rim and inner wall) with a glider, the best-known
+pattern of the Game of Life, growing in it. The logo is the mark plus the word "CelLab" as
+outlines in Atkinson Hyperlegible Next Bold, so it looks right without the web font.
+
+Developer tool, not part of the product. The word needs fontTools (`pip install fonttools`) and
+the variable font file from Google Fonts:
 https://github.com/google/fonts/tree/main/ofl/atkinsonhyperlegiblenext
 
-    python tools/make_logo.py path/to/AtkinsonHyperlegibleNext[wght].ttf
+    python tools/make_logo.py path/to/AtkinsonHyperlegibleNext[wght].ttf   # logo and mark
+    python tools/make_logo.py --mark-only                                   # mark.svg only
 """
 
 from __future__ import annotations
@@ -13,30 +17,52 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from fontTools.pens.svgPathPen import SVGPathPen
-from fontTools.pens.transformPen import TransformPen
-from fontTools.ttLib import TTFont
-from fontTools.varLib.instancer import instantiateVariableFont
-
-OUT = Path(__file__).resolve().parents[1] / "src" / "cellab" / "ui" / "static" / "logo.svg"
-INK, OFF = "#2E2A5C", "#D5DAE3"  # hematoxylin and hairline, see DESIGN.md
+STATIC = Path(__file__).resolve().parents[1] / "src" / "cellab" / "ui" / "static"
+INK, GLASS = "#2E2A5C", "#B9C1D0"  # hematoxylin, and the dish's inner wall (see DESIGN.md)
 HEIGHT = 32.0  # px; the mark and the capitals share it
-GAP = 3.0
 GLIDER = (0, 1, 0, 0, 0, 1, 1, 1, 1)
+CELL, GAP = 4.2, 1.0  # glider cells inside the dish
 
 
-def main(font_path: str) -> None:
+def mark_elements() -> str:
+    """SVG elements of the mark in a HEIGHT x HEIGHT box at the origin."""
+    c = HEIGHT / 2
+    side = 3 * CELL + 2 * GAP
+    x0 = c - side / 2
+    y0 = c - side / 2 + 0.4  # optical centre: the glider's weight is at the bottom
+    cells = "".join(
+        f'<rect x="{x0 + (i % 3) * (CELL + GAP):.2f}" y="{y0 + (i // 3) * (CELL + GAP):.2f}" '
+        f'width="{CELL}" height="{CELL}" rx="0.6" fill="{INK}"/>'
+        for i, on in enumerate(GLIDER)
+        if on
+    )
+    return (
+        f'<circle cx="{c}" cy="{c}" r="{c - 1}" fill="none" stroke="{INK}" stroke-width="2"/>'
+        f'<circle cx="{c}" cy="{c}" r="{c - 4}" fill="none" stroke="{GLASS}" '
+        'stroke-width="1.2"/>' + cells
+    )
+
+
+def write_mark() -> None:
+    svg = (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {HEIGHT:.0f} {HEIGHT:.0f}">'
+        + mark_elements()
+        + "</svg>\n"
+    )
+    (STATIC / "mark.svg").write_text(svg, encoding="ascii")
+    print(f"wrote {STATIC / 'mark.svg'}")
+
+
+def word_paths(font_path: str, x: float) -> tuple[str, float]:
+    """The word as SVG path commands starting at x, and the x where it ends."""
+    from fontTools.pens.svgPathPen import SVGPathPen
+    from fontTools.pens.transformPen import TransformPen
+    from fontTools.ttLib import TTFont
+    from fontTools.varLib.instancer import instantiateVariableFont
+
     font = instantiateVariableFont(TTFont(font_path), {"wght": 700})
     scale = HEIGHT / font["OS/2"].sCapHeight
     cmap, glyphs = font.getBestCmap(), font.getGlyphSet()
-
-    cell = (HEIGHT - 2 * GAP) / 3
-    rects = [
-        f'<rect x="{(i % 3) * (cell + GAP):.2f}" y="{(i // 3) * (cell + GAP):.2f}" '
-        f'width="{cell:.2f}" height="{cell:.2f}" fill="{INK if on else OFF}"/>'
-        for i, on in enumerate(GLIDER)
-    ]
-    x = 3 * cell + 2 * GAP + 12  # the word starts after the mark
     paths = []
     for ch in "CelLab":
         name = cmap[ord(ch)]
@@ -45,17 +71,26 @@ def main(font_path: str) -> None:
         glyphs[name].draw(TransformPen(pen, (scale, 0, 0, -scale, x, HEIGHT)))
         paths.append(pen.getCommands())
         x += glyphs[name].width * scale
+    return " ".join(paths), x
+
+
+def main(font_path: str) -> None:
+    write_mark()
+    paths, x = word_paths(font_path, HEIGHT + 12)  # the word starts after the mark
     svg = (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {x:.1f} {HEIGHT:.1f}" '
         f'width="{x:.1f}" height="{HEIGHT:.1f}" role="img" aria-label="CelLab">'
-        + "".join(rects)
-        + f'<path fill="{INK}" d="{" ".join(paths)}"/></svg>\n'
+        + mark_elements()
+        + f'<path fill="{INK}" d="{paths}"/></svg>\n'
     )
-    OUT.write_text(svg, encoding="ascii")
-    print(f"wrote {OUT} ({x:.0f} x {HEIGHT:.0f} px)")
+    (STATIC / "logo.svg").write_text(svg, encoding="ascii")
+    print(f"wrote {STATIC / 'logo.svg'} ({x:.0f} x {HEIGHT:.0f} px)")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if sys.argv[1:] == ["--mark-only"]:
+        write_mark()
+    elif len(sys.argv) == 2:
+        main(sys.argv[1])
+    else:
         sys.exit(__doc__)
-    main(sys.argv[1])

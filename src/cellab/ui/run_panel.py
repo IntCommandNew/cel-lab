@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import math
 import os
 
 import altair as alt
@@ -38,6 +39,7 @@ from cellab.ui.run_logic import (
     png_data_uri,
     render,
     run_label,
+    scale_cells,
     space_time,
 )
 
@@ -467,6 +469,39 @@ def show_grid(automaton: Automaton, grid: np.ndarray, alt: str) -> None:
     )
 
 
+def show_scope(
+    automaton: Automaton, grid: np.ndarray, *, alt: str, status: str, rows: int | None = None
+) -> None:
+    """The world as seen through the eyepiece: a round lit field on the dark microscope body,
+    the grid inside it, the name and generation in the top corners and a scale bar under it.
+
+    `rows` reserves room for a 1D space-time picture that grows downwards during playback, so
+    the slide keeps its size and position instead of zooming out with every generation. The
+    grid comes into focus once each time a new automaton is placed on the stage.
+    """
+    ss = st.session_state
+    height, width = grid.shape
+    rows = max(rows or height, height)
+    focus = ss.get("_scope_focused") != automaton.name
+    ss._scope_focused = automaton.name
+    image = render(automaton, grid)
+    fit = width / math.hypot(width, rows)  # the slide's corners touch the edge of the field
+    bar = scale_cells(width)
+    size = f"{width} cells wide" if automaton.is_elementary else f"{width} x {height} cells"
+    st.html(
+        f'<div class="cl-scope{" cl-focus" if focus else ""}"><div class="cl-view" '
+        f'style="--kw:{fit:.4f};--ar:{width}/{rows};--bar:{bar / width:.4f}">'
+        f'<div class="cl-stage-head"><span class="cl-name">{html.escape(automaton.name)}</span>'
+        f'<span class="cl-gen">{html.escape(status)}</span></div>'
+        '<div class="cl-field"><div class="cl-slide">'
+        f'<img class="cl-grid" src="{png_data_uri(image)}" width="{image.shape[1]}" '
+        f'height="{image.shape[0]}" alt="{html.escape(alt)}"></div></div>'
+        f'<div class="cl-foot"><span class="cl-scale"><span class="cl-bar"></span>'
+        f"{bar} {'cell' if bar == 1 else 'cells'}</span><span>{size}</span></div>"
+        "</div></div>"
+    )
+
+
 def show_world_tab() -> None:
     """Switch the right column to the World tab (runs before the tab bar is drawn)."""
     st.session_state.result_tab = "World"
@@ -532,12 +567,18 @@ def _player() -> None:
     g = ss.view_gen
     last = run.last_generation
 
-    _stage_head(a.name, f"Generation {g} of {last}")
+    status = f"Generation {g} of {last}"
     if a.is_elementary:
-        show_grid(a, space_time(run, g), alt=f"{a.name}, generations 0 to {g}, time downwards")
+        show_scope(
+            a,
+            space_time(run, g),
+            alt=f"{a.name}, generations 0 to {g}, time downwards",
+            status=status,
+            rows=options[-1] + 1,
+        )
         st.caption("Each row is one generation; time runs downwards.")
     else:
-        show_grid(a, run.generation(g), alt=f"{a.name} at generation {g}")
+        show_scope(a, run.generation(g), alt=f"{a.name} at generation {g}", status=status)
 
     if len(options) > 1:
         with st.container(horizontal=True, vertical_alignment="center"):
@@ -617,13 +658,16 @@ def world_tab(
             return
         with st.container(key="stage"):
             if ss.get("run") is None:
-                _stage_head(automaton.name, "Initial world, not run yet")
+                status = "Initial world, not run yet"
             else:
-                _stage_head(automaton.name, "Initial world for the current settings")
+                status = "Initial world for the current settings"
             if drawing:
+                _stage_head(automaton.name, status)
                 draw_stage(automaton, preview)
             else:
-                show_grid(automaton, preview, alt=f"Initial world of {automaton.name}")
+                show_scope(
+                    automaton, preview, alt=f"Initial world of {automaton.name}", status=status
+                )
             _counts_line(automaton, np.bincount(preview.ravel(), minlength=len(automaton.states)))
         if ss.get("run") is not None:
             st.caption(

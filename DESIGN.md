@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: CelLab
-description: "A light, restrained laboratory tool styled as a stained microscope slide. Slide-glass page (#F3F5F8), white cover-slip surfaces, hematoxylin ink (#2E2A5C) for all text and the main living state, and methylene blue (#1F5FA6) as the single interface accent. Atkinson Hyperlegible Next for everything, Atkinson Hyperlegible Mono for JSON and state symbols. The simulated grid is the hero: one white stage with a hairline border, drawn pixel-exact. Stain colours (eosin, orange G, light green) belong to cell states, never to controls."
+description: "A light, restrained laboratory tool styled as a stained microscope slide, with two instruments that carry the theme: the World stage is a microscope eyepiece (dark body, round lit field, the grid inside it as a slide) and the known automata are petri dishes with their own cultures grown on agar. Slide-glass page (#F3F5F8), white cover-slip surfaces, hematoxylin ink (#2E2A5C) for all text and the main living state, and methylene blue (#1F5FA6) as the single interface accent. Atkinson Hyperlegible Next for everything, Atkinson Hyperlegible Mono for JSON and state symbols. Stain colours (eosin, orange G, light green) belong to cell states, never to controls."
 
 colors:
   primary: "#1F5FA6"
@@ -17,6 +17,13 @@ colors:
   state-eosin: "#D9467A"
   state-orange-g: "#E8A33A"
   state-light-green: "#4F9D69"
+  scope-body: "#17162B"
+  scope-text: "#EEEBF8"
+  scope-text-muted: "#B4B0CF"
+  lamp: "#FFFEF8"
+  lamp-edge: "#DDD3BA"
+  agar: "#F0DFB4"
+  dish-glass: "#C4CBD8"
 
 typography:
   page-step:
@@ -50,6 +57,7 @@ rounded:
   control: 4px
   stage: 6px
   swatch: 2px
+  field: 50%
 
 spacing:
   base: 4px
@@ -76,6 +84,17 @@ components:
     border: 1px solid "{colors.hairline}"
     rounded: "{rounded.stage}"
     padding: 1.1rem 1.25rem 1rem
+  eyepiece:
+    backgroundColor: "{colors.scope-body}"
+    textColor: "{colors.scope-text}"
+    height: clamp(18rem, 100vh - 24.5rem, 46rem)
+    field: round, "{colors.lamp}" to "{colors.lamp-edge}", graticule ticks outside it
+    content: name and generation in the top corners, scale bar and grid size in the bottom ones
+  petri-dish:
+    size: 5.5rem
+    rim: "{colors.dish-glass}"
+    agar: "{colors.agar}"
+    selected: 2px "{colors.primary}" ring outside the rim, name in bold
   run-toolbar:
     layout: one row above the result tabs
     content: Generations, Run (primary), Continue, Save run, Options popover at the end
@@ -94,13 +113,21 @@ cellular automaton, run it and question the result, often on a projector. The to
 disappear into that task. Legibility from the back of a room beats density, and familiar
 Streamlit controls beat invented ones.
 
-The visual world is a **stained microscope slide**: the subject is literally cells, so the palette
-comes from histology stains instead of a generic app kit. It lends the product four things only:
-type, palette, density and one signature move.
+The visual world is a **microbiology lab**: the subject is literally cells, so the palette comes
+from histology stains instead of a generic app kit, and the two places where the work happens are
+drawn as the two instruments everyone recognises from a biology lab.
 
-**Signature move:** the grid itself. Every automaton is shown on a single white stage, drawn as an
-exact pixel image in the states' own colours, with hairline cell borders when cells are large. No
-other surface on the page is framed.
+**Signature move: the eyepiece.** The World stage is the view down a microscope: a dark body, a
+round lit field with a ring of graticule ticks, and the grid inside it like a slide, drawn as an
+exact pixel image in the states' own colours. A first-time visitor should read "microscope" before
+reading a word. When a new automaton is placed on the stage, the field lights up and the slide
+comes into focus (once; never during playback).
+
+**Second move: petri dishes.** The known automata are a row of petri dishes seen from above, each
+with its own culture grown on amber agar (the automaton run from its default world). The picture
+says what the automaton does before its name is read.
+
+Everything around the two instruments stays quiet: plain controls on slide glass.
 
 ### Key characteristics
 
@@ -108,7 +135,8 @@ other surface on the page is framed.
   focus and links. Never red: red means an error.
 - All text in hematoxylin `{colors.ink}`; secondary text in `{colors.ink-muted}`.
 - One family (Atkinson Hyperlegible), chosen for distinct digits: counts are read from a distance.
-- Restraint: no cards, shadows, gradients, all-caps labels or emojis.
+- Restraint: no cards, all-caps labels or emojis. Gradients and shadows are allowed only where
+  they describe light and glass in the two instruments (the eyepiece's field, the dishes).
 
 This file is the design system (tokens, components, rules). The behaviour of each screen is in
 `docs/DESIGN.md`, section 11. Theme values live in `.streamlit/config.toml`; the few CSS rules the
@@ -139,6 +167,16 @@ theme cannot express live in `src/cellab/ui/components.py`. Keep all three in st
 `{colors.state-light-green}` (tree). Definitions may use any colour; these are the presets'
 defaults. A state colour never styles a control.
 
+### Instruments
+
+- **Microscope body** (`{colors.scope-body}`, a hematoxylin black): the eyepiece around the
+  field. Text on it in `{colors.scope-text}`; secondary text in `{colors.scope-text-muted}`
+  (about 8:1).
+- **Lamp** (`{colors.lamp}` to `{colors.lamp-edge}`): the lit field, warm like a halogen lamp,
+  so the cool slide-glass cells stand out as a slide placed on it.
+- **Agar** (`{colors.agar}`) and **dish glass** (`{colors.dish-glass}`): the petri dishes. In a
+  dish the default state is transparent, so only the grown cells show on the agar.
+
 ### Semantic
 
 Errors, warnings and success messages use Streamlit's alert colours (`st.error`, `st.warning`,
@@ -161,8 +199,9 @@ Errors, warnings and success messages use Streamlit's alert colours (`st.error`,
 [logo] Lab | Saved runs                     <- top navigation (st.navigation, position="top")
 ```
 
-- The logo (`static/logo.svg`) is the glider mark (the five cells of Life's best-known pattern)
-  and the wordmark drawn as outlines, so it looks the same without the web font.
+- The logo (`static/logo.svg`) is a petri dish seen from above (rim and inner wall) with a glider,
+  the best-known pattern of the Game of Life, growing in it, and the wordmark drawn as outlines,
+  so it looks the same without the web font. The favicon (`static/mark.svg`) is the dish alone.
 - Pages are scripts in `src/cellab/ui/app_pages/`; `app.py` is only the entry point.
 - **Where new features go** (decided now so the layout does not have to change again):
   - Natural-language input (Deliverable 4): a fourth source, **Describe**, first in the
@@ -176,10 +215,14 @@ Errors, warnings and success messages use Streamlit's alert colours (`st.error`,
 ```text
 1 Automaton                           Generations [50]  [Run 50 generations] [Continue] [Save run]  [Options]
   [Known automata | Build | JSON]     World | Analysis | Definition | JSON
-  picker / form / JSON editor         +-------------------------------------------+
-2 Initial world                       | Game of Life             Generation 12 of 50|
-  [Random|Centre cell|Text|Draw]      |               THE GRID                    |
-  shares, seed / state / text         | [Previous] ----o---------------- [Next]   |
+  (o)  (o)  ((O))  (o)                +-------------------------------------------+
+  Brian's  Forest  Life  Rule 30      | Game of Life  .-----.  Generation 12 of 50|
+  ^ petri dishes, Life selected       |               /  +----+ \                 |
+  [Edit in the form] [Edit as JSON]   |  eyepiece    |   |GRID| |   (dark body,   |
+2 Initial world                       |               \  +----+ /   round field)  |
+  [Random|Centre cell|Text|Draw]      | |---| 5 cells   '-----'      40 x 30 cells|
+  shares, seed / state / text         |-------------------------------------------|
+                                      | [Previous] ----o---------------- [Next]   |
                                       | [Play] [Skip to the end]      Delay [...] |
                                       | Cells: [] dead 823  [] alive 377          |
                                       +-------------------------------------------+
@@ -190,8 +233,10 @@ Errors, warnings and success messages use Streamlit's alert colours (`st.error`,
   numbered because they are a real sequence.
 - Right column: the **run toolbar** first, so the main action sits next to its result and above
   the fold; then the result tabs; the stage is the World tab.
-- The grid is limited to the window height (`calc(100vh - 27rem)`), so the playback controls
-  stay in view at 1440 x 900.
+- The eyepiece is limited to the window height (`calc(100vh - 24.5rem)`), so the playback
+  controls stay in view at 1440 x 900. The grid's corners touch the edge of the round field, so
+  a grid is smaller than it would be on a flat stage (about 380 x 285 px for Life at
+  1440 x 900): the price of the instrument.
 - Rarely changed run settings (which generations to keep, the seed for random rules) live in the
   **Options** popover at the end of the toolbar.
 - On a phone the columns stack in reading order: automaton, initial world, toolbar, result.
@@ -203,13 +248,16 @@ between steps. More space above a heading than below it.
 
 ## Elevation and depth
 
-Flat. The stage is the only framed surface (hairline border, no shadow). Popovers and menus use
-Streamlit's own elevation.
+Flat, except the two instruments. The stage is the only framed surface (hairline border, no
+shadow); inside it the eyepiece runs to the stage's edges, its field glows softly on the dark
+body and the slide casts a faint shadow on the lamp. The petri dishes sit on the page with a
+small shadow, as glass on a bench. Popovers and menus use Streamlit's own elevation.
 
 ## Shapes
 
-Small radii: controls 4px (theme `baseRadius = "small"`), the stage 6px, swatches 2px. No pills
-except Streamlit's own.
+Small radii: controls 4px (theme `baseRadius = "small"`), the stage 6px, swatches 2px. Circles
+only for the instruments (the eyepiece's field, the petri dishes, the logo). No pills except
+Streamlit's own.
 
 ## Components
 
@@ -218,8 +266,25 @@ except Streamlit's own.
   toolbar's *Run* stays in view above it.
 - **Segmented control** for 2-5 visible choices (source, world kind, edges, neighbours, delay);
   select boxes for longer lists.
-- **Stage**: the World tab's content on white, headed by the automaton name and the generation
-  status; it holds the grid, the playback controls and the counts line.
+- **Stage**: the World tab's content on white; it holds the eyepiece, the playback controls and
+  the counts line.
+- **Eyepiece** (`run_panel.show_scope`): the dark microscope body, full width at the top of the
+  stage. In it a round lit field (`--d`, the largest circle that fits) with fine graticule ticks
+  just outside it, a longer one every 30 degrees; the grid sits in the field as a slide whose
+  corners touch the edge. The automaton name (bold) and the generation status are in the top
+  corners; a scale bar (a round number of cells, about a fifth of the width or less, like the
+  bar on a micrograph) and the grid size are in the bottom ones. When the eyepiece is nearly
+  square (a phone) the field shrinks so the corner text does not cover it. A 1D automaton's
+  space-time picture keeps the slide's final size and fills downwards while it plays.
+- **Focus moment**: when a new automaton is placed on the stage, the field lights up (0.7 s) and
+  the slide comes into focus from a blur (1.2 s). Only then: not on every run, not during
+  playback, and not at all with reduced motion.
+- **Petri-dish picker** (known automata): a `st.radio` drawn as a row of dishes (it wraps), each
+  with its culture: the automaton grown from its default world, a square patch of the generation
+  (from the 4th to the 24th) showing the most states, so a fire is caught while it burns; 1D
+  automata show their space-time triangle. The radio's circle is hidden; the selected dish has an
+  accent ring and a bold name; keyboard focus is a 2px accent outline. Being a real radio group,
+  it keeps arrow-key navigation, screen-reader names and `AppTest` support.
 - **Drawing surface** (*Draw* initial world): replaces the grid on the stage. Above it one
   swatch button per state (swatch, name, number key); the brush in use is pressed (accent
   border, bold). The grid has the viewer's exact colours and hairlines; the keyboard cursor is a
@@ -252,7 +317,9 @@ except Streamlit's own.
 ### Don't
 
 - Don't use red or any stain colour for interface controls.
-- Don't add cards, shadows, gradients, glass, emojis or decorative icons.
+- Don't add cards, emojis or decorative icons. Don't use shadows, gradients or glass outside the
+  two instruments, and don't add a third instrument without removing the reason for one of them.
+- Don't let the eyepiece hide any part of the grid: the slide always fits inside the field.
 - Don't put a kicker or eyebrow label above a heading.
 - Don't hide the grid below the fold behind settings.
 - Don't build custom HTML for something Streamlit has as a widget.
@@ -279,6 +346,12 @@ Targets stay at least 24 x 24 px (WCAG 2.5.8); Streamlit's controls are 40px hig
 
 ## Known gaps
 
-- Dark mode is not designed; the theme is light only (the projector setting).
+- Dark mode is not designed; the theme is light only (the projector setting). The eyepiece is
+  dark by nature and stays so.
+- The *Draw* initial world keeps the plain white stage (preparing the slide on the bench); it is
+  not drawn in the eyepiece.
+- The petri-dish picker styles Streamlit's radio markup with CSS (`stRadioOption`,
+  `data-selected`); check it after upgrading Streamlit.
+- The Saved runs page is still a plain list.
 - The run toolbar wraps on medium widths; acceptable, but not designed in detail.
 - Alert colours are Streamlit's defaults, not tuned to the palette.

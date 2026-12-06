@@ -1188,3 +1188,92 @@ commit and open the PR, then update the handoff.
 - **Result:** Committed the *Draw* initial world (with the pending PROMPTS.md entries) on
   `feature/draw-world`, pushed it and opened a pull request into `main`. Updated the handoff
   (Claude Code's project memory, outside the repo).
+
+### 2026-12-06 15:21 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+read the handoff file.
+````
+
+- **Result:** Read the handoff memory and summarised it. Checked GitHub: PR #19 (*Draw* initial
+  world) was merged on 2026-12-05. No files changed apart from this log.
+
+### 2026-12-06 15:23 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+do the housekeeping now, then tell me what will docs/EXPERIMENTS.md contain?
+````
+
+- **Result:** Switched to `main`, pulled (PR #19 merge), deleted local `feature/draw-world`, pruned
+  remote branches; PROMPTS.md changes kept uncommitted. Proposed an outline for
+  `docs/EXPERIMENTS.md` (D3 report: setup, baselines, results, conclusions); file not written yet.
+
+### 2026-12-06 15:31 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+we will not work on this now. instead, we will work one some more FE improvements. the idea of the FE beeing themed around microscopes and petri dishes is good for the project subject, but the problem is that the UI doesn't give this feeling when you first look at it. instead, it looks like a simple, plain, page. almost nothing sugests microscopes and petri dishes. we need to make some changes so that a new user, looking at the UI, gets this feeling of microscopes and petri dishes. we need something WOW, one might even say.
+````
+
+- **Result:** Branch `feature/microscope-theme`. World stage is now an eyepiece (`show_scope` in
+  `run_panel.py`, CSS in `components.py`): dark body, round lit field, slide inside, graticule
+  ticks, scale bar (`scale_cells` + test), focus animation per automaton. Petri-dish logo
+  (`tools/make_logo.py`). Proposed a petri-dish preset picker; DESIGN.md not updated yet.
+
+### 2026-12-06 16:06 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+looks good. go on.
+````
+
+- **Result:** Known automata are now petri dishes: `st.radio` styled with CSS, each dish showing the
+  automaton's culture on agar (`culture`, `culture_png` in `run_logic.py`, `dish_css`; tests).
+  Tests use the radio. DESIGN.md and docs/DESIGN.md sec. 11 updated for eyepiece and dishes.
+  Checked at 1440 and 390 px and by keyboard. Next idea: Saved runs as dishes. Not committed.
+
+### 2026-12-06 16:41 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+update the handoff so I can continue the work in a new session.
+````
+
+- **Result:** Rewrote the handoff (Claude Code's project memory, outside the repo): redesign state
+  on `feature/microscope-theme` (uncommitted), next steps (Saved runs as dishes, commit + PR when
+  asked, D3 report) and gotchas (restart Streamlit, screenshots via Playwright).
+
+### 2026-12-06 16:51 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+read the handoff file.
+````
+
+- **Result:** Read the handoff and confirmed the working tree matches it (redesign uncommitted on
+  `feature/microscope-theme`). No files changed besides this log.
+
+### 2026-12-06 16:55 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+commit and open the PR first, then start on the Saved runs shelf.
+````
+
+- **Result:** *pending - the assistant fills this in at the end of the turn*
