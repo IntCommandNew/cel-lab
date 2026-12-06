@@ -33,6 +33,7 @@ from cellab.ui.answer_view import (
     thumb_cell,
     timeline_svg,
 )
+from cellab.ui.components import empty_bench
 from cellab.ui.run_logic import png_data_uri, render
 from cellab.ui.run_panel import (
     keep,
@@ -277,11 +278,14 @@ def analysis_tab(automaton: Automaton | None, setting: dict | None) -> None:
     ss = st.session_state
     if not showing_run(automaton, setting):
         if ss.get("run") is None:
-            st.markdown("Questions are about a run. Run the automaton, then ask them here.")
+            empty_bench(
+                "notebook", "Questions are about a run. Run the automaton, then ask them here."
+            )
         else:
-            st.markdown(
+            empty_bench(
+                "notebook",
                 "The settings have changed since the last run. Run again to ask about the new "
-                "world, or return to the run's settings to see its answers."
+                "world, or return to the run's settings to see its answers.",
             )
         return
     run: Run = ss.run

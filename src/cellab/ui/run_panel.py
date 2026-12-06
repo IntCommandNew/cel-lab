@@ -27,7 +27,7 @@ from cellab.storage import (
     load_run,
     save_run,
 )
-from cellab.ui.components import swatch
+from cellab.ui.components import empty_bench, swatch
 from cellab.ui.draw_widget import draw_widget
 from cellab.ui.recorder import recorder_html
 from cellab.ui.run_logic import (
@@ -667,7 +667,9 @@ def world_tab(
     if not showing_run(automaton, setting) or (drawing and ss.get("draw_edit")):
         stop_playback()
         if automaton is None or preview is None:
-            st.markdown("The world appears here once the automaton and initial world are valid.")
+            empty_bench(
+                "slide", "The world appears here once the automaton and initial world are valid."
+            )
             return
         with st.container(key="stage"):
             if ss.get("run") is None:
@@ -806,9 +808,10 @@ def saved_runs_page() -> None:
         (st.error if notice[0] == "error" else st.success)(notice[1])
     runs = list_runs(runs_root())
     if not runs:
-        st.markdown(
-            "No saved runs yet. Run an automaton on the Lab page and press **Save run**; "
-            f"runs are stored in `{runs_root()}`."
+        empty_bench(
+            "dish",
+            "No saved runs yet. Run an automaton on the Lab page and press <b>Save run</b>; "
+            f"runs are stored in <code>{html.escape(str(runs_root()))}</code>.",
         )
         st.page_link(LAB_PAGE, label="Go to the Lab", icon=":material/arrow_back:")
         return

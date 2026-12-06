@@ -340,7 +340,10 @@ generations...*). GUI distinction track, step 3.
 under the cover slip, and the catalogue card filed with it, typed: world, the neighbourhood
 drawn, the states as stain chips (colour and text symbol), the rules in order. The JSON tab
 prints the definition on continuous paper (sprocket holes, green bars every three lines, one
-ink), still a code block with its copy button (step 7). In the lab notebook,
+ink), still a code block with its copy button (step 7). The result tabs are index dividers in
+the material of what each holds (microscope body, notebook paper, slide glass, green-bar paper),
+and empty tabs and pages show an empty bench: a drawing of the empty object and what to do
+(step 8). In the lab notebook,
 what is written by hand (header values, entry numbers, questions, answers) is in Patrick Hand,
 an upright, unjoined print handwriting, so it stays easy to read.
 

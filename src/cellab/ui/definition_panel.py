@@ -20,7 +20,7 @@ from cellab.ui.build_form import (
     load_form,
 )
 from cellab.ui.builder import definition_from_form, form_from_definition
-from cellab.ui.components import render_issues
+from cellab.ui.components import empty_bench, render_issues
 from cellab.ui.run_logic import culture_png
 from cellab.ui.specimen import specimen_html
 
@@ -243,9 +243,10 @@ def _specimen(automaton: Automaton) -> str:
 
 def definition_tab(result: ValidationResult | None) -> None:
     if result is None:
-        st.markdown(
+        empty_bench(
+            "slide",
             "No definition yet. Pick a known automaton, build one with the form, or paste or "
-            "upload a JSON definition on the left."
+            "upload a JSON definition on the left.",
         )
         return
     render_issues(result)
@@ -255,7 +256,7 @@ def definition_tab(result: ValidationResult | None) -> None:
 
 def json_tab(result: ValidationResult | None) -> None:
     if result is None or not result.ok:
-        st.markdown("The checked definition appears here once it has no errors.")
+        empty_bench("printout", "The checked definition appears here once it has no errors.")
         return
     text = to_json(result.automaton)
     slug = re.sub(r"[^a-z0-9]+", "-", result.automaton.name.lower()).strip("-") or "automaton"
