@@ -225,6 +225,37 @@ img.cl-grid { display: block; margin: 0.4rem auto; width: auto; height: auto; ma
 @media (max-width: 640px) {
   .cl-rec-x > .cl-rec-odd { display: none; }
 }
+/* Messages as specimen tags: a coloured tab on the left with a punched hole and the kind's
+   icon, the message on the tag. Colours come from the theme (config.toml); the tab repeats
+   the kind's colour here because CSS cannot read the theme. */
+[data-testid="stAlertContainer"] { position: relative; padding-left: 3.4rem !important;
+  border-radius: 0 6px 6px 0;
+  clip-path: polygon(0.75rem 0, 100% 0, 100% 100%, 0.75rem 100%, 0 calc(100% - 0.75rem),
+    0 0.75rem); }
+[data-testid="stAlertContainer"]::before { content: ""; position: absolute; inset: 0 auto 0 0;
+  width: 2.4rem; background:
+    radial-gradient(circle at 50% 1rem, #F3F5F8 0.24rem, rgba(0, 0, 0, 0.3) 0.25rem,
+      rgba(255, 255, 255, 0.4) 0.3rem, rgba(255, 255, 255, 0.4) 0.4rem, transparent 0.42rem),
+    var(--cl-tag, #6B7086); }
+[data-testid="stAlertContainer"]::after { position: absolute; left: 0; top: 1.75rem; width: 2.4rem;
+  text-align: center; color: #FFFFFF; font: 1.3rem/1 "Material Symbols Rounded";
+  font-feature-settings: "liga"; content: var(--cl-tag-icon, "info"); }
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentError"]) { --cl-tag: #B3263A;
+  --cl-tag-icon: "report"; }
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentWarning"]) { --cl-tag: #A87410;
+  --cl-tag-icon: "warning"; }
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) { --cl-tag: #2E7A48;
+  --cl-tag-icon: "check_circle"; }
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentInfo"]) { --cl-tag: #1F5FA6;
+  --cl-tag-icon: "info"; }
+/* the spinner as a petri dish being scanned: agar in dish glass, an ink arc sweeping round */
+[data-testid="stSpinnerIcon"] { width: 1.35rem !important; height: 1.35rem !important;
+  border: 2px solid #C4CBD8 !important; border-radius: 50%;
+  background: conic-gradient(rgba(46, 42, 92, 0.85) 0 18%, transparent 18% 100%),
+    radial-gradient(circle, #F6E9C6 0 55%, #F0DFB4 56%); }
+@media (prefers-reduced-motion: reduce) {
+  [data-testid="stSpinnerIcon"] { animation: none !important; }
+}
 /* focusing: once, when a new automaton is placed on the stage */
 .cl-focus .cl-field { animation: cl-lamp 0.7s ease-out both; }
 .cl-focus .cl-slide { animation: cl-focus 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both; }

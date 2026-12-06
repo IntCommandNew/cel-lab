@@ -113,7 +113,7 @@ the later pages reuse; then the pages; the frame around them last, so it matches
       back above the fold at 1440x900.
 - [x] **2. Chart recorder:** the population chart drawn as a recorder strip on graph paper, the
       current generation marked by the pen; the counts line as the recorder's legend.
-- [ ] **3. Lab messages:** errors, warnings, success notes, spinners and progress in the palette and
+- [x] **3. Lab messages:** errors, warnings, success notes, spinners and progress in the palette and
       in lab wording (alert colours were a known gap in `DESIGN.md`).
 - [ ] **4. Specimen label:** the Definition tab as the label of the slide: name, world, states as
       stain swatches, neighbourhood drawn, rules typed like a label.

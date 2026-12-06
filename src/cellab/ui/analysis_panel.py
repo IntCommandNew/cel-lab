@@ -177,7 +177,7 @@ ASK = {
 def _ask(run: Run, question: str, kwargs: dict) -> str | None:
     """Answer the question and add the answer to the run; the error message if it can't be."""
     try:
-        with st.spinner("Working out the answer..."):
+        with st.spinner("Looking through the generations..."):
             answer = ASK[question](run, **kwargs)
     except (AnalysisError, SimulationError) as exc:
         return str(exc)
