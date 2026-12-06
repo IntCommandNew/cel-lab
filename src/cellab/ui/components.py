@@ -77,6 +77,17 @@ CSS = """
   [data-testid="stNumberInputContainer"], .react-aria-ComboBox > [role="group"]):focus-within {
   border-color: #1F5FA6 !important; border-bottom-width: 2px !important;
   background: rgba(31, 95, 166, 0.04) !important; }
+/* Saved runs: the automaton chips are typed paper labels, like those on a lab shelf; the
+   button that deletes a run from the disk is the error colour, not the accent. */
+.st-key-shelf_kinds button { border-radius: 2px; background: #FFFEFB; border-color: #CFC9B8;
+  font-family: "Atkinson Hyperlegible Mono", monospace; font-size: 0.85rem;
+  box-shadow: 0 1px 1px rgba(46, 42, 92, 0.12); }
+.st-key-shelf_kinds button[data-testid="stBaseButton-pillsActive"] { background: #EAF1FA;
+  border-color: #1F5FA6; color: #18487F; }
+.st-key-shelf_kinds [data-testid="stButtonGroup"] > div:last-child { flex-wrap: wrap;
+  overflow: visible; }  /* wrap, not a sideways scroll that hides labels on a phone */
+.st-key-discard_run button { background: #B3263A; border-color: #B3263A; color: #FFFFFF; }
+.st-key-discard_run button:hover { background: #93202F; border-color: #93202F; color: #FFFFFF; }
 /* Definition tab: the specimen. A glass slide (75 x 25 mm, so 3:1) with the name written on
    its frosted end and the culture under a cover slip, then the catalogue card filed with it:
    typed, a red header rule, faint blue ruling under the rules. */

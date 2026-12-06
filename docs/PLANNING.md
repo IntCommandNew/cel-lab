@@ -119,7 +119,7 @@ the later pages reuse; then the pages; the frame around them last, so it matches
       stain swatches, neighbourhood drawn, rules typed like a label.
 - [x] **5. Build page:** the form as a protocol sheet (numbered steps, fields on lines); the drawing
       widget as preparing a slide (brushes as stain bottles).
-- [ ] **6. Shelf tools:** search and filter the saved runs (shelf labels), and discard a dish
+- [x] **6. Shelf tools:** search and filter the saved runs (shelf labels), and discard a dish
       (delete a saved run, with confirmation; a storage function with tests).
 - [ ] **7. JSON printout:** the JSON tab as a printout from the lab's instrument.
 - [ ] **8. Frame:** navigation and tabs as notebook dividers or folder tabs; empty states (no run,

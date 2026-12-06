@@ -19,6 +19,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import re
+import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -212,3 +213,23 @@ def list_runs(root: str | Path = DEFAULT_ROOT) -> list[RunInfo]:
         except (OSError, ValueError, KeyError, TypeError):
             continue
     return sorted(runs, key=lambda r: (r.created, r.folder.name), reverse=True)
+
+
+def delete_run(folder: str | Path) -> None:
+    """Delete a saved run's folder. Only a folder that holds a run and nothing else is removed
+    (its definition, experiment and history files), so a wrong path never deletes other data."""
+    folder = Path(folder)
+    if not folder.is_dir():
+        raise StorageError(f"There is no saved run in {folder}.")
+    names = {p.name for p in folder.iterdir()}
+    if not {DEFINITION, EXPERIMENT} <= names:
+        raise StorageError(f"{folder} does not look like a saved run, so it was not deleted.")
+    if extra := sorted(names - {DEFINITION, EXPERIMENT, HISTORY}):
+        raise StorageError(
+            f"{folder} also holds {', '.join(extra)}, so it was not deleted. Remove it by hand "
+            "if you are sure."
+        )
+    try:
+        shutil.rmtree(folder)
+    except OSError as exc:
+        raise StorageError(f"The run in {folder} could not be deleted: {exc}") from exc

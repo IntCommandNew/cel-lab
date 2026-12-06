@@ -254,6 +254,21 @@ def friendly_date(iso: str) -> str:
     return f"{d.day} {d:%b %Y, %H:%M}"
 
 
+def match_runs(runs: list, query: str = "", automata: list[str] | None = None) -> list:
+    """The saved runs on the shelf that match: every word of `query` appears in the run's
+    automaton name or its date (case ignored), and the automaton is one of `automata` (all
+    when empty or None). The order is kept."""
+    words = query.lower().split()
+    picked = []
+    for r in runs:
+        if automata and r.automaton not in automata:
+            continue
+        text = f"{r.automaton} {friendly_date(r.created)} {r.created}".lower()
+        if all(w in text for w in words):
+            picked.append(r)
+    return picked
+
+
 def run_label(automaton: str, last_generation: int, created: str) -> str:
     """How a saved run is named everywhere in the GUI (list, Saved and Opened messages)."""
     return f"{automaton}, {generations_label(last_generation)}, {friendly_date(created)}"

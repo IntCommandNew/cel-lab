@@ -7,7 +7,14 @@ import pytest
 from cellab.engine import RunSettings, centre_cell, random_world, simulate
 from cellab.model import validate
 from cellab.presets import load_preset
-from cellab.storage import StorageError, list_runs, load_run, new_run_folder, save_run
+from cellab.storage import (
+    StorageError,
+    delete_run,
+    list_runs,
+    load_run,
+    new_run_folder,
+    save_run,
+)
 
 
 def small(preset_id, width=14, height=11):
@@ -172,3 +179,29 @@ def test_damaged_runs_give_clear_errors(saved, damage, message):
 def test_missing_folder(tmp_path):
     with pytest.raises(StorageError, match="no run folder"):
         load_run(tmp_path / "nothing")
+
+
+def test_delete_run_removes_the_folder(tmp_path):
+    life = small("game-of-life")
+    folder = save_run(simulate(life, random_world(life, {"alive": 0.3}, seed=1), 5), root=tmp_path)
+    assert [r.folder for r in list_runs(tmp_path)] == [folder]
+    delete_run(folder)
+    assert not folder.exists() and list_runs(tmp_path) == []
+
+
+def test_delete_run_refuses_folders_that_are_not_only_a_run(tmp_path):
+    life = small("game-of-life")
+    folder = save_run(simulate(life, random_world(life, {"alive": 0.3}, seed=1), 5), root=tmp_path)
+    (folder / "notes.txt").write_text("mine", encoding="utf-8")
+    with pytest.raises(StorageError, match="also holds notes.txt"):
+        delete_run(folder)
+    assert (folder / "notes.txt").exists()
+
+    other = tmp_path / "photos"
+    other.mkdir()
+    (other / "a.png").write_bytes(b"x")
+    with pytest.raises(StorageError, match="does not look like a saved run"):
+        delete_run(other)
+    with pytest.raises(StorageError, match="no saved run"):
+        delete_run(tmp_path / "missing")
+    assert (other / "a.png").exists()
