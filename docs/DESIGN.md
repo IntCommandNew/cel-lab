@@ -236,6 +236,8 @@ the simulation exactly where it stopped. Damaged or incomplete folders give a cl
 skipped in run listings. As an indication, 1001 generations of a 40 x 30 Game of Life take about
 35 KB. Answers to analysis questions are kept in `experiment.json` (`"analyses"`, oldest first;
 their grids are recomputed, not saved); folders saved before that load with no answers.
+`delete_run` removes a run's folder, but only one that holds a run and nothing else (its three
+files): any other content makes it refuse, so a wrong path never deletes other data.
 
 ## 9. Natural-language parser (Deliverable 4, draft)
 
@@ -408,7 +410,12 @@ an upright, unjoined print handwriting, so it stays easy to read.
   known-automata dishes (`run_logic.run_dish`, `dish_png`). Under each dish: automaton, number
   of generations, date. *Open run* loads the selected run and returns to the Lab, where it is
   shown with the current settings until they change. With no runs, the page says how to make one
-  and links back to the Lab.
+  and links back to the Lab. Above the shelf (GUI distinction track, step 6): *Find a run*
+  (every word must appear in the automaton's name or the date, e.g. "life 6 dec") and one chip
+  per automaton on the shelf (several can be picked); the caption counts the runs shown. *Discard
+  run* (beside *Open run*) asks in a popover, naming the run, before it deletes the folder; a
+  run open in the Lab that came from it stays in memory and is saved to a new folder next time.
+  The filter logic is `run_logic.match_runs` (tested).
 - **Viewer**: the grid drawn as an image with exact state colours (pixel-perfect scaling, no
   blur), embedded in the page as an inline PNG so a fast playback never shows a missing image.
   1D automata are shown as a space-time picture (one row per generation, time downwards), which

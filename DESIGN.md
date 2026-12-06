@@ -351,6 +351,13 @@ Streamlit's own.
   up to it, time downwards). Under each dish three lines: the automaton's name (body size, bold
   when selected), then generations and date (small). Labels must be unique, because the browser
   matches a radio option by its text: a repeated label gets " (2)". *Open run* under the shelf.
+- **Shelf tools** (Saved runs page): above the shelf a search field (*Find a run*, search icon,
+  example in the placeholder) and the automaton chips drawn as typed paper shelf labels (square
+  corners, paper `#FFFEFB`, Atkinson Hyperlegible Mono, a hairline shadow; picked: accent border
+  and tint). The chips wrap rather than scroll sideways. *Discard run* sits beside *Open run* as
+  a secondary button with a delete icon; its popover names the run and says the folder is
+  removed for good, and only its confirm button is red (`{colors.signal-error}`): the one place
+  a button uses the error colour, because it destroys data.
 - **Protocol sheet** (*Build*): the form is a protocol held on a clipboard. The board is hardboard
   (`#A3825C`, a faint grain, rounded corners, a shadow) showing a narrow edge around the paper; a
   steel clip riveted to the board (a plate with two rivets and a lever on top) overlaps the paper's
@@ -465,5 +472,4 @@ Targets stay at least 24 x 24 px (WCAG 2.5.8); Streamlit's controls are 40px hig
   not drawn in the eyepiece.
 - The petri-dish picker styles Streamlit's radio markup with CSS (`stRadioOption`,
   `data-selected`); check it after upgrading Streamlit.
-- Many saved runs make a long shelf; there is no search, filter or delete yet.
 - The run toolbar wraps on medium widths; acceptable, but not designed in detail.

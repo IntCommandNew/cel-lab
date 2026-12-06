@@ -1494,4 +1494,19 @@ merged. commit and open the PR, then start the next step.
 ````
 
 - **Result:** Committed step 5 (protocol sheet) on `feature/protocol-sheet` and opened its pull
-  request into `main`; step 6 (shelf tools) continues on its own branch.
+  request into `main` (#28). Step 6 on `feature/shelf-tools` (from the step 5 branch): search and
+  automaton chips above the shelf (`match_runs`), *Discard run* with a confirmation and a safe
+  `storage.delete_run` (refuses folders with other content); tests for all three. Docs updated.
+  Uncommitted.
+
+### 2026-12-06 21:16 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+merged. commit and open the PR, then start the next step.
+````
+
+- **Result:** Committed step 6 (shelf tools) on `feature/shelf-tools` and opened its pull request
+  into `main`; step 7 (JSON printout) continues on its own branch.

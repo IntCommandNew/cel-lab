@@ -18,6 +18,7 @@ from cellab.ui.run_logic import (
     drawing_text,
     drawing_world,
     generations_label,
+    match_runs,
     paint,
     render,
     space_time,
@@ -312,3 +313,20 @@ def test_run_dish_of_a_random_1d_run_skips_generations_not_stored():
     world = build_world(noisy, {"kind": "centre", "state": "on"})
     run = simulate(noisy, world, 30, RunSettings("final", seed=1))
     assert run_dish(run).shape == (1, 1)  # only the last generation is in range and stored
+
+
+def test_match_runs_by_words_and_automata():
+    from cellab.storage import RunInfo
+
+    runs = [
+        RunInfo(Path("a"), "Game of Life", 50, 51, "2026-12-06T18:02:00"),
+        RunInfo(Path("b"), "Rule 30", 50, 51, "2026-12-05T09:15:00"),
+        RunInfo(Path("c"), "Game of Life", 120, 121, "2026-11-30T10:00:00"),
+    ]
+    folders = lambda found: [r.folder.name for r in found]  # noqa: E731
+    assert folders(match_runs(runs)) == ["a", "b", "c"]
+    assert folders(match_runs(runs, "life")) == ["a", "c"]
+    assert folders(match_runs(runs, "LIFE 6 dec")) == ["a"]  # every word, any case
+    assert folders(match_runs(runs, "2026-11")) == ["c"]  # the ISO date works too
+    assert folders(match_runs(runs, "", ["Rule 30"])) == ["b"]
+    assert folders(match_runs(runs, "life", ["Rule 30"])) == []

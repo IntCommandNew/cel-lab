@@ -19,7 +19,14 @@ from cellab.engine import (
     world_from_text,
 )
 from cellab.model import Automaton
-from cellab.storage import DEFAULT_ROOT, StorageError, list_runs, load_run, save_run
+from cellab.storage import (
+    DEFAULT_ROOT,
+    StorageError,
+    delete_run,
+    list_runs,
+    load_run,
+    save_run,
+)
 from cellab.ui.components import swatch
 from cellab.ui.draw_widget import draw_widget
 from cellab.ui.recorder import recorder_html
@@ -35,6 +42,7 @@ from cellab.ui.run_logic import (
     drawing_world,
     friendly_date,
     generations_label,
+    match_runs,
     neighbour_view,
     next_view,
     png_data_uri,
@@ -757,8 +765,45 @@ def shelf_labels(runs) -> dict[str, str]:
     return labels
 
 
+def _discard(folder: str, label: str) -> None:
+    """Delete a saved run (after the confirmation in its popover). A run open in the Lab that
+    came from this folder stays in memory but is saved to a new folder next time."""
+    ss = st.session_state
+    try:
+        delete_run(folder)
+    except StorageError as exc:
+        ss.shelf_notice = ("error", str(exc))
+        return
+    run = ss.get("run")
+    if run is not None and str(run.meta.get("folder")) == folder:
+        run.meta.pop("folder", None)
+    ss.shelf_notice = ("success", f"Discarded: {label}.")
+
+
+def _shelf_tools(runs) -> list:
+    """Search and automaton chips above the shelf; returns the runs that match."""
+    kinds = sorted({r.automaton for r in runs})
+    with st.container(horizontal=True, vertical_alignment="bottom", key="shelf_tools"):
+        query = st.text_input(
+            "Find a run",
+            key="shelf_query",
+            placeholder="Automaton or date, e.g. life 6 dec",
+            icon=":material/search:",
+            width=320,
+        )
+        picked = (
+            st.pills("Automaton", kinds, selection_mode="multi", key="shelf_kinds")
+            if len(kinds) > 1
+            else []
+        )
+    return match_runs(runs, query, picked)
+
+
 def saved_runs_page() -> None:
+    ss = st.session_state
     stop_playback()
+    if notice := ss.pop("shelf_notice", None):
+        (st.error if notice[0] == "error" else st.success)(notice[1])
     runs = list_runs(runs_root())
     if not runs:
         st.markdown(
@@ -767,11 +812,21 @@ def saved_runs_page() -> None:
         )
         st.page_link(LAB_PAGE, label="Go to the Lab", icon=":material/arrow_back:")
         return
+    shown = _shelf_tools(runs)
     st.caption(
-        f"{len(runs)} saved, newest first, in {runs_root()}. Each dish shows the run's last "
-        "generation. Pick one and open it on the Lab page to continue it and save it again."
+        f"{len(shown)} of {len(runs)} saved runs, newest first, in {runs_root()}. Each dish "
+        "shows the run's last generation. Pick one and open it on the Lab page to continue it "
+        "and save it again."
+        if len(shown) != len(runs)
+        else f"{len(runs)} saved, newest first, in {runs_root()}. Each dish shows the run's "
+        "last generation. Pick one and open it on the Lab page to continue it and save it again."
     )
-    labels = shelf_labels(runs)
+    if not shown:
+        st.markdown("No saved run matches. Clear the search or pick other automata.")
+        return
+    labels = shelf_labels(shown)
+    if ss.get("open_choice") not in labels:  # filtered out, or just discarded
+        ss.open_choice = next(iter(labels))
     choice = st.radio(
         "Saved run",
         list(labels),
@@ -783,9 +838,24 @@ def saved_runs_page() -> None:
     st.html(
         "<style>"
         + "".join(
-            _shelf_dish_css(i, str(r.folder), _saved_time(r.folder)) for i, r in enumerate(runs, 1)
+            _shelf_dish_css(i, str(r.folder), _saved_time(r.folder)) for i, r in enumerate(shown, 1)
         )
         + "</style>"
     )
-    if st.button("Open run", type="primary") and _open_run(choice):
-        st.switch_page(LAB_PAGE)
+    chosen = next(r for r in shown if str(r.folder) == choice)
+    label = run_label(chosen.automaton, chosen.last_generation, chosen.created)
+    with st.container(horizontal=True, vertical_alignment="center"):
+        if st.button("Open run", type="primary") and _open_run(choice):
+            st.switch_page(LAB_PAGE)
+        with st.popover("Discard run", icon=":material/delete:", key="discard_menu"):
+            st.markdown(
+                f"Delete **{label}** from the disk? Its folder is removed and this cannot be "
+                "undone."
+            )
+            st.button(
+                "Discard run",
+                type="primary",
+                key="discard_run",
+                on_click=_discard,
+                args=(choice, label),
+            )

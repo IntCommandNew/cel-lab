@@ -395,6 +395,41 @@ def test_saved_runs_are_a_shelf_of_dishes(app, tmp_path, monkeypatch):
     assert app.session_state["run"].last_generation == 5
 
 
+def test_shelf_can_be_searched_and_filtered(app, tmp_path, monkeypatch):
+    monkeypatch.setenv("CELLAB_RUNS_DIR", str(tmp_path))
+    app.number_input(key="r_generations").set_value(5).run()
+    run_button(app).click().run()
+    button(app, "Save run").click().run()
+    app.radio(key="preset_id").set_value("rule-30").run()
+    run_button(app).click().run()
+    button(app, "Save run").click().run()
+    open_saved_runs(app)
+    app.text_input(key="shelf_query").input("life").run()
+    shelf = app.radio(key="open_choice")
+    assert [o.split("  \n")[0] for o in shelf.options] == ["Game of Life"]
+    assert shelf.value.endswith("game-of-life"), "the pick follows the filter"
+    app.text_input(key="shelf_query").input("").run()
+    app.get("button_group")[0].set_value(["Rule 30"]).run()  # the automaton chips
+    assert [o.split("  \n")[0] for o in app.radio(key="open_choice").options] == ["Rule 30"]
+    app.text_input(key="shelf_query").input("life").run()
+    assert "No saved run matches" in texts(app)
+    assert not app.exception
+
+
+def test_discarding_a_run_deletes_its_folder(app, tmp_path, monkeypatch):
+    monkeypatch.setenv("CELLAB_RUNS_DIR", str(tmp_path))
+    app.number_input(key="r_generations").set_value(5).run()
+    run_button(app).click().run()
+    button(app, "Save run").click().run()
+    open_saved_runs(app)
+    by_key(app, "discard_run").click().run()
+    assert list(tmp_path.iterdir()) == []
+    assert re.fullmatch(r"Discarded: Game of Life, 5 generations, .+\.", app.success[0].value)
+    assert "No saved runs yet" in texts(app)
+    assert "folder" not in app.session_state["run"].meta, "saved anew next time"
+    assert not app.exception
+
+
 def test_one_dimensional_automata_start_from_a_centre_cell(app):
     app.radio(key="preset_id").set_value("rule-30").run()
     assert group(app, "w_kind").value == "centre"
