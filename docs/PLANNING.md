@@ -97,6 +97,36 @@ Built in chunks; each chunk ends with passing tests and is checked before the ne
       (labels done: `cycle_start` / `cycle_period` per run in the dataset; classifier open)
 - [ ] Experiment report `docs/EXPERIMENTS.md` (setup, results, conclusions)
 
+## GUI distinction track (Dec 2026 - Jan 2027, alongside Sprints 3 and 4)
+
+**Goal:** the app is compared with the other teams' apps, so it must stand out. Every part of the
+GUI gets the lab look that the eyepiece, the dishes and the notebook already have. One branch
+and PR per step; each step updates `DESIGN.md` and `docs/DESIGN.md` sec. 11 and is checked in
+screenshots at 1440x900, 1280x720 (projector) and 390 px.
+
+Order: first the World tab, the screen people see first; then the shared pieces (messages) that
+the later pages reuse; then the pages; the frame around them last, so it matches them.
+
+- [x] **1. Stage controls:** playback in one row under the eyepiece, as the microscope's base:
+      round knobs (previous, play/pause, next, skip to end), the generation slider as the focus
+      track, the delay in a small popover; keyboard keys `j` `k` `l` `End`. Counts and chart come
+      back above the fold at 1440x900.
+- [ ] **2. Chart recorder:** the population chart drawn as a recorder strip on graph paper, the
+      current generation marked by the pen; the counts line as the recorder's legend.
+- [ ] **3. Lab messages:** errors, warnings, success notes, spinners and progress in the palette and
+      in lab wording (alert colours were a known gap in `DESIGN.md`).
+- [ ] **4. Specimen label:** the Definition tab as the label of the slide: name, world, states as
+      stain swatches, neighbourhood drawn, rules typed like a label.
+- [ ] **5. Build page:** the form as a protocol sheet (numbered steps, fields on lines); the drawing
+      widget as preparing a slide (brushes as stain bottles).
+- [ ] **6. Shelf tools:** search and filter the saved runs (shelf labels), and discard a dish
+      (delete a saved run, with confirmation; a storage function with tests).
+- [ ] **7. JSON printout:** the JSON tab as a printout from the lab's instrument.
+- [ ] **8. Frame:** navigation and tabs as notebook dividers or folder tabs; empty states (no run,
+      no saved runs, no answers) as an empty bench with one sentence on what to do.
+- [ ] **9. Final pass:** consistency, contrast, keyboard use and reduced motion across all pages;
+      screenshots for the README and the presentation.
+
 ## Sprint 4 - Natural-language parsing (due L13, 8 Jan 2027)
 
 **Deliverable:** parsing the natural-language description of an automaton.

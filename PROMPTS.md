@@ -1385,3 +1385,43 @@ looks good. commit and open a PR. what else can we customise in the app?
 
 - **Result:** Committed the handwritten notebook on `feature/notebook-hand` and opened its pull
   request into `main`. Listed further parts of the app that could get the same treatment.
+
+### 2026-12-06 19:05 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+merged. the natural language implementation is a separate deliverable that is planed for January 2027, so we don't need to worry about it, for now. while my teammates still work on the dataset, my task is to make the app look distinguished because our app will be compared with the app of the other teams, so ours must stand out.
+I like all the ideas you sugested. make an implementation plan so we implement all of them in a convenient order, then start implemeneting the first one.
+````
+
+- **Result:** Plan: "GUI distinction track" (9 ordered steps) in `docs/PLANNING.md`. Step 1 done on
+  `feature/scope-controls`: playback in one row as the microscope's base (round knobs, lit play
+  knob, focus-track slider, delay popover, keys j/k/l/End); counts and chart above the fold at
+  1440x900. DESIGN.md + docs/DESIGN.md updated. Uncommitted.
+
+### 2026-12-06 19:30 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+looks good, but why is the control panel, in some images, smaller than the display obove it and not the same size?
+````
+
+- **Result:** Explained: the narrow control band was in screenshots taken before a fix
+  (Streamlit capped the band at `max-width: 100%`); retook them, the band now matches the
+  eyepiece's width everywhere. No code change.
+
+### 2026-12-06 19:32 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+commit and open the PR, then start the next item.
+````
+
+- **Result:** Committed step 1 (stage controls) on `feature/scope-controls` and opened its pull
+  request into `main`; step 2 (chart recorder) continues on its own branch.

@@ -254,8 +254,7 @@ Errors, warnings and success messages use Streamlit's alert colours (`st.error`,
 2 Initial world                       |               \  +----+ /   round field)  |
   [Random|Centre cell|Text|Draw]      | |---| 5 cells   '-----'      40 x 30 cells|
   shares, seed / state / text         |-------------------------------------------|
-                                      | [Previous] ----o---------------- [Next]   |
-                                      | [Play] [Skip to the end]      Delay [...] |
+                                      | (<) ((>)) (>) (>|) --o-------- [0.3 s v]  |
                                       | Cells: [] dead 823  [] alive 377          |
                                       +-------------------------------------------+
                                       population chart
@@ -265,10 +264,10 @@ Errors, warnings and success messages use Streamlit's alert colours (`st.error`,
   numbered because they are a real sequence.
 - Right column: the **run toolbar** first, so the main action sits next to its result and above
   the fold; then the result tabs; the stage is the World tab.
-- The eyepiece is limited to the window height (`calc(100vh - 24.5rem)`), so the playback
-  controls stay in view at 1440 x 900. The grid's corners touch the edge of the round field, so
-  a grid is smaller than it would be on a flat stage (about 380 x 285 px for Life at
-  1440 x 900): the price of the instrument.
+- The eyepiece is limited to the window height (`calc(100vh - 31.5rem)`), so the playback controls,
+  the counts line and the population chart stay in view at 1440 x 900. The grid's corners touch the
+  edge of the round field, so a grid is smaller than it would be on a flat stage (about 290 x 215 px
+  for Life at 1440 x 900): the price of the instrument.
 - Rarely changed run settings (which generations to keep, the seed for random rules) live in the
   **Options** popover at the end of the toolbar.
 - On a phone the columns stack in reading order: automaton, initial world, toolbar, result.
@@ -297,7 +296,8 @@ Streamlit's own.
 - **Primary button**: one per area. On the Lab page it is *Run N generations*; on Saved runs it
   is *Open run*. Everything else is secondary, including *Ask* in the Analysis tab, because the
   toolbar's *Run* stays in view above it.
-- **Segmented control** for 2-5 visible choices (source, world kind, edges, neighbours, delay);
+- **Segmented control** for 2-5 visible choices (source, world kind, edges, neighbours; the delay,
+  inside its popover);
   select boxes for longer lists.
 - **Stage**: the World tab's content on white; it holds the eyepiece, the playback controls and
   the counts line.
@@ -309,6 +309,16 @@ Streamlit's own.
   bar on a micrograph) and the grid size are in the bottom ones. When the eyepiece is nearly
   square (a phone) the field shrinks so the corner text does not cover it. A 1D automaton's
   space-time picture keeps the slide's final size and fills downwards while it plays.
+- **Microscope base** (`run_panel._stage_controls`): playback in one row on a dark band joined
+  to the bottom of the eyepiece, full width. Round knobs, icon only: previous, play/pause (larger,
+  lit like the field: lamp gradient, dark icon, soft glow), next, skip to the end. Their text
+  label stays the accessible name (hidden by CSS); the tooltip gives it with the keyboard key:
+  `j` previous, `k` play/pause, `l` next, `End` skip (Streamlit only allows letters, digits and
+  named keys). The generation slider is the focus track: a pale track, a lamp-coloured thumb, a
+  graduation of fine ticks under it, no number on the thumb (the eyepiece's corner shows it).
+  While playing it becomes a progress bar in the same colours. The delay is a small pill
+  (timer icon, *0.3 s*) that opens a popover with the segmented control. On a phone the track
+  takes its own line above the knobs. Focus ring on the dark band: `#9CC3F0`.
 - **Focus moment**: when a new automaton is placed on the stage, the field lights up (0.7 s) and
   the slide comes into focus from a blur (1.2 s). Only then: not on every run, not during
   playback, and not at all with reduced motion.

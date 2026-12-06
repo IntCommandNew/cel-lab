@@ -343,8 +343,7 @@ an upright, unjoined print handwriting, so it stays easy to read.
   shares and seed / state / text   |   field, THE GRID inside as a slide  |
                                    | |--| 5 cells          40 x 30 cells  |
                                    +--------------------------------------+
-                                   [Previous] o------------ [Next]   (scrubber)
-                                   [Play] [Skip to the end]   Delay [0.2 s | 0.3 s | ...]
+                                   | (<) ((>)) (>) (>|) --o------ [0.3 s] | (microscope base)
                                    Cells: [] dead 823  [] alive 377
                                    (line chart of the non-default states)
 ```
@@ -361,7 +360,8 @@ an upright, unjoined print handwriting, so it stays easy to read.
 - The left column holds the definition steps in order; they are a real sequence, so they are
   numbered (quiet numerals). The right column starts with the **run toolbar**, so the main action
   sits next to its result and above the fold, then shows the result; the grid is its hero and is
-  limited to the window height so the playback controls stay in view at 1440 x 900.
+  limited to the window height so the playback controls, counts and chart stay in view at
+  1440 x 900.
 - **Known automata** are picked from a row of **petri dishes** (a `st.radio` styled with CSS, so
   arrow keys, screen readers and `AppTest` work as for any radio group). Each dish shows the
   automaton's own culture: it is run from its default world and a square patch of the generation
@@ -405,13 +405,15 @@ an upright, unjoined print handwriting, so it stays easy to read.
   is where Rule 30's triangle appears. A generation slider sits under the grid like a
   scrubber; for random automata only stored generations can be shown, and the GUI says so. A
   line chart shows the non-default states over time, with a swatch legend in the state colours.
-- **Playback**: *Play* / *Pause* / *Resume* and *Skip to the end* under the grid; the delay between
-  generations (0.2 to 2 s, default 0.3 s) can be changed before playing or while paused, not while
-  playing. Only the viewer reruns on each tick (`st.fragment` with `run_every`). *Previous* / *Next*
-  buttons (text labels, so screen readers can name them) on both sides of the generation slider step
-  one generation back or forward. While playing, the arrows are disabled and the slider is replaced
-  by a progress bar: a slider changed by the server on every tick would send its older position back
-  with the next click (e.g. *Skip*).
+- **Playback** (GUI distinction track, step 1): one row under the eyepiece, drawn as the
+  microscope's base: round knobs for *Previous*, *Play* / *Pause* / *Resume*, *Next* and *Skip to
+  the end* (icons on screen; the text labels stay their accessible names, so screen readers and
+  `AppTest` can name them), keyboard keys `j`, `k`, `l` and `End` shown in the tooltips, then the
+  generation slider, then the delay between generations (0.2 to 2 s, default 0.3 s) in a small
+  popover. The delay can be changed before playing or while paused, not while playing. Only the
+  viewer reruns on each tick (`st.fragment` with `run_every`). While playing, the arrows are
+  disabled and the slider is replaced by a progress bar: a slider changed by the server on every
+  tick would send its older position back with the next click (e.g. *Skip*).
 - **Run vs preview**: a run is shown only for the automaton and world settings it was made with.
   Changing either shows the new initial world instead (so the effect of a setting is visible
   immediately), and *Continue* / *Save run* are hidden; returning to the run's settings shows the
@@ -458,7 +460,7 @@ an upright, unjoined print handwriting, so it stays easy to read.
   hairlines;
   white fields; the World tab's content on a single white **stage** with a hairline border (the
   only framed surface), headed by the automaton name and *Generation g of n*; playback
-  controls in one row with the delay as a segmented control; one line that is both legend and
+  controls in one row (now the microscope base, see *Playback*); one line that is both legend and
   counts (swatch in the real cell colour, state, number); the population chart drawn with
   Altair in the page's font, without its own legend.
 - Restraint: no cards, shadows, gradients, all-caps labels or emojis; one accent colour, never

@@ -96,7 +96,7 @@ img.cl-grid { display: block; margin: 0.4rem auto; width: auto; height: auto; ma
 /* The eyepiece (World tab): a round lit field on the dark microscope body, the grid (the
    slide) inside it. Sizes come from the eyepiece's own box: --d is the field's diameter,
    --kw the slide's width as a share of it (set per grid), --bar the scale bar's share. */
-.cl-scope { container: scope / size; height: clamp(18rem, calc(100vh - 24.5rem), 46rem);
+.cl-scope { container: scope / size; height: clamp(18rem, calc(100vh - 31.5rem), 46rem);
   margin: -1.1rem -1.25rem 0.35rem; border-radius: 5px 5px 0 0; overflow: hidden; color: #EEEBF8;
   background: radial-gradient(ellipse 70% 80% at 50% 45%, #25233F 0%, #17162B 62%, #11101F 100%); }
 .cl-view { --d: min(100cqw - 2.25rem, 100cqh - 2.25rem); position: relative; height: 100%; }
@@ -134,6 +134,59 @@ img.cl-grid { display: block; margin: 0.4rem auto; width: auto; height: auto; ma
 .cl-scale { display: inline-flex; flex-direction: column; gap: 0.3rem; }
 .cl-bar { display: block; width: calc(var(--d) * var(--kw) * var(--bar)); min-width: 2px;
   height: 0.5rem; border: 2px solid #EEEBF8; border-top: none; }
+/* The microscope's base under the eyepiece: playback in one row. Round knobs (icon only; the
+   label stays the accessible name), the play knob lit like the field, the generation slider
+   as a graduated focus track, the delay in a small popover. */
+.st-key-scope_controls { width: calc(100% + 2.5rem) !important; max-width: none !important;
+  margin: -1.35rem -1.25rem 0; padding: 0.55rem 1.25rem 0.6rem;
+  flex-wrap: wrap; gap: 0.5rem 0.6rem; background: linear-gradient(#11101F, #1D1B34);
+  box-shadow: inset 0 1px 0 rgba(238, 235, 248, 0.08); }
+.st-key-scope_controls [data-testid="stButton"] button { width: 2.5rem; height: 2.5rem;
+  min-height: 0; padding: 0; border-radius: 50%; color: #EEEBF8;
+  border: 1px solid rgba(238, 235, 248, 0.3);
+  background: radial-gradient(circle at 35% 30%, #3C3963, #24223F 62%, #1A1930);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 3px rgba(0, 0, 0, 0.5); }
+.st-key-scope_controls [data-testid="stButton"] button:hover:enabled { color: #FFFFFF;
+  border-color: #EEEBF8; }
+.st-key-scope_controls button:focus-visible { outline: 2px solid #9CC3F0; outline-offset: 2px; }
+.st-key-scope_controls [data-testid="stButton"] button:disabled { opacity: 0.38; }
+.st-key-scope_controls [data-testid="stButton"] [data-testid="stMarkdownContainer"] {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  white-space: nowrap; }
+.st-key-scope_controls [data-testid="stButton"] [data-testid="stIconMaterial"] { margin: 0;
+  font-size: 1.4rem; }
+.st-key-play_pause button { width: 3rem !important; height: 3rem !important;
+  color: #17162B !important;
+  border-color: rgba(255, 246, 220, 0.7) !important;
+  background: radial-gradient(circle at 40% 35%, #FFFEF8, #F4EEDD 62%, #D9CDAF) !important;
+  box-shadow: 0 0 1rem rgba(255, 236, 190, 0.28), 0 2px 3px rgba(0, 0, 0, 0.5) !important; }
+.st-key-play_pause button:hover { background: #FFFEF8 !important; }
+.st-key-run_view,
+.st-key-scope_controls [data-testid="stElementContainer"]:has([data-testid="stProgress"]) {
+  flex: 1 1 10rem; min-width: 8rem; padding: 0 0.5rem 0.45rem;
+  background: repeating-linear-gradient(90deg, rgba(238, 235, 248, 0.32) 0 1px,
+    transparent 1px 0.625rem) center bottom / 100% 0.3rem no-repeat content-box; }
+.st-key-scope_controls kbd, .st-key-run_view [data-testid="stSliderThumbValue"],
+.st-key-run_view [data-testid="stSliderTickBar"] { display: none; }
+/* the slider's track and thumb (no test ids: the track is the first child, the thumb the second) */
+.st-key-run_view [role="group"] > div > div:first-child { background: rgba(238, 235, 248, 0.22);
+  height: 0.25rem; }
+.st-key-run_view [role="group"] > div > div:nth-child(2) { background: #FBF8EF;
+  box-shadow: 0 0 0 2px #17162B, 0 0 0.7rem rgba(255, 236, 190, 0.55); }
+.st-key-scope_controls [data-testid="stProgressBarTrack"] { height: 0.25rem;
+  background: rgba(238, 235, 248, 0.22); }
+.st-key-scope_controls [data-testid="stProgressBarTrack"] > div { background: #F1EBDA; }
+.st-key-delay_menu button { height: 2.5rem; min-height: 0; border-radius: 1.25rem;
+  color: #EEEBF8; background: transparent; border: 1px solid rgba(238, 235, 248, 0.3);
+  font-variant-numeric: tabular-nums; }
+.st-key-delay_menu button:hover:enabled { color: #FFFFFF; border-color: #EEEBF8; }
+.st-key-delay_menu button:disabled { opacity: 0.45; color: #EEEBF8; background: transparent;
+  border-color: rgba(238, 235, 248, 0.3); }
+@media (max-width: 640px) {
+  .st-key-run_view,
+  .st-key-scope_controls [data-testid="stElementContainer"]:has([data-testid="stProgress"]) {
+    order: -1; flex-basis: 100%; }
+}
 /* focusing: once, when a new automaton is placed on the stage */
 .cl-focus .cl-field { animation: cl-lamp 0.7s ease-out both; }
 .cl-focus .cl-slide { animation: cl-focus 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both; }
