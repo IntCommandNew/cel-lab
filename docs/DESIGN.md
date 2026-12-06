@@ -467,7 +467,11 @@ an upright, unjoined print handwriting, so it stays easy to read.
   confirmation) resets only the form; known automata and the JSON draft keep their own state.
   Elementary automata ask for a rule number instead of a rules table. The form logic
   (`ui/builder.py`) is pure Python and unit-tested; any definition the form can show survives
-  definition -> form -> definition unchanged. The left column widens while building.
+  definition -> form -> definition unchanged. The left column widens while building. The form
+  is drawn as a protocol sheet on a clipboard with lettered sections (A *Specimen*, B *Grid*, C
+  *States*, D *Edges and neighbours*, E *Rules*) and fields written on lines; the drawing
+  widget's brushes are stain bottles and its grid lies on a glass slide (GUI distinction track,
+  step 5).
 - **Visual refinement** (after the Sprint 2 preview): the glider mark (the five cells of Life's
   best-known pattern) beside the wordmark, now the logo in the top navigation; steps separated by
   hairlines;

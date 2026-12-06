@@ -32,6 +32,51 @@ CSS = """
   display: inline-block; width: 0.95em; height: 0.95em; margin-right: 0.45em;
   border: 1px solid #7A8094; border-radius: 2px; vertical-align: -0.12em;
 }
+/* Build: the form as a protocol sheet on a clipboard. Lettered sections (the sheet sits in
+   step 1 of the page), fields written on lines; tables and choices keep their own look. */
+.st-key-clipboard { position: relative; margin-top: 0.75rem; padding: 1.7rem 0.55rem 0.8rem;
+  border-radius: 0.65rem; background-color: #A3825C;
+  background-image: repeating-linear-gradient(97deg, rgba(255, 255, 255, 0.035) 0 2px,
+    rgba(0, 0, 0, 0.035) 2px 5px), linear-gradient(160deg, #B5936A, #9C7B55 60%, #8E6F4B);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+    0 1px 2px rgba(46, 42, 92, 0.2), 0 0.8rem 1.4rem -0.8rem rgba(46, 42, 92, 0.5); }
+/* the clip: a steel plate riveted to the board, gripping the top of the paper, and its lever */
+.st-key-clipboard::before { content: ""; position: absolute; z-index: 2; top: 0.45rem; left: 50%;
+  translate: -50% 0; width: 9rem; height: 2.4rem; border-radius: 0.5rem 0.5rem 0.3rem 0.3rem;
+  background: radial-gradient(circle at 22% 38%, #7D8496 0.16rem, transparent 0.2rem),
+    radial-gradient(circle at 78% 38%, #7D8496 0.16rem, transparent 0.2rem),
+    linear-gradient(#EEF0F4, #B4BAC7 45%, #9299A9 55%, #C9CED8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 3px rgba(0, 0, 0, 0.35); }
+.st-key-clipboard::after { content: ""; position: absolute; z-index: 3; top: 0.15rem; left: 50%;
+  translate: -50% 0; width: 5.5rem; height: 0.85rem; border-radius: 0.45rem;
+  background: linear-gradient(#D7DBE3, #8D94A6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 2px rgba(0, 0, 0, 0.4); }
+.st-key-protocol { position: relative; padding: 2.1rem 0.95rem 1.4rem; background: #FFFEFB;
+  border-radius: 2px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.06); }
+@media (max-width: 640px) {
+  .st-key-clipboard { padding-left: 0.5rem; padding-right: 0.5rem; }
+}
+.cl-proto-head { display: flex; flex-wrap: wrap; justify-content: space-between;
+  align-items: baseline; gap: 0.25rem 1rem; padding-bottom: 0.45rem;
+  border-bottom: 2px solid #2E2A5C; }
+.cl-proto-head > :first-child { font-weight: 700; font-size: 1.15rem; }
+.cl-proto-head > :last-child { color: #5C6178; font-size: 0.8rem; }
+.cl-proto-step { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.6rem;
+  margin-top: 0.4rem; padding-top: 0.8rem; border-top: 1px dashed #C9CFDA; font-weight: 700; }
+.cl-proto-n { display: inline-grid; place-items: center; flex: none; width: 1.6rem;
+  height: 1.6rem; border: 1.5px solid #2E2A5C; border-radius: 50%; font-size: 0.85rem;
+  translate: 0 -0.1rem; }
+.cl-proto-hint { flex-basis: 100%; padding-left: 2.2rem; font-weight: 400; color: #5C6178;
+  font-size: 0.875rem; }
+.st-key-protocol :is([data-testid="stTextInputRootElement"], [data-testid="stTextAreaRootElement"],
+  [data-testid="stNumberInputContainer"], .react-aria-ComboBox > [role="group"]) {
+  background: transparent !important; border-width: 0 0 1.5px !important;
+  border-color: #9AA3B8 !important; border-radius: 0 !important; }
+.st-key-protocol :is(input, textarea) { background: transparent !important; }
+.st-key-protocol :is([data-testid="stTextInputRootElement"], [data-testid="stTextAreaRootElement"],
+  [data-testid="stNumberInputContainer"], .react-aria-ComboBox > [role="group"]):focus-within {
+  border-color: #1F5FA6 !important; border-bottom-width: 2px !important;
+  background: rgba(31, 95, 166, 0.04) !important; }
 /* Definition tab: the specimen. A glass slide (75 x 25 mm, so 3:1) with the name written on
    its frosted end and the culture under a cover slip, then the catalogue card filed with it:
    typed, a red header rule, faint blue ruling under the rules. */

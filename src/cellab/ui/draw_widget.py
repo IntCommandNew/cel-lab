@@ -36,17 +36,30 @@ HTML = """
 CSS = """
 .cl-draw { font-family: var(--st-font); color: var(--st-text-color); }
 .cl-brushes { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.25rem 0 0.5rem; }
+/* each brush is a stain bottle: a dropper bulb on a small glass bottle filled with the state's
+   colour; the chosen one is lifted out of the rack */
 .cl-brush {
-  display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.5rem;
-  padding: 0.3rem 0.75rem; font: inherit; color: inherit; cursor: pointer;
-  background: var(--st-secondary-background-color);
-  border: 1px solid var(--st-border-color); border-radius: var(--st-base-radius);
+  display: inline-flex; align-items: flex-end; gap: 0.5rem; min-height: 2.75rem;
+  padding: 0.55rem 0.75rem 0.35rem; font: inherit; color: inherit; cursor: pointer;
+  background: transparent; border: 1px solid transparent; border-radius: var(--st-base-radius);
 }
-.cl-brush:hover { border-color: var(--st-primary-color); }
+.cl-brush:hover { border-color: var(--st-border-color); }
 .cl-brush[aria-pressed="true"] {
   border-color: var(--st-primary-color); box-shadow: inset 0 0 0 1px var(--st-primary-color);
   font-weight: 700;
 }
+.cl-brush .cl-swatch {
+  position: relative; width: 0.95rem; height: 1.3rem; border: 1px solid #7A8094;
+  border-radius: 0.2rem 0.2rem 0.35rem 0.35rem;
+  box-shadow: inset 0.2rem 0 0.15rem -0.1rem rgba(255, 255, 255, 0.6);
+  transition: translate 0.15s ease-out;
+}
+.cl-brush .cl-swatch::before {
+  content: ""; position: absolute; left: 50%; bottom: 100%; translate: -50% 0;
+  width: 0.55rem; height: 0.5rem; border-radius: 50% 50% 0.1rem 0.1rem; background: #2E2A5C;
+}
+.cl-brush[aria-pressed="true"] .cl-swatch { translate: 0 -0.25rem; }
+@media (prefers-reduced-motion: reduce) { .cl-brush .cl-swatch { transition: none; } }
 .cl-brush:focus-visible, canvas:focus-visible {
   outline: 2px solid var(--st-primary-color); outline-offset: 2px;
 }
@@ -55,8 +68,15 @@ CSS = """
   border-radius: 2px;
 }
 .cl-brush kbd { font-family: var(--st-code-font); font-size: 0.8em; color: #5C6178; }
-.cl-frame { position: relative; width: fit-content; max-width: 100%; margin: 0.4rem auto;
-  line-height: 0; }
+/* the grid lies on a glass slide: the glass is a layer behind the frame, so the frame (and the
+   cursor, placed in percentages of it) keeps the canvas's exact size */
+.cl-frame { position: relative; width: fit-content; max-width: calc(100% - 1.4rem);
+  margin: 1.1rem auto; line-height: 0; }
+.cl-frame::before { content: ""; position: absolute; inset: -0.65rem; z-index: -1;
+  border: 1px solid #B9C3D2; border-radius: 4px;
+  background: linear-gradient(120deg, #DCE6EE, #F2F6F9 38%, #E3EBF1 62%, #D3DEE8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0.15rem 0.5rem rgba(46, 42, 92, 0.16); }
+.cl-draw { position: relative; z-index: 0; }
 canvas {
   display: block; max-width: 100%; max-height: calc(100vh - 27rem); width: auto; height: auto;
   image-rendering: pixelated; cursor: crosshair; touch-action: none;

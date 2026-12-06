@@ -1467,4 +1467,31 @@ merged. commit and open the PR, then start the next step.
 ````
 
 - **Result:** Committed step 4 (specimen label) on `feature/specimen-label` and opened its pull
-  request into `main`; step 5 (Build page) continues on its own branch.
+  request into `main` (#27). Step 5 on `feature/protocol-sheet` (from the step 4 branch): the
+  Build form as a protocol sheet on a clipboard (sections A-E, fields on lines), the Draw
+  widget's brushes as stain bottles and its grid on glass. Docs updated. Uncommitted.
+
+### 2026-12-06 20:42 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+one thing to improve: make the clipboard visible by adding it behind the paper like form so the clip looks like it actually holds the paper form atached to the clipboard.
+````
+
+- **Result:** The protocol sheet now sits on a visible clipboard: a hardboard board around the
+  paper (nested `clipboard` / `protocol` containers), the steel clip riveted to the board and
+  gripping the paper's top edge. Paddings and two rules columns trimmed. DESIGN.md updated.
+
+### 2026-12-06 20:48 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+merged. commit and open the PR, then start the next step.
+````
+
+- **Result:** Committed step 5 (protocol sheet) on `feature/protocol-sheet` and opened its pull
+  request into `main`; step 6 (shelf tools) continues on its own branch.
