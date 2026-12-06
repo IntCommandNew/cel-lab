@@ -443,7 +443,7 @@ def _population_chart(run) -> None:
             color=alt.Color("State:N", scale=alt.Scale(domain=names, range=colors), legend=None),
             tooltip=["Generation:Q", "State:N", "Cells:Q"],
         )
-        .properties(height=170)
+        .properties(height=150)
         .configure_axis(
             labelFont=font,
             titleFont=font,
@@ -553,6 +553,90 @@ def _on_slider() -> None:
     st.session_state.view_gen = st.session_state.run_view
 
 
+def _knob(label: str, icon: str, key: str, help: str, shortcut: str, **kwargs) -> bool:
+    """A round control on the microscope's base: icon only on screen, the label stays the
+    button's accessible name (hidden by CSS), the key and its shortcut are in the tooltip."""
+    return st.button(
+        label, icon=icon, key=key, help=f"{help} ({shortcut})", shortcut=shortcut, **kwargs
+    )
+
+
+def _stage_controls(options: list[int], g: int, playing: bool) -> None:
+    """Playback in one row under the eyepiece, as the microscope's base: knobs, the generation
+    slider as the focus track, the delay in a popover."""
+    ss = st.session_state
+    with st.container(
+        horizontal=True, vertical_alignment="center", gap="small", key="scope_controls"
+    ):
+        _knob(
+            "Previous",
+            ":material/chevron_left:",
+            "view_prev",
+            "Previous generation",
+            "j",
+            on_click=_step,
+            args=(-1,),
+            disabled=playing or g == options[0],
+        )
+        label = {"playing": "Pause", "paused": "Resume"}.get(ss.play_state, "Play")
+        icon = ":material/pause:" if playing else ":material/play_arrow:"
+        if _knob(label, icon, "play_pause", label, "k"):
+            _toggle_play()
+            st.rerun()  # full rerun, so the player's timer starts or stops
+        _knob(
+            "Next",
+            ":material/chevron_right:",
+            "view_next",
+            "Next generation",
+            "l",
+            on_click=_step,
+            args=(1,),
+            disabled=playing or g == options[-1],
+        )
+        if _knob(
+            "Skip to the end",
+            ":material/skip_next:",
+            "skip_end",
+            "Skip to the end",
+            "End",
+            disabled=g == options[-1],
+        ):
+            _skip_to_end()
+            st.rerun()
+        if playing:
+            # No slider widget while playing: the browser would send back its own, older
+            # position with the next click (e.g. Skip) and undo the server's change.
+            st.progress(options.index(g) / (len(options) - 1), width="stretch")
+        else:
+            # always set: a slider that was hidden during playback is drawn anew and would
+            # otherwise start at its default position (generation 0) in the browser
+            ss.run_view = g
+            st.select_slider(
+                "Generation",
+                options,
+                key="run_view",
+                on_change=_on_slider,
+                label_visibility="collapsed",
+            )
+        delay = ss.get("_saved_play_delay", DEFAULT_PLAY_DELAY)
+        with st.popover(
+            f"{delay:g} s",
+            icon=":material/timer:",
+            disabled=playing,
+            help="Time between generations while playing. Change it before playing or "
+            "while paused.",
+            key="delay_menu",
+        ):
+            st.segmented_control(
+                "Time between generations",
+                PLAY_DELAYS,
+                format_func=lambda d: f"{d:g} s",
+                required=True,
+                disabled=playing,
+                **keep("play_delay", DEFAULT_PLAY_DELAY),
+            )
+
+
 def _player() -> None:
     """Grid, playback controls and slider; reruns on its own timer while playing."""
     ss = st.session_state
@@ -579,71 +663,13 @@ def _player() -> None:
             status=status,
             rows=options[-1] + 1,
         )
-        st.caption("Each row is one generation; time runs downwards.")
     else:
         show_scope(a, run.generation(g), alt=f"{a.name} at generation {g}", status=status)
 
     if len(options) > 1:
-        with st.container(horizontal=True, vertical_alignment="center"):
-            st.button(
-                "Previous",
-                icon=":material/chevron_left:",
-                help="Previous generation",
-                key="view_prev",
-                on_click=_step,
-                args=(-1,),
-                disabled=playing or g == options[0],
-            )
-            if playing:
-                # No slider widget while playing: the browser would send back its own, older
-                # position with the next click (e.g. Skip) and undo the server's change.
-                st.progress(options.index(g) / (len(options) - 1), width="stretch")
-            else:
-                # always set: a slider that was hidden during playback is drawn anew and would
-                # otherwise start at its default position (generation 0) in the browser
-                ss.run_view = g
-                st.select_slider(
-                    "Generation",
-                    options,
-                    key="run_view",
-                    on_change=_on_slider,
-                    label_visibility="collapsed",
-                )
-            st.button(
-                "Next",
-                icon=":material/chevron_right:",
-                icon_position="right",
-                help="Next generation",
-                key="view_next",
-                on_click=_step,
-                args=(1,),
-                disabled=playing or g == options[-1],
-            )
-        with st.container(horizontal=True, vertical_alignment="bottom"):
-            label = {"playing": "Pause", "paused": "Resume"}.get(ss.play_state, "Play")
-            icon = ":material/pause:" if playing else ":material/play_arrow:"
-            if st.button(label, icon=icon, key="play_pause"):
-                _toggle_play()
-                st.rerun()  # full rerun, so the player's timer starts or stops
-            if st.button(
-                "Skip to the end",
-                icon=":material/skip_next:",
-                key="skip_end",
-                disabled=g == options[-1],
-            ):
-                _skip_to_end()
-                st.rerun()
-            st.space("stretch")
-            st.segmented_control(
-                "Delay",
-                PLAY_DELAYS,
-                format_func=lambda d: f"{d:g} s",
-                required=True,
-                disabled=playing,
-                help="Time between generations while playing. Change it before playing or "
-                "while paused.",
-                **keep("play_delay", DEFAULT_PLAY_DELAY),
-            )
+        _stage_controls(options, g, playing)
+    if a.is_elementary:
+        st.caption("Each row is one generation; time runs downwards.")
 
     _counts_line(a, run.population_table()[g])
 
