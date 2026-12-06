@@ -1276,4 +1276,19 @@ read the handoff file.
 commit and open the PR first, then start on the Saved runs shelf.
 ````
 
-- **Result:** *pending - the assistant fills this in at the end of the turn*
+- **Result:** Committed the microscope redesign and opened PR #20. On `feature/runs-shelf`
+  (uncommitted): Saved runs page as a shelf of petri dishes (each run's last generation;
+  `run_logic.run_dish`, `dish_png`), unique multi-line labels, tests, DESIGN.md and
+  docs/DESIGN.md updated.
+
+### 2026-12-06 17:12 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+commit the shelf and open its PR. the other PR is merged.
+````
+
+- **Result:** Checked that PR #20 is merged, then committed the Saved runs shelf on
+  `feature/runs-shelf` and opened its pull request into `main`.

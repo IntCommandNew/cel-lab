@@ -389,9 +389,12 @@ distinct digits, which matters for counts read from the back of a room.
   *Continue* (extends the same run by the same number) and *Save run* (to `data/runs/`, or
   `CELLAB_RUNS_DIR`). The rarely changed settings sit in an *Options* popover at the end of the
   row: which generations to keep and, for automata with random rules, their seed.
-- **Saved runs page**: a picker of the stored runs (newest first) and *Open run*, which loads the
-  run and returns to the Lab, where it is shown with the current settings until they change. With
-  no runs, the page says how to make one and links back to the Lab.
+- **Saved runs page**: a shelf of petri dishes, one per stored run (newest first), each showing
+  what grew in the run: its last generation (1D runs: the generations up to it), drawn like the
+  known-automata dishes (`run_logic.run_dish`, `dish_png`). Under each dish: automaton, number
+  of generations, date. *Open run* loads the selected run and returns to the Lab, where it is
+  shown with the current settings until they change. With no runs, the page says how to make one
+  and links back to the Lab.
 - **Viewer**: the grid drawn as an image with exact state colours (pixel-perfect scaling, no
   blur), embedded in the page as an inline PNG so a fast playback never shows a missing image.
   1D automata are shown as a space-time picture (one row per generation, time downwards), which
