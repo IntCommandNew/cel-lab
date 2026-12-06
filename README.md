@@ -11,6 +11,24 @@ every generation and answers questions about its behaviour.
 
 **Status:** in development - currently in **Sprint 3** (see [planning](docs/PLANNING.md)).
 
+## What it looks like
+
+The GUI is a small laboratory: each part of it is a lab object used for what it is used for in a
+lab. The world is seen through a **microscope eyepiece** (playback knobs on its base, a **chart
+recorder** under it), known automata and saved runs are **petri dishes** with their own cultures,
+analysis answers are written in a **lab notebook**, a definition is a **specimen slide** with its
+**catalogue card**, new automata are written on a **protocol** on a clipboard, and the JSON is a
+**printout**. The design system is [DESIGN.md](DESIGN.md).
+
+![The Lab: Game of Life in the eyepiece, the playback knobs and the chart recorder](docs/screenshots/lab-world.png)
+
+| | |
+| --- | --- |
+| ![Analysis answers in the lab notebook](docs/screenshots/analysis-notebook.png) | ![Brian's Brain as a specimen slide and its catalogue card](docs/screenshots/definition-specimen.png) |
+| *Analysis*: answers in the lab notebook | *Definition*: the specimen slide and catalogue card |
+| ![The Build form as a protocol on a clipboard](docs/screenshots/build-protocol.png) | ![Saved runs on a shelf of petri dishes](docs/screenshots/saved-runs-shelf.png) |
+| *Build*: the protocol on its clipboard | *Saved runs*: the shelf of dishes |
+
 ## Team
 
 | Member | Group |

@@ -124,7 +124,7 @@ the later pages reuse; then the pages; the frame around them last, so it matches
 - [x] **7. JSON printout:** the JSON tab as a printout from the lab's instrument.
 - [x] **8. Frame:** navigation and tabs as notebook dividers or folder tabs; empty states (no run,
       no saved runs, no answers) as an empty bench with one sentence on what to do.
-- [ ] **9. Final pass:** consistency, contrast, keyboard use and reduced motion across all pages
+- [x] **9. Final pass:** consistency, contrast, keyboard use and reduced motion across all pages
       (known: the Build form's *Neighbours* choice overflows on a phone);
       screenshots for the README and the presentation.
 
