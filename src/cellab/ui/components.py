@@ -88,6 +88,33 @@ CSS = """
   overflow: visible; }  /* wrap, not a sideways scroll that hides labels on a phone */
 .st-key-discard_run button { background: #B3263A; border-color: #B3263A; color: #FFFFFF; }
 .st-key-discard_run button:hover { background: #93202F; border-color: #93202F; color: #FFFFFF; }
+/* JSON tab: the definition as a printout on continuous paper: sprocket holes down both
+   margins behind perforations, a green bar every three lines (the code's lines are 1.4rem),
+   one ink with the keys in bold. The code block keeps its copy button. */
+.st-key-printout { position: relative; gap: 0.5rem; padding: 0.9rem 2.5rem 1.2rem;
+  background-color: #FFFEFB; background-repeat: repeat-y; background-size: 100% 1.5rem;
+  background-image:
+    radial-gradient(circle at 1.2rem 0.75rem, #F3F5F8 0.3rem, rgba(46, 42, 92, 0.3) 0.32rem,
+      transparent 0.36rem),
+    radial-gradient(circle at calc(100% - 1.2rem) 0.75rem, #F3F5F8 0.3rem,
+      rgba(46, 42, 92, 0.3) 0.32rem, transparent 0.36rem);
+  box-shadow: 0 1px 2px rgba(46, 42, 92, 0.12), 0 0.5rem 1rem -0.6rem rgba(46, 42, 92, 0.3); }
+.st-key-printout::before, .st-key-printout::after { content: ""; position: absolute; top: 0;
+  bottom: 0; border-left: 1px dashed #C9CFDA; }
+.st-key-printout::before { left: 2.3rem; }
+.st-key-printout::after { right: 2.3rem; }
+.cl-print-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem;
+  padding: 0 0.6rem 0.4rem; border-bottom: 1px dashed #9AA3B8; color: #5C6178;
+  font: 0.8rem "Atkinson Hyperlegible Mono", monospace; }
+.st-key-printout [data-testid="stCode"] pre { padding: 0 0.6rem !important; border-radius: 0;
+  background: repeating-linear-gradient(#E3EEE2 0 4.2rem, transparent 4.2rem 8.4rem) !important; }
+.st-key-printout [data-testid="stCode"] :is(code, code span, .token) { color: #2E2A5C !important; }
+.st-key-printout [data-testid="stCode"] .token.property { font-weight: 700; }
+@media (max-width: 640px) {
+  .st-key-printout { padding-left: 1.9rem; padding-right: 1.9rem; }
+  .st-key-printout::before { left: 1.7rem; }
+  .st-key-printout::after { right: 1.7rem; }
+}
 /* Definition tab: the specimen. A glass slide (75 x 25 mm, so 3:1) with the name written on
    its frosted end and the culture under a cover slip, then the catalogue card filed with it:
    typed, a red header rule, faint blue ruling under the rules. */

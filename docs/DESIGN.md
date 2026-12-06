@@ -338,7 +338,9 @@ generations...*). GUI distinction track, step 3.
 **Definition tab.** The checked definition is shown as a specimen (GUI distinction track, step
 4): a microscope slide with the name handwritten on its frosted end and the automaton's culture
 under the cover slip, and the catalogue card filed with it, typed: world, the neighbourhood
-drawn, the states as stain chips (colour and text symbol), the rules in order. In the lab notebook,
+drawn, the states as stain chips (colour and text symbol), the rules in order. The JSON tab
+prints the definition on continuous paper (sprocket holes, green bars every three lines, one
+ink), still a code block with its copy button (step 7). In the lab notebook,
 what is written by hand (header values, entry numbers, questions, answers) is in Patrick Hand,
 an upright, unjoined print handwriting, so it stays easy to read.
 

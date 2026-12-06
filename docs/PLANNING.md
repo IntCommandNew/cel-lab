@@ -121,7 +121,7 @@ the later pages reuse; then the pages; the frame around them last, so it matches
       widget as preparing a slide (brushes as stain bottles).
 - [x] **6. Shelf tools:** search and filter the saved runs (shelf labels), and discard a dish
       (delete a saved run, with confirmation; a storage function with tests).
-- [ ] **7. JSON printout:** the JSON tab as a printout from the lab's instrument.
+- [x] **7. JSON printout:** the JSON tab as a printout from the lab's instrument.
 - [ ] **8. Frame:** navigation and tabs as notebook dividers or folder tabs; empty states (no run,
       no saved runs, no answers) as an empty bench with one sentence on what to do.
 - [ ] **9. Final pass:** consistency, contrast, keyboard use and reduced motion across all pages
