@@ -305,8 +305,9 @@ running world and ask questions about it. Legibility from a distance matters mor
 **Direction: a microbiology lab.** The subject is literally cells, so the palette comes from
 histology stains rather than from a generic app kit (full token list in `DESIGN.md`), and the two
 places where the work happens are drawn as the instruments of a biology lab: the World stage is a
-**microscope eyepiece** and the known automata are **petri dishes** (redesign, Sprint 3, after the
-first version looked like a plain form page that suggested nothing of the theme):
+**microscope eyepiece**, the known automata and saved runs are **petri dishes** and the analysis
+answers are written in a **lab notebook** (redesign, Sprint 3, after the first version looked like
+a plain form page that suggested nothing of the theme):
 
 | Token | Hex | Role |
 | --- | --- | --- |
@@ -321,6 +322,7 @@ first version looked like a plain form page that suggested nothing of the theme)
 | Microscope body | `#17162B` | the eyepiece around the lit field; text on it `#EEEBF8`, secondary `#B4B0CF` |
 | Lamp | `#FFFEF8` to `#DDD3BA` | the round lit field, warm, so the cool slide-glass cells stand out on it |
 | Agar / dish glass | `#F0DFB4` / `#C4CBD8` | the petri dishes of the known-automata picker |
+| Paper / ruling / margin rule | `#FDFCF8` / `#E4EBF4` / `#D98080` | the lab notebook (Analysis tab); the margin rule is paper ruling, never a signal |
 
 **Type.** Atkinson Hyperlegible Next (body and headings) and Atkinson Hyperlegible Mono (JSON,
 state symbols), from Google Fonts with system fallbacks. Designed for legibility, with clearly
@@ -418,13 +420,20 @@ distinct digits, which matters for counts read from the back of a room.
   A segmented control picks the question (*State after N*, *Stability*, *Pattern*, *Cell count*,
   *Cycle*), with one line saying what it asks; then only that question's inputs (generation *N*,
   state, pattern with `?` and "rotated or reflected", and *Search up to generation*) and *Ask*.
-  *Ask* is a secondary button: *Run N generations* stays the page's one primary action. The
-  latest answer follows under a hairline: the question, its status as a badge (*Answered*, green;
-  *Not found within N generations*, orange; *Not applicable*, grey; plus *This seed only* for
-  random rules) and the answer text. *Show generation g in the World tab* jumps the viewer to the
-  generation an answer points to; a state computed past the end of the run is drawn in the tab
-  instead. Earlier answers are listed below it, newest first. Answers belong to the run: they are
-  saved with *Save run* and come back with *Open run*. Before a run, or when the settings no
+  *Ask* is a secondary button: *Run N generations* stays the page's one primary action. Answers
+  are written into a **lab notebook** page under the inputs (squared paper, spine, margin, a
+  header with experiment, run and date), newest first, one numbered entry each: the
+  question with its status as a badge (*Answered*, green; *Not found within N generations*,
+  orange; *Not applicable*, grey; plus *This seed only* for random rules), the answer's first
+  sentence set large, the rest of the answer, and a figure (`ui/answer_view.py`). *State after
+  N* shows a print of that generation's slide, taped in; *Cell count* the same with every other
+  state faded; *Pattern* with the first match outlined in the accent colour and the rest faded.
+  *Stability*, *Cycle* and searches that found nothing get a timeline instead: a diagram, not to
+  scale, of the generations before the repeat and then one tick per period, with the real
+  numbers as text. *Show generation g in the World tab* jumps the viewer to the generation an
+  entry points to; a state computed past the end of the run is shown in its entry instead.
+  Answers belong to the run: they are saved with *Save run* and come back with *Open run*.
+  Before a run, or when the settings no
   longer match the run, the tab says what to do instead of showing old answers. Errors (an empty
   pattern, an unknown symbol, a limit too high) appear next to the inputs and add nothing.
 - Every source of a definition (known automaton, form, JSON, later natural language) produces the

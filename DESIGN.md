@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: CelLab
-description: "A light, restrained laboratory tool styled as a stained microscope slide, with two instruments that carry the theme: the World stage is a microscope eyepiece (dark body, round lit field, the grid inside it as a slide) and the known automata are petri dishes with their own cultures grown on agar. Slide-glass page (#F3F5F8), white cover-slip surfaces, hematoxylin ink (#2E2A5C) for all text and the main living state, and methylene blue (#1F5FA6) as the single interface accent. Atkinson Hyperlegible Next for everything, Atkinson Hyperlegible Mono for JSON and state symbols. Stain colours (eosin, orange G, light green) belong to cell states, never to controls."
+description: "A light, restrained laboratory tool styled as a stained microscope slide, with three instruments that carry the theme: the World stage is a microscope eyepiece (dark body, round lit field, the grid inside it as a slide), the known automata and saved runs are petri dishes with their own cultures grown on agar, and the analysis answers are written in a bound lab notebook. Slide-glass page (#F3F5F8), white cover-slip surfaces, hematoxylin ink (#2E2A5C) for all text and the main living state, and methylene blue (#1F5FA6) as the single interface accent. Atkinson Hyperlegible Next for everything, Atkinson Hyperlegible Mono for JSON and state symbols. Stain colours (eosin, orange G, light green) belong to cell states, never to controls."
 
 colors:
   primary: "#1F5FA6"
@@ -24,6 +24,11 @@ colors:
   lamp-edge: "#DDD3BA"
   agar: "#F0DFB4"
   dish-glass: "#C4CBD8"
+  paper: "#FDFCF8"
+  paper-ruling: "#E4EBF4"
+  margin-rule: "#D98080"
+  spine: "#2E2A5C"
+  tape: "#F6EFCF"
 
 typography:
   page-step:
@@ -115,7 +120,8 @@ Streamlit controls beat invented ones.
 
 The visual world is a **microbiology lab**: the subject is literally cells, so the palette comes
 from histology stains instead of a generic app kit, and the two places where the work happens are
-drawn as the two instruments everyone recognises from a biology lab.
+drawn as the instruments everyone recognises from a biology lab: one to look (the eyepiece), one
+to choose (the dishes), one to record (the notebook).
 
 **Signature move: the eyepiece.** The World stage is the view down a microscope: a dark body, a
 round lit field with a ring of graticule ticks, and the grid inside it like a slide, drawn as an
@@ -128,7 +134,13 @@ with its own culture grown on amber agar (the automaton run from its default wor
 says what the automaton does before its name is read. Saved runs sit on a shelf of the same
 dishes, each showing what grew in that run (its last generation).
 
-Everything around the two instruments stays quiet: plain controls on slide glass.
+**Third move: the lab notebook.** Answers to the analysis questions are written on a page of a
+bound lab notebook: squared paper, a cloth spine with stitching, a ruled margin with the entry
+numbers in it, a header filled in like a form (experiment, run, date), and prints of the slides
+taped in. The type stays Atkinson Hyperlegible: the notebook is drawn, not handwritten, because
+the answers must stay as legible as the rest.
+
+Everything around the three instruments stays quiet: plain controls on slide glass.
 
 ### Key characteristics
 
@@ -137,7 +149,8 @@ Everything around the two instruments stays quiet: plain controls on slide glass
 - All text in hematoxylin `{colors.ink}`; secondary text in `{colors.ink-muted}`.
 - One family (Atkinson Hyperlegible), chosen for distinct digits: counts are read from a distance.
 - Restraint: no cards, all-caps labels or emojis. Gradients and shadows are allowed only where
-  they describe light and glass in the two instruments (the eyepiece's field, the dishes).
+  they describe light, glass or paper in the three instruments (the eyepiece's field, the
+  dishes, the notebook's ruling and taped prints).
 
 This file is the design system (tokens, components, rules). The behaviour of each screen is in
 `docs/DESIGN.md`, section 11. Theme values live in `.streamlit/config.toml`; the few CSS rules the
@@ -249,10 +262,11 @@ between steps. More space above a heading than below it.
 
 ## Elevation and depth
 
-Flat, except the two instruments. The stage is the only framed surface (hairline border, no
+Flat, except the three instruments. The stage is the only framed surface (hairline border, no
 shadow); inside it the eyepiece runs to the stage's edges, its field glows softly on the dark
 body and the slide casts a faint shadow on the lamp. The petri dishes sit on the page with a
-small shadow, as glass on a bench. Popovers and menus use Streamlit's own elevation.
+small shadow, as glass on a bench, and so does the notebook page and each print taped into it.
+Popovers and menus use Streamlit's own elevation.
 
 ## Shapes
 
@@ -299,11 +313,22 @@ Streamlit's own.
 - **Counts line**: legend and counts in one: swatch in the real cell colour, state name, number.
 - **Population chart**: Altair, page font, no own legend (the counts line is the legend), state
   colours.
-- **Answer list** (Analysis tab): the latest answer starts at a hairline (`{colors.hairline}`)
-  with the question in bold, a status badge on the same line and the answer as body text; earlier
-  answers follow, newest first, each under a fainter hairline (`{colors.hairline-faint}`) with
-  the answer as secondary text. *Show generation g in the World tab* is a tertiary (text) button.
-  A grid shown in an answer is limited to 20rem high, so the list stays in view.
+- **Notebook** (Analysis tab): a page under the question bench. Paper `{colors.paper}` ruled in
+  1.25rem squares (`{colors.paper-ruling}`), a 1.1rem cloth spine (`{colors.spine}`) with dashed
+  stitching on the left, a double margin rule (`{colors.margin-rule}`) 3.5rem in; small shadow.
+  Header: *Experiment* and *Date*, then *Run* and the number of answers, each value on an
+  underline like a filled-in form, closed by a double rule. Entries, newest first, separated by
+  faint rules; each entry's number is written in the margin (muted, bold). Each entry: the
+  question in bold with its status badge on the same line, the answer's first sentence at
+  1.35rem (the answer is the headline, its numbers stay in the sentence), the rest as body text,
+  then *Show generation g in the World tab* as a tertiary button. Beside the text, a print of
+  the slide taped in: white mount, tilted under 1 degree (alternating), a strip of
+  `{colors.tape}` tape; drawn without cell hairlines (they shimmer when scaled), counted cells or
+  the pattern's first match at full colour and the rest faded, the match outlined in the accent.
+  Stability and cycles get a timeline drawn on the page instead (ink up to the repeat, accent
+  ticks one per period, labels as HTML text so they keep their size on a phone). Below 640px the
+  spine and margin narrow and the header stacks. Empty notebook: one sentence saying how to fill
+  it.
 - **Status badges**: Streamlit badges in semantic colours, never the accent: green *Answered*,
   orange *Not found within N generations*, grey *Not applicable* and *This seed only*. The words
   carry the meaning; the colour only helps scanning.
@@ -324,7 +349,10 @@ Streamlit's own.
 
 - Don't use red or any stain colour for interface controls.
 - Don't add cards, emojis or decorative icons. Don't use shadows, gradients or glass outside the
-  two instruments, and don't add a third instrument without removing the reason for one of them.
+  three instruments, and don't add a fourth: each instrument is one place where work happens
+  (look, choose, record).
+- Don't use the notebook's margin rule colour (`{colors.margin-rule}`) anywhere else: it is paper
+  ruling, not a signal, and red stays reserved for errors.
 - Don't let the eyepiece hide any part of the grid: the slide always fits inside the field.
 - Don't put a kicker or eyebrow label above a heading.
 - Don't hide the grid below the fold behind settings.

@@ -141,10 +141,59 @@ img.cl-grid { display: block; margin: 0.4rem auto; width: auto; height: auto; ma
 @media (prefers-reduced-motion: reduce) {
   .cl-focus .cl-field, .cl-focus .cl-slide { animation: none; }
 }
-/* Analysis tab: the latest answer and each earlier one start at a hairline */
-.st-key-answer { border-top: 1px solid #D5DAE3; padding-top: 1rem; margin-top: 0.5rem; }
-.st-key-answer img.cl-grid { max-height: 20rem; min-height: 0; margin: 0.4rem 0; }
-[class*="st-key-earlier_"] { border-top: 1px solid #E1E5EC; padding-top: 0.6rem; }
+/* Analysis tab: the notebook, the third instrument. A page of a bound lab notebook: squared
+   paper, a cloth spine with stitching, a ruled margin with the entry numbers in it, a header
+   filled in like a form, and prints of the slides taped in. */
+.st-key-notebook { position: relative; margin-top: 1rem;
+  padding: 1.25rem 1.5rem 1rem 4.75rem; background-color: #FDFCF8;
+  background-image: linear-gradient(#E4EBF4 1px, transparent 1px),
+    linear-gradient(90deg, #E4EBF4 1px, transparent 1px);
+  background-size: 1.25rem 1.25rem; background-position: -1px -1px;
+  border: 1px solid #D5DAE3; border-left: 1.1rem solid #2E2A5C; border-radius: 3px 6px 6px 3px;
+  box-shadow: 0 1px 2px rgba(46, 42, 92, 0.08), 0 0.6rem 1.2rem -0.7rem rgba(46, 42, 92, 0.3); }
+/* stitching on the spine, and the double margin rule */
+.st-key-notebook::before { content: ""; position: absolute; top: 0.5rem; bottom: 0.5rem;
+  left: -0.62rem; border-left: 2px dashed rgba(238, 235, 248, 0.45); }
+.st-key-notebook::after { content: ""; position: absolute; top: 0; bottom: 0; left: 3.5rem;
+  border-left: 4px double #D98080; }
+.cl-page-head { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem 1.5rem;
+  align-items: baseline; padding-bottom: 0.7rem; border-bottom: 3px double #9AA3B8; }
+.cl-page-head > :nth-child(even) { justify-self: end; }
+.cl-page-field > span { font-size: 0.8rem; color: #5C6178; }
+.cl-page-field b { display: inline-block; min-width: 4rem; padding: 0 0.2rem 0.05rem;
+  border-bottom: 1px solid #9AA3B8; }
+.cl-notebook-n { font-size: 0.875rem; color: #5C6178; font-variant-numeric: tabular-nums; }
+[class*="st-key-entry_"] { position: relative; padding-top: 0.9rem;
+  border-top: 1px solid rgba(92, 97, 120, 0.3); }
+.st-key-notebook [class*="st-key-entry_"]:first-of-type { border-top: none; }
+/* the entry number, written in the margin */
+[class*="st-key-entry_"] .cl-step-n { position: absolute; left: -3.9rem; width: 2.6rem;
+  top: 0.6rem; text-align: right; font-size: 1.35rem; font-weight: 700; color: #5C6178;
+  font-variant-numeric: tabular-nums; }
+.cl-entry-lead { margin: 0.1rem 0 0; max-width: 34em; font-size: 1.35rem; line-height: 1.3;
+  font-variant-numeric: tabular-nums; text-wrap: pretty; }
+/* a print of the slide, taped in slightly askew */
+.cl-taped { position: relative; display: inline-block; margin: 0.8rem 0 0.4rem;
+  padding: 0.4rem; background: #FFFFFF; rotate: -0.8deg;
+  box-shadow: 0 1px 3px rgba(46, 42, 92, 0.2); }
+[class*="st-key-entry_"]:nth-of-type(even) .cl-taped { rotate: 0.7deg; }
+.cl-taped::before { content: ""; position: absolute; top: -0.6rem; left: 50%; width: 4.5rem;
+  height: 1.15rem; translate: -50% 0; rotate: 2deg; background: rgba(246, 239, 207, 0.78);
+  box-shadow: 0 0 0 1px rgba(190, 178, 130, 0.25); }
+.cl-taped img.cl-grid { display: block; max-height: 13rem; min-height: 0; margin: 0;
+  border: none; }
+@media (max-width: 640px) {
+  .st-key-notebook { padding-left: 3.4rem; border-left-width: 0.8rem; }
+  .st-key-notebook::before { left: -0.47rem; }
+  .st-key-notebook::after { left: 2.5rem; }
+  [class*="st-key-entry_"] .cl-step-n { left: -3.2rem; width: 2.2rem; font-size: 1.1rem; }
+  .cl-page-head { grid-template-columns: 1fr; }
+  .cl-page-head > :nth-child(even) { justify-self: start; }
+}
+.cl-timeline { max-width: 35rem; margin: 0.6rem 0 0.25rem; }
+.cl-timeline img { display: block; width: 100%; height: auto; }
+.cl-timeline-labels { gap: 0.5rem; margin-top: 0.3rem; color: #5C6178; font-size: 0.875rem;
+  font-variant-numeric: tabular-nums; }
 .cl-legend .cl-swatch { margin-left: 0.6em; }
 .cl-symbol { font-family: "Atkinson Hyperlegible Mono", monospace; color: #5C6178;
   margin-left: 0.35em; }

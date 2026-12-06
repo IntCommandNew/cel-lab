@@ -1292,3 +1292,57 @@ commit the shelf and open its PR. the other PR is merged.
 
 - **Result:** Checked that PR #20 is merged, then committed the Saved runs shelf on
   `feature/runs-shelf` and opened its pull request into `main`.
+
+### 2026-12-06 17:25 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+merged. what should we do now in the FE to keep improving the style?
+````
+
+- **Result:** Took screenshots of the Lab page (World, Analysis, Definition tabs) and proposed next
+  steps in order: Analysis tab as a lab notebook, playback controls in one row under the
+  eyepiece, then smaller fixes (alert colours, Definition tab). Also noted that the GUI has no
+  natural-language input yet and the parser module is empty. No code changed.
+
+### 2026-12-06 17:31 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yes
+````
+
+- **Result:** On `feature/analysis-notebook` (uncommitted): Analysis tab answers as a notebook -
+  numbered entries, first sentence as headline, a figure per answer (slide with counted state or
+  pattern match picked out; schematic timeline for stability/cycle). New `ui/answer_view.py`
+  and tests; DESIGN.md and docs/DESIGN.md updated. Checked in the browser at 1440 and 390 px.
+
+### 2026-12-06 17:53 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+looks good, but the notebook could actually have a notebook design, not just a notebook layout.
+````
+
+- **Result:** Restyled the notebook as a bound lab notebook page: squared paper, cloth spine with
+  stitching, red margin rule with entry numbers in it, form-like header (experiment, run, date),
+  slide prints taped in (no hairlines). DESIGN.md now has three instruments and notebook tokens;
+  docs/DESIGN.md updated; `answer_view.page_header`, `thumb_cell` with tests. Still uncommitted.
+
+### 2026-12-06 18:14 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+commit it and open the PR
+````
+
+- **Result:** Committed the Analysis notebook on `feature/analysis-notebook` and opened its pull
+  request into `main`.
