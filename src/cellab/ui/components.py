@@ -44,6 +44,90 @@ img.cl-grid { display: block; margin: 0.4rem auto; width: auto; height: auto; ma
   max-height: calc(100vh - 27rem); min-height: 12rem; object-fit: contain;
   image-rendering: pixelated; }
 .cl-legend { color: #5C6178; font-size: 0.875rem; }
+/* Known automata as petri dishes seen from above: each radio option is a dish (glass rim,
+   amber agar, the automaton's own culture grown in it) with its name under it. The radio's
+   circle is hidden; the selected dish gets an accent ring. Cultures: definition_panel.py. */
+.st-key-preset_id { width: 100% !important; }
+.st-key-preset_id [role=radiogroup] { display: grid; width: 100%;
+  grid-template-columns: repeat(auto-fill, minmax(6.75rem, 1fr)); gap: 0.6rem 0.4rem; }
+.st-key-preset_id [role=radiogroup] > div { margin: 0; }
+.st-key-preset_id label[data-testid=stRadioOption] { display: flex; flex-direction: column;
+  align-items: center; gap: 0.55rem; width: 100%; margin: 0; padding: 0.45rem 0.2rem 0.4rem;
+  border-radius: 6px; cursor: pointer; }
+.st-key-preset_id label[data-testid=stRadioOption] > div { display: block; }
+.st-key-preset_id label[data-testid=stRadioOption] > div > div:not([data-testid]) {
+  display: none; }
+.st-key-preset_id label[data-testid=stRadioOption]::before { content: ""; display: block;
+  width: 5.5rem; aspect-ratio: 1; border-radius: 50%;
+  background:
+    radial-gradient(circle closest-side, transparent 80%, rgba(255, 255, 255, 0.85) 82%,
+      #DCE1EA 85%, #F7F8FB 89%, #FFFFFF 93%, #C4CBD8 100%),
+    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.55), transparent 32%),
+    var(--culture, none) center / 100% no-repeat,
+    radial-gradient(circle closest-side, #F6EBCB 0%, #F0DFB4 70%, #E6CF98 80%);
+  image-rendering: pixelated;
+  box-shadow: 0 0 0 1px #C4CBD8, 0 0.2rem 0.5rem rgba(46, 42, 92, 0.12);
+  transition: box-shadow 0.15s ease-out; }
+.st-key-preset_id label[data-testid=stRadioOption]:hover::before {
+  box-shadow: 0 0 0 1px #7A8094, 0 0.3rem 0.7rem rgba(46, 42, 92, 0.18); }
+.st-key-preset_id label[data-selected]::before {
+  box-shadow: 0 0 0 2px #F3F5F8, 0 0 0 4px #1F5FA6, 0 0.3rem 0.7rem rgba(46, 42, 92, 0.18); }
+.st-key-preset_id label[data-testid=stRadioOption] p { margin: 0; text-align: center;
+  color: #5C6178; line-height: 1.25; }
+.st-key-preset_id label[data-selected] p { color: #2E2A5C; font-weight: 700; }
+.st-key-preset_id label[data-focus-visible] { outline: 2px solid #1F5FA6; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .st-key-preset_id label[data-testid=stRadioOption]::before { transition: none; }
+}
+/* The eyepiece (World tab): a round lit field on the dark microscope body, the grid (the
+   slide) inside it. Sizes come from the eyepiece's own box: --d is the field's diameter,
+   --kw the slide's width as a share of it (set per grid), --bar the scale bar's share. */
+.cl-scope { container: scope / size; height: clamp(18rem, calc(100vh - 24.5rem), 46rem);
+  margin: -1.1rem -1.25rem 0.35rem; border-radius: 5px 5px 0 0; overflow: hidden; color: #EEEBF8;
+  background: radial-gradient(ellipse 70% 80% at 50% 45%, #25233F 0%, #17162B 62%, #11101F 100%); }
+.cl-view { --d: min(100cqw - 2.25rem, 100cqh - 2.25rem); position: relative; height: 100%; }
+@container scope (max-aspect-ratio: 6/5) {
+  .cl-view { --d: min(100cqw - 2.5rem, 100cqh - 6.5rem); }
+}
+.cl-scope .cl-stage-head { position: absolute; inset: 0.9rem 1.25rem auto; z-index: 2;
+  margin: 0; pointer-events: none; }
+.cl-scope .cl-name { color: #F4F2FB; }
+.cl-scope .cl-gen, .cl-foot { color: #B4B0CF; }
+.cl-field { position: absolute; left: 50%; top: 50%; width: var(--d); aspect-ratio: 1;
+  translate: -50% -50%; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle closest-side, #FFFEF8 0%, #FBF8EF 58%, #F1EBDA 84%,
+    #DDD3BA 95%, #B8AC8E 100%);
+  box-shadow: 0 0 0 1px rgba(255, 246, 220, 0.28), 0 0 3rem 0.4rem rgba(255, 236, 190, 0.14); }
+/* graticule ring: fine ticks just outside the field, a longer one every 30 degrees */
+.cl-field::before, .cl-field::after { content: ""; position: absolute; inset: -0.6rem;
+  border-radius: 50%; pointer-events: none;
+  -webkit-mask: radial-gradient(circle closest-side, transparent calc(100% - 0.55rem),
+    #000 calc(100% - 0.5rem), #000 calc(100% - 0.1rem), transparent 100%);
+  mask: radial-gradient(circle closest-side, transparent calc(100% - 0.55rem),
+    #000 calc(100% - 0.5rem), #000 calc(100% - 0.1rem), transparent 100%); }
+.cl-field::before { background: repeating-conic-gradient(rgba(238, 235, 248, 0.32) 0 0.35deg,
+  transparent 0.35deg 5deg); }
+.cl-field::after { inset: -0.9rem;
+  background: repeating-conic-gradient(rgba(238, 235, 248, 0.5) 0 0.4deg,
+  transparent 0.4deg 30deg); }
+.cl-slide { width: calc(var(--d) * var(--kw)); aspect-ratio: var(--ar); line-height: 0;
+  box-shadow: 0 0 0 1px rgba(46, 42, 92, 0.12), 0 0.15rem 0.6rem rgba(60, 48, 20, 0.16); }
+.cl-scope img.cl-grid { width: 100%; height: auto; max-width: none; max-height: none;
+  min-height: 0; margin: 0; image-rendering: auto; }
+.cl-foot { position: absolute; inset: auto 1.25rem 0.8rem; z-index: 2; display: flex;
+  justify-content: space-between; align-items: flex-end; gap: 1rem; font-size: 0.875rem;
+  font-variant-numeric: tabular-nums; pointer-events: none; }
+.cl-scale { display: inline-flex; flex-direction: column; gap: 0.3rem; }
+.cl-bar { display: block; width: calc(var(--d) * var(--kw) * var(--bar)); min-width: 2px;
+  height: 0.5rem; border: 2px solid #EEEBF8; border-top: none; }
+/* focusing: once, when a new automaton is placed on the stage */
+.cl-focus .cl-field { animation: cl-lamp 0.7s ease-out both; }
+.cl-focus .cl-slide { animation: cl-focus 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both; }
+@keyframes cl-lamp { from { filter: brightness(0.3); } }
+@keyframes cl-focus { from { filter: blur(9px); transform: scale(1.04); } }
+@media (prefers-reduced-motion: reduce) {
+  .cl-focus .cl-field, .cl-focus .cl-slide { animation: none; }
+}
 /* Analysis tab: the latest answer and each earlier one start at a hairline */
 .st-key-answer { border-top: 1px solid #D5DAE3; padding-top: 1rem; margin-top: 0.5rem; }
 .st-key-answer img.cl-grid { max-height: 20rem; min-height: 0; margin: 0.4rem 0; }

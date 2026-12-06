@@ -106,6 +106,12 @@ def test_small_cells_have_no_hairlines():
     assert (image == (0x2E, 0x2A, 0x5C)).all()
 
 
+def test_scale_bar_is_a_round_fifth_of_the_width_or_less():
+    from cellab.ui.run_logic import scale_cells
+
+    assert [scale_cells(w) for w in (1, 4, 10, 40, 64, 100, 3000)] == [1, 1, 2, 5, 10, 20, 500]
+
+
 def test_space_time_stacks_generations():
     rule30 = preset("rule-30")
     rule30 = replace(rule30, grid=replace(rule30.grid, width=9))
@@ -229,3 +235,30 @@ def test_apply_stroke_ignores_unknown_states():
     life = preset("game-of-life")
     assert apply_stroke(life, "###", {"state": 7, "cells": [0]}) == "###"
     assert apply_stroke(life, "###", {"state": None, "cells": [0]}) == "###"
+
+
+@pytest.mark.parametrize("preset_id", ["game-of-life", "brians-brain", "forest-fire", "rule-30"])
+def test_culture_is_a_square_showing_every_state(preset_id):
+    from cellab.ui.run_logic import culture
+
+    a = preset(preset_id)
+    grid = culture(a)
+    assert grid.shape[0] == grid.shape[1] > 0
+    assert set(np.unique(grid)) == set(range(len(a.states)))  # a fire is caught while burning
+
+
+def test_culture_png_leaves_the_default_state_transparent():
+    import base64
+    import io
+
+    from PIL import Image
+
+    from cellab.ui.run_logic import culture, culture_png
+
+    life = preset("game-of-life")
+    uri = culture_png(life)
+    image = np.array(Image.open(io.BytesIO(base64.b64decode(uri.split(",", 1)[1]))))
+    grid = culture(life)
+    cell = image.shape[0] // grid.shape[0]
+    assert image.shape[2] == 4
+    assert ((image[::cell, ::cell, 3] == 0) == (grid == 0)).all()

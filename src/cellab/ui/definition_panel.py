@@ -21,6 +21,7 @@ from cellab.ui.build_form import (
 )
 from cellab.ui.builder import definition_from_form, form_from_definition
 from cellab.ui.components import render_issues, render_summary
+from cellab.ui.run_logic import culture_png
 
 SOURCES = {"preset": "Known automata", "build": "Build", "json": "JSON"}
 DEFAULT_PRESET = "game-of-life"
@@ -40,6 +41,21 @@ def preset_text(preset_id: str) -> str:
 def preset_name(preset_id: str) -> str:
     result = validate_json(preset_text(preset_id))
     return result.automaton.name if result.ok else preset_id
+
+
+@st.cache_data
+def dish_css(preset_ids: tuple[str, ...]) -> str:
+    """Each known automaton's petri dish in the picker: a picture of its culture, grown from its
+    default world, as the background of its radio option (the rest is in components.CSS)."""
+    rules = []
+    for i, preset_id in enumerate(preset_ids, 1):
+        automaton = validate_json(preset_text(preset_id)).automaton
+        if automaton is not None:
+            rules.append(
+                f".st-key-preset_id [role=radiogroup] > div:nth-child({i}) label::before "
+                f'{{ --culture: url("{culture_png(automaton)}"); }}'
+            )
+    return "<style>" + "".join(rules) + "</style>"
 
 
 # --- state ----------------------------------------------------------------------------------
@@ -154,13 +170,15 @@ def automaton_section() -> ValidationResult | None:
 
     if source == "preset":
         restore("preset_id", "preset_choice")
-        st.selectbox(
+        st.radio(
             "Known automaton",
             preset_ids(),
             format_func=preset_name,
             key="preset_id",
             on_change=_on_preset_change,
+            horizontal=True,
         )
+        st.html(dish_css(tuple(preset_ids())))
         with st.container(horizontal=True):
             st.button(
                 "Edit in the form",

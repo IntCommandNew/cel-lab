@@ -302,8 +302,11 @@ with the `frontend-design` and `ux-designer` skills (see `AGENTS.md`).
 **Audience and job.** The team and the evaluators, often on a projector: turn a description into a
 running world and ask questions about it. Legibility from a distance matters more than density.
 
-**Direction: a stained microscope slide.** The subject is literally cells, so the palette comes
-from histology stains rather than from a generic app kit (full token list in `DESIGN.md`):
+**Direction: a microbiology lab.** The subject is literally cells, so the palette comes from
+histology stains rather than from a generic app kit (full token list in `DESIGN.md`), and the two
+places where the work happens are drawn as the instruments of a biology lab: the World stage is a
+**microscope eyepiece** and the known automata are **petri dishes** (redesign, Sprint 3, after the
+first version looked like a plain form page that suggested nothing of the theme):
 
 | Token | Hex | Role |
 | --- | --- | --- |
@@ -315,6 +318,9 @@ from histology stains rather than from a generic app kit (full token list in `DE
 | Eosin | `#D9467A` | a state colour only (e.g. firing cells), never for interface controls |
 | Orange G / Light Green SF | `#E8A33A` / `#4F9D69` | further state colours (fire, tree) |
 | Graticule | `#7A8094` | swatch borders; too light for text (secondary text and step numbers use `#5C6178`) |
+| Microscope body | `#17162B` | the eyepiece around the lit field; text on it `#EEEBF8`, secondary `#B4B0CF` |
+| Lamp | `#FFFEF8` to `#DDD3BA` | the round lit field, warm, so the cool slide-glass cells stand out on it |
+| Agar / dish glass | `#F0DFB4` / `#C4CBD8` | the petri dishes of the known-automata picker |
 
 **Type.** Atkinson Hyperlegible Next (body and headings) and Atkinson Hyperlegible Mono (JSON,
 state symbols), from Google Fonts with system fallbacks. Designed for legibility, with clearly
@@ -327,23 +333,24 @@ distinct digits, which matters for counts read from the back of a room.
 
 1 Automaton                        Generations [50] [Run 50 generations] [Continue] [Save run] [Options]
   [Known automata | Build | JSON]  [ World | Analysis | Definition | JSON ]
-  preset picker / form / JSON      Game of Life                 Generation 12 of 50
-2 Initial world                    +--------------------------------+
-  [Random|Centre cell|Text|Draw]   |   THE GRID (hero, exact cells, |
-  shares and seed / state / text   |   hairlines when cells are big)|
-                                   +--------------------------------+
+  petri dishes / form / JSON       +--------------------------------------+
+2 Initial world                    | Game of Life    Generation 12 of 50  |
+  [Random|Centre cell|Text|Draw]   |   EYEPIECE: dark body, round lit     |
+  shares and seed / state / text   |   field, THE GRID inside as a slide  |
+                                   | |--| 5 cells          40 x 30 cells  |
+                                   +--------------------------------------+
                                    [Previous] o------------ [Next]   (scrubber)
                                    [Play] [Skip to the end]   Delay [0.2 s | 0.3 s | ...]
                                    Cells: [] dead 823  [] alive 377
                                    (line chart of the non-default states)
 ```
 
-- **Shell** (UI restructure, Sprint 3): a top navigation with the logo (glider mark and
-  wordmark, `static/logo.svg`, made by `tools/make_logo.py`) and one page per area. *Lab* is the
-  default page; *Saved runs* lists stored runs. Later areas get their place without another
-  restructure: natural-language input becomes a *Describe* source in step 1 and the
-  neural-network results an *Experiment* page. The analysis questions are the *Analysis* tab after
-  *World* (Sprint 3).
+- **Shell** (UI restructure, Sprint 3): a top navigation with the logo (a petri dish with a
+  glider in it, and the wordmark, `static/logo.svg`, made by `tools/make_logo.py`) and one page
+  per area. *Lab* is the default page; *Saved runs* lists stored runs. Later areas get their
+  place without another restructure: natural-language input becomes a *Describe* source in
+  step 1 and the neural-network results an *Experiment* page. The analysis questions are the
+  *Analysis* tab after *World* (Sprint 3).
 - **Moving between pages** keeps the Lab as it was: Streamlit forgets the widgets of a page that
   is not shown, so the choices live in plain session keys and are put back when the Lab opens
   again (the form is reloaded from its saved values).
@@ -351,6 +358,19 @@ distinct digits, which matters for counts read from the back of a room.
   numbered (quiet numerals). The right column starts with the **run toolbar**, so the main action
   sits next to its result and above the fold, then shows the result; the grid is its hero and is
   limited to the window height so the playback controls stay in view at 1440 x 900.
+- **Known automata** are picked from a row of **petri dishes** (a `st.radio` styled with CSS, so
+  arrow keys, screen readers and `AppTest` work as for any radio group). Each dish shows the
+  automaton's own culture: it is run from its default world and a square patch of the generation
+  (4th to 24th) with the most states is drawn on amber agar, the default state left transparent
+  (`run_logic.culture`, `culture_png`). The picture tells what each automaton does before its
+  name is read.
+- **The eyepiece** (`run_panel.show_scope`): the World stage shows the grid as seen down a
+  microscope: dark body, round lit field with graticule ticks, the grid inside the field as a
+  slide (always whole: its corners touch the field's edge), name and generation in the top
+  corners, a scale bar and the grid size in the bottom ones. When a new automaton is placed on
+  the stage the field lights up and the slide comes into focus (once, never during playback, not
+  with reduced motion). A 1D space-time picture keeps the slide's final size and fills downwards
+  during playback. *Draw* keeps a plain white stage (preparing the slide on the bench).
 - **Initial world**: *Random* (a share per non-default state, seed), *Centre cell* (default for 1D
   automata), *Text* (typed symbols, centred) or *Draw* (painted on the grid). Each automaton gets
   its own default world (section 5). The World tab previews generation 0 before anything runs.

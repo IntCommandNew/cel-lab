@@ -47,7 +47,7 @@ def use_json(at, text):
 
 def test_starts_with_game_of_life(app):
     assert source(app).value == "preset"
-    assert app.selectbox(key="preset_id").value == "game-of-life"
+    assert app.radio(key="preset_id").value == "game-of-life"
     shown = texts(app)
     assert "Game of Life" in shown
     assert "fewer than 2 or more than 3 alive neighbours" in shown
@@ -67,14 +67,14 @@ def test_steps_are_shown_in_order(app):
 
 @pytest.mark.parametrize("preset_id", preset_ids())
 def test_every_known_automaton_is_shown_without_errors(app, preset_id):
-    app.selectbox(key="preset_id").set_value(preset_id).run()
+    app.radio(key="preset_id").set_value(preset_id).run()
     name = json.loads(preset_path(preset_id).read_text(encoding="utf-8"))["name"]
     assert name in [s.value for s in app.subheader]
     assert not app.error and not app.exception
 
 
 def test_edit_as_json_copies_the_preset(app):
-    app.selectbox(key="preset_id").set_value("rule-30").run()
+    app.radio(key="preset_id").set_value("rule-30").run()
     button(app, "Edit as JSON").click().run()
     assert source(app).value == "json"
     assert json.loads(app.text_area(key="json_text").value)["name"] == "Rule 30"
@@ -82,7 +82,7 @@ def test_edit_as_json_copies_the_preset(app):
 
 
 def test_switching_to_json_prefills_the_current_preset(app):
-    app.selectbox(key="preset_id").set_value("forest-fire").run()
+    app.radio(key="preset_id").set_value("forest-fire").run()
     source(app).set_value("json").run()
     assert json.loads(app.text_area(key="json_text").value)["name"] == "Forest Fire"
 
@@ -156,7 +156,7 @@ def streamlit_warnings():
 
 
 def test_interactions_do_not_trigger_state_warnings(app, streamlit_warnings):
-    app.selectbox(key="preset_id").set_value("rule-30").run()
+    app.radio(key="preset_id").set_value("rule-30").run()
     button(app, "Edit as JSON").click().run()
     source(app).set_value("preset").run()
     source(app).set_value("build").run()
@@ -173,10 +173,10 @@ def test_json_edits_survive_looking_at_a_known_automaton(app):
 
 
 def test_chosen_known_automaton_survives_switching_away(app):
-    app.selectbox(key="preset_id").set_value("forest-fire").run()
+    app.radio(key="preset_id").set_value("forest-fire").run()
     source(app).set_value("build").run()
     source(app).set_value("preset").run()
-    assert app.selectbox(key="preset_id").value == "forest-fire"
+    assert app.radio(key="preset_id").value == "forest-fire"
     assert "Forest Fire" in [s.value for s in app.subheader]
 
 
@@ -188,7 +188,7 @@ def group(at, key):
 
 
 def open_in_form(at, preset_id):
-    at.selectbox(key="preset_id").set_value(preset_id).run()
+    at.radio(key="preset_id").set_value(preset_id).run()
     button(at, "Edit in the form").click().run()
     assert source(at).value == "build"
     return at
@@ -274,7 +274,7 @@ def test_clear_the_form_resets_only_the_form(app):
     assert "There are no rules" in app.warning[0].value
     # the other sources keep their own state
     source(app).set_value("preset").run()
-    assert app.selectbox(key="preset_id").value == "forest-fire"
+    assert app.radio(key="preset_id").value == "forest-fire"
     source(app).set_value("json").run()
     assert app.text_area(key="json_text").value == '{"name": "json draft"'
 
@@ -362,7 +362,7 @@ def test_save_and_open_a_run(app, tmp_path, monkeypatch):
 
 
 def test_one_dimensional_automata_start_from_a_centre_cell(app):
-    app.selectbox(key="preset_id").set_value("rule-30").run()
+    app.radio(key="preset_id").set_value("rule-30").run()
     assert group(app, "w_kind").value == "centre"
     run_button(app).click().run()
     assert headline(app) == "**Rule 30**: generation 50 of 50."
@@ -370,7 +370,7 @@ def test_one_dimensional_automata_start_from_a_centre_cell(app):
 
 
 def test_known_automaton_starts_from_its_suggested_world(app):
-    app.selectbox(key="preset_id").set_value("forest-fire").run()
+    app.radio(key="preset_id").set_value("forest-fire").run()
     assert group(app, "w_kind").value == "random"
     assert app.number_input(key="w_p_tree").value == 0.55
     assert app.number_input(key="w_p_fire").value == 0.005
@@ -405,10 +405,10 @@ def test_random_rules_ask_for_a_seed_and_show_only_stored_generations(app):
 
 def test_changing_the_automaton_previews_its_world_and_keeps_the_run(app):
     run_button(app).click().run()
-    app.selectbox(key="preset_id").set_value("brians-brain").run()
+    app.radio(key="preset_id").set_value("brians-brain").run()
     assert headline(app) == "**Brian's Brain**: initial world for the current settings."
     assert not [b for b in app.button if b.label in ("Save run", "Continue")]
-    app.selectbox(key="preset_id").set_value("game-of-life").run()
+    app.radio(key="preset_id").set_value("game-of-life").run()
     assert headline(app) == "**Game of Life**: generation 50 of 50."
 
 

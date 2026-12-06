@@ -19,7 +19,14 @@ import io
 import numpy as np
 from PIL import Image
 
-from cellab.engine import Run, centre_cell, empty_world, random_world, world_from_text
+from cellab.engine import (
+    Run,
+    centre_cell,
+    empty_world,
+    random_world,
+    simulate,
+    world_from_text,
+)
 from cellab.engine.world import WorldError, world_to_text
 from cellab.model import Automaton
 
@@ -28,6 +35,7 @@ MAX_CELL_PX = 24
 GRID_LINE = (0xE1, 0xE5, 0xEC)  # faint graticule: a guide, never stronger than the cells
 LINE_MIN_CELL_PX = 8  # draw cell borders only when cells are at least this big
 CHART_FALLBACK = "#7A8094"  # graticule grey for state colours too pale to see on the page
+SCALE_STEPS = (1, 2, 5, 10, 20, 50, 100, 200, 500, 1000)  # round lengths for the scale bar
 
 
 def default_world(automaton: Automaton) -> dict:
@@ -116,6 +124,48 @@ def render(automaton: Automaton, grid: np.ndarray, cell: int | None = None) -> n
         image[-1, :] = GRID_LINE
         image[:, -1] = GRID_LINE
     return image
+
+
+def scale_cells(width: int) -> int:
+    """Length of the eyepiece's scale bar, in cells: a round number, about a fifth of the
+    width or less, like the scale bar on a micrograph."""
+    return max(n for n in SCALE_STEPS if n == 1 or n <= width / 5)
+
+
+def culture(automaton: Automaton, generations: int = 24) -> np.ndarray:
+    """A square patch of the automaton grown from its default world, for its petri dish in the
+    known-automata picker. After a few generations (past the raw random start) it takes the one
+    showing the most states and, among those, the most cells of its rarest state, so a fire is
+    caught while it burns. 1D automata show their space-time picture from the first row."""
+    if automaton.is_elementary:
+        generations = automaton.grid.width // 2  # the pattern's triangle fills the square
+        run = simulate(automaton, build_world(automaton, default_world(automaton)), generations)
+        grid = space_time(run, generations)
+    else:
+        run = simulate(automaton, build_world(automaton, default_world(automaton)), generations)
+        table = run.population_table()
+        default = [s.name for s in automaton.states].index(automaton.default_state)
+
+        def score(g: int) -> tuple[int, int]:
+            grown = [int(n) for i, n in enumerate(table[g]) if i != default and n > 0]
+            return len(grown), min(grown, default=0)
+
+        grid = run.generation(max(range(min(4, generations), generations + 1), key=score))
+    height, width = grid.shape
+    side = min(height, width)
+    top, left = (0 if automaton.is_elementary else (height - side) // 2), (width - side) // 2
+    return grid[top : top + side, left : left + side]
+
+
+def culture_png(automaton: Automaton, size: int = 120) -> str:
+    """The culture as an inline PNG with the default state transparent, so the agar of the dish
+    shows through and only the grown cells are drawn."""
+    grid = culture(automaton)
+    image = render(automaton, grid, cell=max(1, min(LINE_MIN_CELL_PX - 1, size // grid.shape[1])))
+    default = [s.name for s in automaton.states].index(automaton.default_state)
+    cell = image.shape[0] // grid.shape[0]
+    alpha = np.where(grid == default, 0, 255).astype(np.uint8).repeat(cell, 0).repeat(cell, 1)
+    return png_data_uri(np.dstack([image, alpha]))
 
 
 def space_time(run: Run, upto: int) -> np.ndarray:
