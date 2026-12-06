@@ -1346,3 +1346,42 @@ commit it and open the PR
 
 - **Result:** Committed the Analysis notebook on `feature/analysis-notebook` and opened its pull
   request into `main`.
+
+### 2026-12-06 18:18 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+update the handoff so I can continue the work in a new session.
+````
+
+- **Result:** PR #22 was merged; switched to an up-to-date `main` and deleted the merged branch.
+  Rewrote the handoff (Claude Code's project memory, outside the repo): today's merged work
+  (#20-#22), proposed next steps, gotchas. This entry waits uncommitted for the next branch.
+
+### 2026-12-06 18:27 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+read the handoff file. after that, make some changes to the notebook: the text should not be displayed to the left or on top of the red line, make the numbers alligned with the title of that section (the numbers are a bit low now), and try to use a font that looks hand written, but it's not to cursive. also, regarding some of the rules for design or similar, they can be broken since many of them are just made for a limited scope, but we found out we can and should expand on it. the only rules that shouldn't be broken or changed without approval are the ones that can break things in the app or change how we work.
+````
+
+- **Result:** Branch `feature/notebook-hand`: margin rule moved to 2.5rem, entry numbers hang
+  between it and the text on the question's baseline; Patrick Hand for what is written (header
+  values, numbers, questions, answers), print font kept for controls. DESIGN.md + docs/DESIGN.md
+  updated; noted in memory which rules may be bent. Uncommitted.
+
+### 2026-12-06 18:55 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+looks good. commit and open a PR. what else can we customise in the app?
+````
+
+- **Result:** Committed the handwritten notebook on `feature/notebook-hand` and opened its pull
+  request into `main`. Listed further parts of the app that could get the same treatment.

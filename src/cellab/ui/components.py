@@ -12,6 +12,7 @@ from cellab.model.describe import describe_grid, describe_neighborhood
 # Only what the theme in .streamlit/config.toml cannot do.
 CSS = """
 <style>
+@import url("https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap");
 [data-testid="stMainBlockContainer"] { padding-top: 4.25rem; }
 .cl-step { display: flex; align-items: baseline; gap: 0.6rem; margin: 1.25rem 0 0.25rem;
   padding-top: 1.25rem; border-top: 1px solid #D5DAE3;
@@ -143,9 +144,12 @@ img.cl-grid { display: block; margin: 0.4rem auto; width: auto; height: auto; ma
 }
 /* Analysis tab: the notebook, the third instrument. A page of a bound lab notebook: squared
    paper, a cloth spine with stitching, a ruled margin with the entry numbers in it, a header
-   filled in like a form, and prints of the slides taped in. */
-.st-key-notebook { position: relative; margin-top: 1rem;
-  padding: 1.25rem 1.5rem 1rem 4.75rem; background-color: #FDFCF8;
+   filled in like a form, and prints of the slides taped in. What the experimenter wrote (the
+   fields, numbers, questions, answers) is in a handwriting face; the printed form is not.
+   Nothing sits on or left of the margin rule: the numbers hang between it and the text. */
+.st-key-notebook { --cl-hand: "Patrick Hand", "Atkinson Hyperlegible Next", sans-serif;
+  position: relative; margin-top: 1rem; padding: 1.25rem 1.5rem 1rem 6rem;
+  background-color: #FDFCF8;
   background-image: linear-gradient(#E4EBF4 1px, transparent 1px),
     linear-gradient(90deg, #E4EBF4 1px, transparent 1px);
   background-size: 1.25rem 1.25rem; background-position: -1px -1px;
@@ -154,24 +158,29 @@ img.cl-grid { display: block; margin: 0.4rem auto; width: auto; height: auto; ma
 /* stitching on the spine, and the double margin rule */
 .st-key-notebook::before { content: ""; position: absolute; top: 0.5rem; bottom: 0.5rem;
   left: -0.62rem; border-left: 2px dashed rgba(238, 235, 248, 0.45); }
-.st-key-notebook::after { content: ""; position: absolute; top: 0; bottom: 0; left: 3.5rem;
+.st-key-notebook::after { content: ""; position: absolute; top: 0; bottom: 0; left: 2.5rem;
   border-left: 4px double #D98080; }
 .cl-page-head { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem 1.5rem;
   align-items: baseline; padding-bottom: 0.7rem; border-bottom: 3px double #9AA3B8; }
 .cl-page-head > :nth-child(even) { justify-self: end; }
 .cl-page-field > span { font-size: 0.8rem; color: #5C6178; }
-.cl-page-field b { display: inline-block; min-width: 4rem; padding: 0 0.2rem 0.05rem;
+.cl-page-field b { font-family: var(--cl-hand); font-size: 1.2rem; font-weight: 400;
+  display: inline-block; min-width: 4rem; padding: 0 0.2rem 0.05rem;
   border-bottom: 1px solid #9AA3B8; }
 .cl-notebook-n { font-size: 0.875rem; color: #5C6178; font-variant-numeric: tabular-nums; }
 [class*="st-key-entry_"] { position: relative; padding-top: 0.9rem;
   border-top: 1px solid rgba(92, 97, 120, 0.3); }
 .st-key-notebook [class*="st-key-entry_"]:first-of-type { border-top: none; }
-/* the entry number, written in the margin */
-[class*="st-key-entry_"] .cl-step-n { position: absolute; left: -3.9rem; width: 2.6rem;
-  top: 0.6rem; text-align: right; font-size: 1.35rem; font-weight: 700; color: #5C6178;
-  font-variant-numeric: tabular-nums; }
-.cl-entry-lead { margin: 0.1rem 0 0; max-width: 34em; font-size: 1.35rem; line-height: 1.3;
-  font-variant-numeric: tabular-nums; text-wrap: pretty; }
+/* the entry number hangs left of the question, on the same baseline */
+[class*="st-key-entry_"] .cl-step-n { display: inline-block; width: 3.25rem;
+  margin-left: -3.25rem; padding-right: 0.75rem; box-sizing: border-box; text-align: right;
+  font-family: var(--cl-hand); font-size: 1.6rem; line-height: 1; color: #5C6178; }
+[class*="st-key-entry_"] strong { font-family: var(--cl-hand); font-size: 1.3rem;
+  font-weight: 400; }
+.cl-entry-lead { margin: 0.1rem 0 0; max-width: 34em; font-family: var(--cl-hand);
+  font-size: 1.6rem; line-height: 1.25; text-wrap: pretty; }
+[class*="st-key-entry_"] [data-testid="stMarkdown"] p:not(:has(.cl-step-n)) {
+  font-family: var(--cl-hand); font-size: 1.15rem; }
 /* a print of the slide, taped in slightly askew */
 .cl-taped { position: relative; display: inline-block; margin: 0.8rem 0 0.4rem;
   padding: 0.4rem; background: #FFFFFF; rotate: -0.8deg;
@@ -183,10 +192,11 @@ img.cl-grid { display: block; margin: 0.4rem auto; width: auto; height: auto; ma
 .cl-taped img.cl-grid { display: block; max-height: 13rem; min-height: 0; margin: 0;
   border: none; }
 @media (max-width: 640px) {
-  .st-key-notebook { padding-left: 3.4rem; border-left-width: 0.8rem; }
+  .st-key-notebook { padding-left: 3.9rem; border-left-width: 0.8rem; }
   .st-key-notebook::before { left: -0.47rem; }
-  .st-key-notebook::after { left: 2.5rem; }
-  [class*="st-key-entry_"] .cl-step-n { left: -3.2rem; width: 2.2rem; font-size: 1.1rem; }
+  .st-key-notebook::after { left: 1.25rem; }
+  [class*="st-key-entry_"] .cl-step-n { width: 2.25rem; margin-left: -2.25rem;
+    padding-right: 0.5rem; }
   .cl-page-head { grid-template-columns: 1fr; }
   .cl-page-head > :nth-child(even) { justify-self: start; }
 }

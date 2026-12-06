@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: CelLab
-description: "A light, restrained laboratory tool styled as a stained microscope slide, with three instruments that carry the theme: the World stage is a microscope eyepiece (dark body, round lit field, the grid inside it as a slide), the known automata and saved runs are petri dishes with their own cultures grown on agar, and the analysis answers are written in a bound lab notebook. Slide-glass page (#F3F5F8), white cover-slip surfaces, hematoxylin ink (#2E2A5C) for all text and the main living state, and methylene blue (#1F5FA6) as the single interface accent. Atkinson Hyperlegible Next for everything, Atkinson Hyperlegible Mono for JSON and state symbols. Stain colours (eosin, orange G, light green) belong to cell states, never to controls."
+description: "A light, restrained laboratory tool styled as a stained microscope slide, with three instruments that carry the theme: the World stage is a microscope eyepiece (dark body, round lit field, the grid inside it as a slide), the known automata and saved runs are petri dishes with their own cultures grown on agar, and the analysis answers are written in a bound lab notebook. Slide-glass page (#F3F5F8), white cover-slip surfaces, hematoxylin ink (#2E2A5C) for all text and the main living state, and methylene blue (#1F5FA6) as the single interface accent. Atkinson Hyperlegible Next for everything printed, Atkinson Hyperlegible Mono for JSON and state symbols, Patrick Hand for what is written in the notebook. Stain colours (eosin, orange G, light green) belong to cell states, never to controls."
 
 colors:
   primary: "#1F5FA6"
@@ -57,6 +57,15 @@ typography:
   code:
     fontFamily: Atkinson Hyperlegible Mono
     fontSize: 0.85rem
+  hand-lead:
+    fontFamily: Patrick Hand
+    fontSize: 1.6rem
+    fontWeight: 400
+    lineHeight: 1.25
+  hand-body:
+    fontFamily: Patrick Hand
+    fontSize: 1.15rem
+    fontWeight: 400
 
 rounded:
   control: 4px
@@ -137,8 +146,10 @@ dishes, each showing what grew in that run (its last generation).
 **Third move: the lab notebook.** Answers to the analysis questions are written on a page of a
 bound lab notebook: squared paper, a cloth spine with stitching, a ruled margin with the entry
 numbers in it, a header filled in like a form (experiment, run, date), and prints of the slides
-taped in. The type stays Atkinson Hyperlegible: the notebook is drawn, not handwritten, because
-the answers must stay as legible as the rest.
+taped in. What the experimenter wrote (the header's values, entry numbers, questions, answers)
+is in Patrick Hand, a print handwriting that is upright and unjoined, so it reads as written
+without losing legibility; the printed form (labels, badges, buttons, captions, figure labels)
+stays Atkinson Hyperlegible.
 
 Everything around the three instruments stays quiet: plain controls on slide glass.
 
@@ -147,7 +158,8 @@ Everything around the three instruments stays quiet: plain controls on slide gla
 - One accent, methylene blue `{colors.primary}`, for the primary action, selected controls,
   focus and links. Never red: red means an error.
 - All text in hematoxylin `{colors.ink}`; secondary text in `{colors.ink-muted}`.
-- One family (Atkinson Hyperlegible), chosen for distinct digits: counts are read from a distance.
+- One print family (Atkinson Hyperlegible), chosen for distinct digits: counts are read from a
+  distance. The notebook adds one handwriting face (Patrick Hand) for what is written in it.
 - Restraint: no cards, all-caps labels or emojis. Gradients and shadows are allowed only where
   they describe light, glass or paper in the three instruments (the eyepiece's field, the
   dishes, the notebook's ruling and taped prints).
@@ -198,8 +210,14 @@ Errors, warnings and success messages use Streamlit's alert colours (`st.error`,
 
 ## Typography
 
-- **Atkinson Hyperlegible Next** 400 / 700 for everything; **Atkinson Hyperlegible Mono** for JSON,
-  state symbols and code. Loaded from Google Fonts; without internet the system sans is used.
+- **Atkinson Hyperlegible Next** 400 / 700 for everything printed; **Atkinson Hyperlegible Mono**
+  for JSON, state symbols and code. Loaded from Google Fonts; without internet the system sans is
+  used.
+- **Patrick Hand** 400 only for handwriting in the notebook (`{typography.hand-lead}` for the
+  answer's first sentence and the entry numbers, about 1.2-1.3rem for header values and
+  questions, `{typography.hand-body}` for the rest of an answer). Never on controls. Loaded with
+  `@import` in the page CSS; falls back to Atkinson Hyperlegible. A handwriting face is set
+  larger than the print face to look the same size, and never in bold (it has no bold).
 - Fixed rem scale (product UI): step headings `{typography.page-step}`, stage title
   `{typography.stage-title}`, body 1rem, secondary 0.875-0.95rem.
 - Numbers that change (generation, counts) use tabular figures so they do not jitter.
@@ -315,19 +333,20 @@ Streamlit's own.
   colours.
 - **Notebook** (Analysis tab): a page under the question bench. Paper `{colors.paper}` ruled in
   1.25rem squares (`{colors.paper-ruling}`), a 1.1rem cloth spine (`{colors.spine}`) with dashed
-  stitching on the left, a double margin rule (`{colors.margin-rule}`) 3.5rem in; small shadow.
-  Header: *Experiment* and *Date*, then *Run* and the number of answers, each value on an
-  underline like a filled-in form, closed by a double rule. Entries, newest first, separated by
-  faint rules; each entry's number is written in the margin (muted, bold). Each entry: the
-  question in bold with its status badge on the same line, the answer's first sentence at
-  1.35rem (the answer is the headline, its numbers stay in the sentence), the rest as body text,
-  then *Show generation g in the World tab* as a tertiary button. Beside the text, a print of
-  the slide taped in: white mount, tilted under 1 degree (alternating), a strip of
-  `{colors.tape}` tape; drawn without cell hairlines (they shimmer when scaled), counted cells or
-  the pattern's first match at full colour and the rest faded, the match outlined in the accent.
-  Stability and cycles get a timeline drawn on the page instead (ink up to the repeat, accent
-  ticks one per period, labels as HTML text so they keep their size on a phone). Below 640px the
-  spine and margin narrow and the header stacks. Empty notebook: one sentence saying how to fill
+  stitching on the left, a double margin rule (`{colors.margin-rule}`) 2.5rem in; small shadow.
+  Nothing is written on or left of the margin rule. Header: *Experiment* and *Date*, then *Run* and
+  the number of answers, each value handwritten on an underline like a filled-in form, closed by a
+  double rule. Entries, newest first, separated by faint rules; each entry's number (handwritten,
+  muted) hangs between the margin rule and the text, on the question's baseline. Each entry: the
+  question, handwritten, with its status badge on the same line, the answer's first sentence in
+  `{typography.hand-lead}` (the answer is the headline, its numbers stay in the sentence), the rest
+  in `{typography.hand-body}`, then *Show generation g in the World tab* as a tertiary button.
+  Beside the text, a print of the slide taped in: white mount, tilted under 1 degree (alternating),
+  a strip of `{colors.tape}` tape; drawn without cell hairlines (they shimmer when scaled), counted
+  cells or the pattern's first match at full colour and the rest faded, the match outlined in the
+  accent. Stability and cycles get a timeline drawn on the page instead (ink up to the repeat,
+  accent ticks one per period, labels as HTML text so they keep their size on a phone). Below 640px
+  the spine and margin narrow and the header stacks. Empty notebook: one sentence saying how to fill
   it.
 - **Status badges**: Streamlit badges in semantic colours, never the accent: green *Answered*,
   orange *Not found within N generations*, grey *Not applicable* and *This seed only*. The words

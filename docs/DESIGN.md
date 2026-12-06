@@ -326,7 +326,9 @@ a plain form page that suggested nothing of the theme):
 
 **Type.** Atkinson Hyperlegible Next (body and headings) and Atkinson Hyperlegible Mono (JSON,
 state symbols), from Google Fonts with system fallbacks. Designed for legibility, with clearly
-distinct digits, which matters for counts read from the back of a room.
+distinct digits, which matters for counts read from the back of a room. In the lab notebook,
+what is written by hand (header values, entry numbers, questions, answers) is in Patrick Hand,
+an upright, unjoined print handwriting, so it stays easy to read.
 
 **Layout.**
 
