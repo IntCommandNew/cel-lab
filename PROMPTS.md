@@ -1438,4 +1438,18 @@ the former PR is merged. commit and open the PR, then start step 3.
 ````
 
 - **Result:** Committed step 2 (chart recorder) on `feature/chart-recorder` and opened its pull
-  request into `main`; step 3 (lab messages) continues on its own branch.
+  request into `main` (#25). Step 3 on `feature/lab-messages` (from the step 2 branch): messages
+  as specimen tags, signal colours in the theme, petri-dish spinner, lab wording for spinners.
+  Docs updated. Uncommitted.
+
+### 2026-12-06 20:09 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+merged. commit and open the PR, then start the next step.
+````
+
+- **Result:** Committed step 3 (lab messages) on `feature/lab-messages` and opened its pull
+  request into `main`; step 4 (specimen label) continues on its own branch.

@@ -29,6 +29,14 @@ colors:
   margin-rule: "#D98080"
   spine: "#2E2A5C"
   tape: "#F6EFCF"
+  signal-error: "#B3263A"
+  signal-error-bg: "#FBEDEF"
+  signal-warning: "#A87410"
+  signal-warning-bg: "#FBF3E0"
+  signal-success: "#2E7A48"
+  signal-success-bg: "#EAF4ED"
+  signal-info: "#1F5FA6"
+  signal-info-bg: "#EAF1FA"
 
 typography:
   page-step:
@@ -205,8 +213,16 @@ defaults. A state colour never styles a control.
 
 ### Semantic
 
-Errors, warnings and success messages use Streamlit's alert colours (`st.error`, `st.warning`,
-`st.success`), each with a title or a sentence that names the problem and the fix.
+Errors, warnings, success notes and other notes (`st.error`, `st.warning`, `st.success`,
+`st.info`) are **specimen tags**: the message on a tinted tag, a coloured tab on its left with a
+punched hole (with a reinforcement ring) and the kind's icon in white (*report*, *warning*,
+*check_circle*, *info*), the left corners clipped like a tag. Colours (`{colors.signal-*}`) are set
+in the theme (`redColor`, `yellowColor`, `greenColor`, `blueColor` and their background and text
+variants, plus orange, violet and gray for badges), deep and slightly cool so they sit with the
+stains; each text colour is at least 7:1 on its background. Each message has a title or a
+sentence that names the problem and the fix. Spinners say what is happening in lab words
+(*Growing 50 generations...*, *Looking through the generations...*) and are drawn as a petri dish
+whose ink arc sweeps round (it stands still with reduced motion).
 
 ## Typography
 
@@ -426,4 +442,3 @@ Targets stay at least 24 x 24 px (WCAG 2.5.8); Streamlit's controls are 40px hig
   `data-selected`); check it after upgrading Streamlit.
 - Many saved runs make a long shelf; there is no search, filter or delete yet.
 - The run toolbar wraps on medium widths; acceptable, but not designed in detail.
-- Alert colours are Streamlit's defaults, not tuned to the palette.

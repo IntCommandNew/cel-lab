@@ -369,7 +369,7 @@ def _run_buttons(
     with buttons:
         if st.button(f"Run {label}", type="primary", disabled=world is None or too_many):
             try:
-                with st.spinner("Running..."):
+                with st.spinner(f"Growing {label}..."):
                     ss.run = simulate(automaton, world, generations, settings, setting)
                 ss.run_context = (automaton, setting)
                 ss.draw_edit = False
@@ -388,7 +388,7 @@ def _run_buttons(
             help=f"Run {label} more, starting from the last one.",
         ):
             try:
-                with st.spinner("Running..."):
+                with st.spinner(f"Growing {generations_label(generations)} more..."):
                     run.advance(generations)
                 ss.view_gen = None
                 show_world_tab()
