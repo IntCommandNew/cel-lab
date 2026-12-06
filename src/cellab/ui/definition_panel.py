@@ -194,7 +194,9 @@ def automaton_section() -> ValidationResult | None:
         return validate_json(preset_text(st.session_state.preset_choice))
 
     if source == "build":
-        result, _ = builder_section()
+        # drawn as a protocol sheet held on a clipboard: the board, the paper on it
+        with st.container(key="clipboard"), st.container(key="protocol"):
+            result, _ = builder_section()
         st.button(
             "Edit as JSON",
             on_click=_edit_form_as_json,

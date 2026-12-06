@@ -117,14 +117,15 @@ the later pages reuse; then the pages; the frame around them last, so it matches
       in lab wording (alert colours were a known gap in `DESIGN.md`).
 - [x] **4. Specimen label:** the Definition tab as the label of the slide: name, world, states as
       stain swatches, neighbourhood drawn, rules typed like a label.
-- [ ] **5. Build page:** the form as a protocol sheet (numbered steps, fields on lines); the drawing
+- [x] **5. Build page:** the form as a protocol sheet (numbered steps, fields on lines); the drawing
       widget as preparing a slide (brushes as stain bottles).
 - [ ] **6. Shelf tools:** search and filter the saved runs (shelf labels), and discard a dish
       (delete a saved run, with confirmation; a storage function with tests).
 - [ ] **7. JSON printout:** the JSON tab as a printout from the lab's instrument.
 - [ ] **8. Frame:** navigation and tabs as notebook dividers or folder tabs; empty states (no run,
       no saved runs, no answers) as an empty bench with one sentence on what to do.
-- [ ] **9. Final pass:** consistency, contrast, keyboard use and reduced motion across all pages;
+- [ ] **9. Final pass:** consistency, contrast, keyboard use and reduced motion across all pages
+      (known: the Build form's *Neighbours* choice overflows on a phone);
       screenshots for the README and the presentation.
 
 ## Sprint 4 - Natural-language parsing (due L13, 8 Jan 2027)

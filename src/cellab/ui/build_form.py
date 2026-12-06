@@ -10,6 +10,8 @@ State handling (see the developing-with-streamlit skill, session state and data 
 
 from __future__ import annotations
 
+import html
+
 import pandas as pd
 import streamlit as st
 
@@ -126,15 +128,15 @@ def _rules_editor(names: list[str]) -> list[dict]:
             ),
             # not required: Streamlit would hold a new row back until it is filled in, so the
             # rule would silently not count; the form explains a missing value instead
-            "to": st.column_config.SelectboxColumn("Becomes", options=names, width=105),
+            "to": st.column_config.SelectboxColumn("Becomes", options=names, width=98),
             "comparison": st.column_config.SelectboxColumn(
-                "When it has", options=list(COMPARISONS), default="always", required=True, width=110
+                "When it has", options=list(COMPARISONS), default="always", required=True, width=104
             ),
             "value": st.column_config.TextColumn(
                 "Number(s)", help="For example 3, or 2, 3 (one of), or 2-4 (between).", width=90
             ),
             "count": st.column_config.SelectboxColumn(
-                "Neighbours in state", options=names, width=150
+                "Neighbours in state", options=names, width=135
             ),
             "probability": st.column_config.NumberColumn(
                 "Probability",
@@ -149,6 +151,16 @@ def _rules_editor(names: list[str]) -> list[dict]:
     return edited.to_dict("records")
 
 
+def _section(letter: str, title: str, hint: str = "") -> None:
+    """A lettered section of the protocol sheet (letters, not numbers: the sheet sits inside
+    step 1 of the page)."""
+    note = f'<span class="cl-proto-hint">{html.escape(hint)}</span>' if hint else ""
+    st.html(
+        f'<div class="cl-proto-step"><span class="cl-proto-n">{letter}</span>'
+        f"<span>{html.escape(title)}</span>{note}</div>"
+    )
+
+
 def builder_section() -> tuple[ValidationResult, dict]:
     """Draw the form; return the validation result and the definition data it produced."""
     ss = st.session_state
@@ -156,9 +168,15 @@ def builder_section() -> tuple[ValidationResult, dict]:
         load_form(ss.pop("pending_form"))
     elementary = ss.get("f_neighborhood") == "elementary"
 
+    st.html(
+        '<div class="cl-proto-head"><span>Protocol</span>'
+        "<span>Fill in A to E; the stage and the Definition tab follow as you write.</span></div>"
+    )
+    _section("A", "Specimen")
     st.text_input("Name", key="f_name")
     st.text_area("Description (optional)", key="f_description", height=68)
 
+    _section("B", "Grid")
     with st.container(horizontal=True, vertical_alignment="bottom"):
         st.number_input("Grid width", min_value=1, max_value=1000, step=1, key="f_width")
         st.number_input(
@@ -171,7 +189,7 @@ def builder_section() -> tuple[ValidationResult, dict]:
             help="One-dimensional automata always use a single row." if elementary else None,
         )
 
-    st.markdown("**States**: one row per cell type. Renaming a state also renames it in the rules.")
+    _section("C", "States", "One row per cell type. Renaming a state also renames it in the rules.")
     edited_states = _states_editor()
     renames = renamed_states(ss.form_base["states"], edited_states)
     if renames:
@@ -185,10 +203,9 @@ def builder_section() -> tuple[ValidationResult, dict]:
 
     _keep_choice("f_default", names)
     _keep_choice("f_fixed", names)
+    st.selectbox("Empty cells are", names, key="f_default", help="The default state of the grid.")
+    _section("D", "Edges and neighbours")
     with st.container(horizontal=True, vertical_alignment="bottom"):
-        st.selectbox(
-            "Empty cells are", names, key="f_default", help="The default state of the grid."
-        )
         st.segmented_control(
             "Edges", list(BOUNDARIES), format_func=BOUNDARIES.get, required=True, key="f_boundary"
         )
@@ -207,6 +224,7 @@ def builder_section() -> tuple[ValidationResult, dict]:
             st.number_input("Radius", min_value=1, max_value=5, step=1, key="f_radius")
 
     if elementary:
+        _section("E", "Rule")
         st.number_input(
             "Rule number",
             min_value=0,
@@ -217,9 +235,11 @@ def builder_section() -> tuple[ValidationResult, dict]:
         )
         rules = ss.form["rules"]
     else:
-        st.markdown(
-            "**Rules**, checked from top to bottom: the first rule that applies decides. "
-            "A cell no rule applies to keeps its state."
+        _section(
+            "E",
+            "Rules",
+            "Checked from top to bottom: the first rule that applies decides. A cell no rule "
+            "applies to keeps its state.",
         )
         rules = _rules_editor(names)
 

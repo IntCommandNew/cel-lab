@@ -351,9 +351,22 @@ Streamlit's own.
   up to it, time downwards). Under each dish three lines: the automaton's name (body size, bold
   when selected), then generations and date (small). Labels must be unique, because the browser
   matches a radio option by its text: a repeated label gets " (2)". *Open run* under the shelf.
-- **Drawing surface** (*Draw* initial world): replaces the grid on the stage. Above it one
-  swatch button per state (swatch, name, number key); the brush in use is pressed (accent
-  border, bold). The grid has the viewer's exact colours and hairlines; the keyboard cursor is a
+- **Protocol sheet** (*Build*): the form is a protocol held on a clipboard. The board is hardboard
+  (`#A3825C`, a faint grain, rounded corners, a shadow) showing a narrow edge around the paper; a
+  steel clip riveted to the board (a plate with two rivets and a lever on top) overlaps the paper's
+  top edge, so it visibly holds the sheet. Two nested containers: the board (`clipboard`) and the
+  paper (`protocol`). The paper: off-white `#FFFEFB`, a header (*Protocol*, and how to use it)
+  closed by a 2px ink rule, then lettered sections A to E (*Specimen*, *Grid*, *States*, *Edges and
+  neighbours*, *Rules*) behind dashed rules, each letter in a circle, with a hint line where useful.
+  Letters, not numbers, because the sheet sits inside step 1 of the page. Text, number and select
+  fields are written on lines (a 1.5px muted underline, no box, transparent on the paper; focus:
+  accent underline 2px and a faint accent wash); tables and segmented controls keep their own look.
+- **Drawing surface** (*Draw* initial world): preparing a slide. It replaces the grid on the
+  stage. Above it one stain bottle per state (a small glass bottle filled with the state colour,
+  a dark dropper bulb, the name and its number key); the bottle in use is lifted out of the rack
+  and its button pressed (accent border, bold). The grid lies on a glass slide (the specimen's
+  glass, drawn as a layer behind the canvas so the keyboard cursor keeps its place). The grid
+  has the viewer's exact colours and hairlines; the keyboard cursor is a
   2px accent outline with a white halo, and a line under the grid names the cursor's cell for
   screen readers. *Clear* and *Start from* (a menu button) sit under it, then the counts line.
 - **Counts line**: legend and counts in one: swatch in the real cell colour, state name, number.
