@@ -602,8 +602,18 @@ def test_every_question_can_be_asked(app):
     run = app.session_state["run"]
     assert [a.question for a in run.analyses] == ["stable", "cycle", "count", "pattern"]
     assert any("Not found within 50 generations" in b for b in badges(app))  # limit < run
-    assert "Earlier answers" in texts(app)
+    assert "4 answers, newest first" in texts(app)
     assert "Cells in state 'alive' after 5 generations" in texts(app)
+    starts = ('<figure class="cl-taped"', '<div class="cl-timeline"')
+    figures = [h.value for h in app.get("html") if h.value.startswith(starts)]
+    assert "picked out" in "".join(figures) and "first match outlined" in "".join(figures)
+    assert sum("cl-timeline" in f for f in figures) == 2  # stability and cycle
+
+
+def test_notebook_invites_a_first_question(app):
+    run_button(app).click().run()
+    group(app, "q_kind").set_value("stable").run()
+    assert "Nothing written yet." in texts(app)
 
 
 def test_question_errors_are_explained(app):

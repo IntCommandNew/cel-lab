@@ -6,6 +6,8 @@ Asking never changes the run: generations after its last one come from a private
 
 from __future__ import annotations
 
+import html
+
 import streamlit as st
 
 from cellab.analysis import (
@@ -18,11 +20,22 @@ from cellab.analysis import (
     stable_answer,
     state_after,
 )
+from cellab.analysis.answer import plural
 from cellab.engine import Run, SimulationError
 from cellab.model import Automaton
+from cellab.ui.answer_view import (
+    answer_grid,
+    highlight_state,
+    match_mask,
+    outline_match,
+    page_header,
+    split_headline,
+    thumb_cell,
+    timeline_svg,
+)
+from cellab.ui.run_logic import png_data_uri, render
 from cellab.ui.run_panel import (
     keep,
-    show_grid,
     show_world_tab,
     showing_run,
     stop_playback,
@@ -70,11 +83,9 @@ def status_label(answer: Answer) -> str:
     return "Not applicable"
 
 
-def heading(answer: Answer, strong: bool) -> str:
-    """The question, then its status as a badge, on one line (Markdown)."""
-    title = question_title(answer)
-    line = f"**{title}**" if strong else title
-    line += f" :{STATUS_BADGES.get(answer.status, 'gray')}-badge[{status_label(answer)}]"
+def badges_line(answer: Answer) -> str:
+    """The answer's status as a badge (Markdown), and a second one for random rules."""
+    line = f":{STATUS_BADGES.get(answer.status, 'gray')}-badge[{status_label(answer)}]"
     if answer.observed:  # random rules: the text explains it, the badge makes it scannable
         line += " :gray-badge[This seed only]"
     return line
@@ -177,35 +188,89 @@ def _ask(run: Run, question: str, kwargs: dict) -> str | None:
 # --- the tab --------------------------------------------------------------------------------
 
 
-def _latest(run: Run, answer: Answer) -> None:
-    with st.container(key="answer", gap="xsmall"):
-        st.markdown(heading(answer, strong=True))
-        st.markdown(answer.text)
-        if answer.grid is not None and answer.generation not in view_options(run):
-            # computed past the end of the run: not in the World tab, so shown here
-            show_grid(
-                run.automaton,
-                answer.grid,
-                alt=f"{run.automaton.name} at generation {answer.generation}",
-            )
-            st.caption(
-                f"Generation {answer.generation:,} is after the end of the run, so it is shown "
-                "here. Continue the run to browse it."
-            )
-        _show_button(run, answer, key="answer_show")
-
-
-def _earlier(run: Run) -> None:
-    earlier = run.analyses[:-1]
-    if not earlier:
+def _figure(run: Run, answer: Answer) -> None:
+    """The entry's slide: the generation it is about, with the counted state or the pattern's
+    match picked out, if it can be shown."""
+    grid = answer_grid(run, answer) if answer.status == "confirmed" else None
+    if grid is None:
         return
-    st.markdown(f"**Earlier answers**, newest first ({len(earlier)})")
-    for i in range(len(earlier) - 1, -1, -1):
-        answer = earlier[i]
-        with st.container(key=f"earlier_{i}", gap="xxsmall"):
-            st.markdown(heading(answer, strong=False))
-            st.caption(answer.text)
-            _show_button(run, answer, key=f"show_earlier_{i}")
+    alt = f"{run.automaton.name} at generation {answer.generation:,}"
+    if answer.question == "count":
+        state = run.automaton.state_names.index(answer.params.get("state", ""))
+        image = highlight_state(run, grid, state)
+        alt += f", cells in state '{answer.params.get('state')}' picked out"
+    elif answer.question == "pattern":
+        mask = match_mask(run, answer, grid.shape)
+        if mask is None:  # "No, never": nothing to point at
+            return
+        image = outline_match(run, grid, mask)
+        alt += ", the first match outlined"
+    else:
+        image = render(run.automaton, grid, thumb_cell(grid.shape[1]))
+    height, width = image.shape[:2]
+    st.html(  # a print of the slide, taped into the notebook
+        f'<figure class="cl-taped"><img class="cl-grid" src="{png_data_uri(image)}" '
+        f'width="{width}" height="{height}" alt="{html.escape(alt)}"></figure>'
+    )
+    if answer.generation is not None and answer.generation > run.last_generation:
+        st.caption(
+            f"Generation {answer.generation:,} is after the end of the run, so it is shown "
+            "here. Continue the run to browse it."
+        )
+
+
+def _entry(run: Run, index: int) -> None:
+    """One notebook entry: its number and question, the answer's first sentence set large,
+    the rest of the answer, and its figure: a slide beside the text or a timeline under it."""
+    answer = run.analyses[index]
+    lead, rest = split_headline(answer.text)
+    timeline = timeline_svg(answer)
+    with st.container(key=f"entry_{index}"):
+        if timeline:  # a wide diagram under the text
+            text, figure = st.container(), None
+        else:  # a slide beside the text
+            text, figure = st.columns([3, 2], gap="medium", vertical_alignment="top")
+        with text:
+            st.markdown(
+                f'<span class="cl-step-n">{index + 1}</span> **{question_title(answer)}** '
+                f"{badges_line(answer)}",
+                unsafe_allow_html=True,
+            )
+            st.html(f'<p class="cl-entry-lead">{html.escape(lead)}</p>')
+            if rest:
+                st.markdown(rest)
+            if timeline:
+                st.html(timeline)
+            key = "answer_show" if index == len(run.analyses) - 1 else f"show_earlier_{index}"
+            _show_button(run, answer, key=key)
+        if figure is not None:
+            with figure:
+                _figure(run, answer)
+
+
+def _notebook(run: Run) -> None:
+    with st.container(key="notebook"):
+        count = len(run.analyses)
+        experiment, run_line, date = (
+            f'<span class="cl-page-field"><span>{label}</span> <b>{html.escape(value)}</b></span>'
+            for label, value in page_header(run)
+        )
+        st.html(  # Experiment and Date on the first line, Run and the count on the second
+            f'<div class="cl-page-head">{experiment}{date}{run_line}'
+            f'<span class="cl-notebook-n">{plural(count, "answer")}, newest first</span></div>'
+        )
+        if not count:
+            st.markdown(
+                "Nothing written yet. Pick a question above and press **Ask**: each answer is "
+                "written here, with the generation it is about."
+            )
+            return
+        for i in range(count - 1, -1, -1):
+            _entry(run, i)
+        if run.meta.get("folder"):
+            st.caption("Answers are saved with the run the next time you press Save run.")
+        else:
+            st.caption("Answers are saved with the run when you press Save run.")
 
 
 def analysis_tab(automaton: Automaton | None, setting: dict | None) -> None:
@@ -231,10 +296,4 @@ def analysis_tab(automaton: Automaton | None, setting: dict | None) -> None:
     kwargs, asked = _inputs(run, question)
     if asked and (error := _ask(run, question, kwargs)):
         st.error(error)  # shown once, next to the inputs it is about
-    if run.analyses:
-        _latest(run, run.analyses[-1])
-        _earlier(run)
-        if run.meta.get("folder"):
-            st.caption("Answers are saved with the run the next time you press Save run.")
-        else:
-            st.caption("Answers are saved with the run when you press Save run.")
+    _notebook(run)
