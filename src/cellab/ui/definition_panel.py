@@ -260,4 +260,10 @@ def json_tab(result: ValidationResult | None) -> None:
     text = to_json(result.automaton)
     slug = re.sub(r"[^a-z0-9]+", "-", result.automaton.name.lower()).strip("-") or "automaton"
     st.download_button("Download JSON", text, file_name=f"{slug}.json", mime="application/json")
-    st.code(text, language="json")
+    lines = len(text.splitlines())
+    with st.container(key="printout"):  # the definition as a printout on continuous paper
+        st.html(
+            '<div class="cl-print-head"><span>CelLab definition printout</span>'
+            f"<span>{slug}.json, {lines} lines</span></div>"
+        )
+        st.code(text, language="json", wrap_lines=True)

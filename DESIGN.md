@@ -351,6 +351,13 @@ Streamlit's own.
   up to it, time downwards). Under each dish three lines: the automaton's name (body size, bold
   when selected), then generations and date (small). Labels must be unique, because the browser
   matches a radio option by its text: a repeated label gets " (2)". *Open run* under the shelf.
+- **Printout** (JSON tab): the checked definition printed on continuous computer paper. Paper
+  `#FFFEFB` with a small shadow; sprocket holes every 1.5rem down both margins behind dashed
+  perforations; a printed header (*CelLab definition printout*, the file name and line count)
+  over a dashed rule; then the JSON in one ink (`{colors.ink}`, keys bold, no syntax colours)
+  on green-bar paper, a `#E3EEE2` bar every three lines (the code block's lines are 1.4rem, so
+  the bars stay in step), long lines wrapped. It is Streamlit's code block, so the copy button
+  stays; *Download JSON* sits above the paper.
 - **Shelf tools** (Saved runs page): above the shelf a search field (*Find a run*, search icon,
   example in the placeholder) and the automaton chips drawn as typed paper shelf labels (square
   corners, paper `#FFFEFB`, Atkinson Hyperlegible Mono, a hairline shadow; picked: accent border

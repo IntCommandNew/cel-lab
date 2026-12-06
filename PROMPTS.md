@@ -1509,4 +1509,18 @@ merged. commit and open the PR, then start the next step.
 ````
 
 - **Result:** Committed step 6 (shelf tools) on `feature/shelf-tools` and opened its pull request
-  into `main`; step 7 (JSON printout) continues on its own branch.
+  into `main` (#29). Step 7 on `feature/json-printout` (from the step 6 branch): the JSON tab as a
+  printout on continuous paper (sprocket holes, green bars every three lines, one ink, wrapped
+  lines; the code block keeps its copy button). Docs updated. Uncommitted.
+
+### 2026-12-06 21:35 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+merged. commit and open the PR, then start the next step.
+````
+
+- **Result:** Committed step 7 (JSON printout) on `feature/json-printout` and opened its pull
+  request into `main`; step 8 (frame) continues on its own branch.
