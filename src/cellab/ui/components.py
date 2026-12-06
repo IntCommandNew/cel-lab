@@ -14,6 +14,9 @@ CSS = """
 <style>
 @import url("https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap");
 [data-testid="stMainBlockContainer"] { padding-top: 4.25rem; }
+/* segmented controls and chips wrap instead of scrolling sideways, which hid options on a
+   phone (the Build form's Neighbours, the Analysis questions, the shelf's automata) */
+[data-testid="stButtonGroup"] > div:last-child { flex-wrap: wrap; overflow: visible; }
 .cl-step { display: flex; align-items: baseline; gap: 0.6rem; margin: 1.25rem 0 0.25rem;
   padding-top: 1.25rem; border-top: 1px solid #D5DAE3;
   font-size: 1.35rem; font-weight: 700; line-height: 1.2; }
@@ -72,7 +75,7 @@ CSS = """
 .st-key-protocol :is([data-testid="stTextInputRootElement"], [data-testid="stTextAreaRootElement"],
   [data-testid="stNumberInputContainer"], .react-aria-ComboBox > [role="group"]) {
   background: transparent !important; border-width: 0 0 1.5px !important;
-  border-color: #9AA3B8 !important; border-radius: 0 !important; }
+  border-color: #7A8094 !important; border-radius: 0 !important; }
 .st-key-protocol :is(input, textarea) { background: transparent !important; }
 .st-key-protocol :is([data-testid="stTextInputRootElement"], [data-testid="stTextAreaRootElement"],
   [data-testid="stNumberInputContainer"], .react-aria-ComboBox > [role="group"]):focus-within {
@@ -85,8 +88,6 @@ CSS = """
   box-shadow: 0 1px 1px rgba(46, 42, 92, 0.12); }
 .st-key-shelf_kinds button[data-testid="stBaseButton-pillsActive"] { background: #EAF1FA;
   border-color: #1F5FA6; color: #18487F; }
-.st-key-shelf_kinds [data-testid="stButtonGroup"] > div:last-child { flex-wrap: wrap;
-  overflow: visible; }  /* wrap, not a sideways scroll that hides labels on a phone */
 .st-key-discard_run button { background: #B3263A; border-color: #B3263A; color: #FFFFFF; }
 .st-key-discard_run button:hover { background: #93202F; border-color: #93202F; color: #FFFFFF; }
 /* JSON tab: the definition as a printout on continuous paper: sprocket holes down both
@@ -161,7 +162,8 @@ CSS = """
 /* Definition tab: the specimen. A glass slide (75 x 25 mm, so 3:1) with the name written on
    its frosted end and the culture under a cover slip, then the catalogue card filed with it:
    typed, a red header rule, faint blue ruling under the rules. */
-.cl-specimen { --type: "Atkinson Hyperlegible Mono", monospace; margin-top: 0.25rem; }
+.cl-specimen { --type: "Atkinson Hyperlegible Mono", monospace; margin-top: 0.25rem;
+  container: specimen / inline-size; }
 .cl-glass { position: relative; display: grid; grid-template-columns: minmax(8.5rem, 34%) 1fr;
   aspect-ratio: 3 / 1; overflow: hidden; border-radius: 5px; border: 1px solid #B9C3D2;
   background: linear-gradient(120deg, #DCE6EE, #F2F6F9 38%, #E3EBF1 62%, #D3DEE8);
@@ -176,7 +178,7 @@ CSS = """
     radial-gradient(rgba(255, 255, 255, 0.9) 0.6px, transparent 0.8px);
   background-size: 3px 3px, 4px 4px; background-position: 0 0, 1px 2px; }
 .cl-label-name { font-family: "Patrick Hand", "Atkinson Hyperlegible Next", sans-serif;
-  font-size: clamp(1.3rem, 3.2vw, 2rem); line-height: 1.05; color: #2E2A5C;
+  font-size: clamp(1.2rem, 4cqi, 2rem); line-height: 1.05; color: #2E2A5C;
   overflow-wrap: anywhere; }
 .cl-label-sub { font-family: "Patrick Hand", "Atkinson Hyperlegible Next", sans-serif;
   font-size: 1.05rem; color: #5C6178; }
@@ -192,12 +194,12 @@ CSS = """
 .cl-card-head { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline;
   padding-bottom: 0.35rem; margin-bottom: 0.6rem; border-bottom: 2px solid #D98080;
   font-weight: 700; font-size: 1.05rem; }
-.cl-card-file { font-weight: 400; font-size: 0.75rem; color: #7A8094; }
+.cl-card-file { font-weight: 400; font-size: 0.75rem; color: #5C6178; }
 .cl-card-desc { margin: 0 0 0.6rem; color: #5C6178; }
 .cl-card-facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.55rem 1.25rem;
   margin: 0 0 0.9rem !important; padding: 0 !important; align-items: center; }
 .cl-card-facts dt, .cl-card-facts dd { margin: 0 !important; padding: 0 !important; }
-.cl-card-facts dt { color: #7A8094; }
+.cl-card-facts dt { color: #5C6178; }
 .cl-card-nb { display: flex; align-items: center; gap: 0.75rem; }
 .cl-nb { flex: none; width: auto; height: auto; max-width: 4.5rem; max-height: 4.5rem; }
 .cl-chips { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; }
@@ -205,12 +207,17 @@ CSS = """
 .cl-chip-stain { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem;
   border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(46, 42, 92, 0.35);
   font-weight: 700; font-size: 0.85rem; }
-.cl-chip-note { color: #7A8094; }
-.cl-card-rules-head { margin: 0 0 0.2rem; color: #7A8094; }
+.cl-chip-note { color: #5C6178; }
+.cl-card-rules-head { margin: 0 0 0.2rem; color: #5C6178; }
 .cl-card-rules { margin: 0 !important; padding-left: 2.2rem !important; line-height: 1.75rem;
   background: repeating-linear-gradient(transparent 0 calc(1.75rem - 1px), #DCE5F0
     calc(1.75rem - 1px) 1.75rem); }
 .cl-card-rules li { margin: 0 !important; padding: 0 !important; }
+/* a narrow column (the result side while building): a less extreme slide, so the label fits */
+@container specimen (max-width: 34rem) {
+  .cl-glass { aspect-ratio: 2.3 / 1; grid-template-columns: minmax(8rem, 38%) 1fr; }
+  .cl-frost { padding: 0.6rem 0.75rem; }
+}
 @media (max-width: 640px) {
   .cl-glass { grid-template-columns: 1fr; aspect-ratio: auto; }
   .cl-frost { border-right: none; border-bottom: 1px solid #C7D0DC; }
@@ -349,12 +356,12 @@ img.cl-grid { display: block; margin: 0.4rem auto; width: auto; height: auto; ma
 .st-key-scope_controls kbd, .st-key-run_view [data-testid="stSliderThumbValue"],
 .st-key-run_view [data-testid="stSliderTickBar"] { display: none; }
 /* the slider's track and thumb (no test ids: the track is the first child, the thumb the second) */
-.st-key-run_view [role="group"] > div > div:first-child { background: rgba(238, 235, 248, 0.22);
+.st-key-run_view [role="group"] > div > div:first-child { background: rgba(238, 235, 248, 0.42);
   height: 0.25rem; }
 .st-key-run_view [role="group"] > div > div:nth-child(2) { background: #FBF8EF;
   box-shadow: 0 0 0 2px #17162B, 0 0 0.7rem rgba(255, 236, 190, 0.55); }
 .st-key-scope_controls [data-testid="stProgressBarTrack"] { height: 0.25rem;
-  background: rgba(238, 235, 248, 0.22); }
+  background: rgba(238, 235, 248, 0.42); }
 .st-key-scope_controls [data-testid="stProgressBarTrack"] > div { background: #F1EBDA; }
 .st-key-delay_menu button { height: 2.5rem; min-height: 0; border-radius: 1.25rem;
   color: #EEEBF8; background: transparent; border: 1px solid rgba(238, 235, 248, 0.3);

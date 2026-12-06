@@ -315,7 +315,8 @@ Streamlit's own.
   is *Open run*. Everything else is secondary, including *Ask* in the Analysis tab, because the
   toolbar's *Run* stays in view above it.
 - **Segmented control** for 2-5 visible choices (source, world kind, edges, neighbours; the delay,
-  inside its popover);
+  inside its popover); segmented controls and chips wrap onto a second line instead of
+  scrolling sideways, which hid options on a phone;
   select boxes for longer lists.
 - **Stage**: the World tab's content on white; it holds the eyepiece, the playback controls and
   the counts line.
@@ -396,7 +397,8 @@ Streamlit's own.
   2px accent outline with a white halo, and a line under the grid names the cursor's cell for
   screen readers. *Clear* and *Start from* (a menu button) sit under it, then the counts line.
 - **Counts line**: legend and counts in one: swatch in the real cell colour, state name, number.
-- **Specimen** (Definition tab, `ui/specimen.py`): a microscope slide and its catalogue card.
+- **Specimen** (Definition tab, `ui/specimen.py`, sized by a container query so a narrow
+  column gets a less extreme slide and a smaller name): a microscope slide and its catalogue card.
   The slide is glass (3:1 like a 75 x 25 mm slide, cool gradient, a soft reflection that passes
   under the cover slip) with a frosted end (fine stippled texture) carrying the automaton's name
   and size handwritten, and the automaton's culture (grown from its default world, default state
@@ -444,6 +446,9 @@ Streamlit's own.
 
 ### Do
 
+- Measure every new colour pair: text at least 4.5:1 and the edges of controls at least 3:1
+  (the final pass raised the catalogue card's labels to `{colors.ink-muted}`, the protocol's
+  field underlines to `#7A8094` and the slider track on the microscope base to 42 % white).
 - Keep methylene blue for actions, selection and focus only.
 - Give each screen one primary action, placed where the eye already is.
 - Show every state: empty, invalid, preview (not run yet), running, playing, paused, error.
