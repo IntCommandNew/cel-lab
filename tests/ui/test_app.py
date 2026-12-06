@@ -1,5 +1,6 @@
 """GUI tests with Streamlit's AppTest: the app runs headless, widgets are driven from code."""
 
+import html
 import json
 import logging
 import re
@@ -31,7 +32,16 @@ def texts(at):
     parts += [s.value for s in at.subheader] + [e.value for e in at.error]
     parts += [w.value for w in at.warning] + [i.value for i in at.info]
     parts += [c.value for c in at.caption]
-    return "\n".join(parts)
+    return re.sub(r'data:[^"]+', "data:", "\n".join(parts))  # not the inline images' bytes
+
+
+def specimen_names(at):
+    """Names written on the specimen slide in the Definition tab."""
+    return [
+        m.group(1)
+        for h in at.get("html")
+        for m in re.finditer(r'class="cl-label-name">([^<]*)<', h.value)
+    ]
 
 
 def button(at, label):
@@ -69,7 +79,7 @@ def test_steps_are_shown_in_order(app):
 def test_every_known_automaton_is_shown_without_errors(app, preset_id):
     app.radio(key="preset_id").set_value(preset_id).run()
     name = json.loads(preset_path(preset_id).read_text(encoding="utf-8"))["name"]
-    assert name in [s.value for s in app.subheader]
+    assert html.escape(name) in specimen_names(app)
     assert not app.error and not app.exception
 
 
@@ -110,14 +120,14 @@ def test_warnings_do_not_block(app):
     use_json(app, json.dumps(data))
     assert not app.error
     assert "Rule 3 changes 'dead' into itself" in app.warning[0].value
-    assert "Game of Life" in [s.value for s in app.subheader]
+    assert "Game of Life" in specimen_names(app)
 
 
 def test_valid_json_can_be_downloaded(app):
     data = json.loads(preset_path("brians-brain").read_text(encoding="utf-8"))
     data["name"] = "My Brain"
     use_json(app, json.dumps(data))
-    assert "My Brain" in [s.value for s in app.subheader]
+    assert "My Brain" in specimen_names(app)
     assert len(app.get("download_button")) == 1
     code = app.code[0].value
     assert json.loads(code)["name"] == "My Brain"
@@ -177,7 +187,7 @@ def test_chosen_known_automaton_survives_switching_away(app):
     source(app).set_value("build").run()
     source(app).set_value("preset").run()
     assert app.radio(key="preset_id").value == "forest-fire"
-    assert "Forest Fire" in [s.value for s in app.subheader]
+    assert "Forest Fire" in specimen_names(app)
 
 
 # --- form builder ---------------------------------------------------------------------------
@@ -199,7 +209,7 @@ def test_known_automaton_opens_in_the_form(app):
     assert app.text_input(key="f_name").value == "Forest Fire"
     assert group(app, "f_boundary").value == "fixed"
     assert app.selectbox(key="f_fixed").value == "empty"
-    assert "Forest Fire" in [s.value for s in app.subheader]
+    assert "Forest Fire" in specimen_names(app)
     assert not app.error
 
 
@@ -209,9 +219,9 @@ def test_form_changes_show_in_the_summary(app):
     app.number_input(key="f_width").set_value(12).run()
     group(app, "f_neighborhood").set_value("von_neumann").run()
     shown = texts(app)
-    assert "Small Life" in [s.value for s in app.subheader]
+    assert "Small Life" in specimen_names(app)
     assert "12 x 30, edges wrap around" in shown
-    assert "the 4 cells above, below, left and right" in shown
+    assert "The 4 cells above, below, left and right" in shown
 
 
 def test_elementary_neighbourhood_asks_for_a_rule_number(app):
@@ -270,7 +280,7 @@ def test_clear_the_form_resets_only_the_form(app):
     next(b for b in app.button if b.key == "clear_form").click().run()
     assert app.text_input(key="f_name").value == "My automaton"
     assert group(app, "f_boundary").value == "wrap"
-    assert "My automaton" in [s.value for s in app.subheader]
+    assert "My automaton" in specimen_names(app)
     assert "There are no rules" in app.warning[0].value
     # the other sources keep their own state
     source(app).set_value("preset").run()
