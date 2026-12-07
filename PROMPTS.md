@@ -1676,3 +1676,42 @@ commit step 3 and open its PR, then update the handoff file so I can continue wi
 
 - **Result:** Committed step 3 (frame) on `feature/frame-2` and opened its pull request into `main`.
   Rewrote the handoff (Claude Code's project memory, outside the repo) for step 4, the final pass.
+
+### 2026-12-07 16:14 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+read the handoff
+````
+
+- **Result:** Read the handoff and summarised it. Checked that PR #35 (step 3, frame) is merged, so
+  step 4 (final pass) of GUI polish round 2 is next. No files changed besides this log.
+
+### 2026-12-07 16:19 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yes
+````
+
+- **Result:** Step 4 (final pass) on `feature/final-pass-2`. The rules table sizes its columns to
+  shorter headers (`builder.RULE_LABELS`, quoted in messages; tests updated). Run, Continue and
+  Save get a focus ring back; the world kinds are set 2 x 2 below 480px. Contrast measured
+  (`DESIGN.md`); 5 README screenshots retaken; PLANNING ticked. Not committed.
+
+### 2026-12-07 16:43 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+keep "Chance". commit and open the PR, then update the handoff.
+````
+
+- **Result:** Kept "Chance". Committed step 4 (final pass) on `feature/final-pass-2` and opened its
+  pull request into `main`. Updated the handoff (Claude Code's project memory, outside the repo):
+  GUI polish round 2 complete once the PR merges; next is the D3 report.

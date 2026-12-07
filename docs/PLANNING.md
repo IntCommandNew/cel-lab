@@ -158,8 +158,11 @@ step that feeds it; the frame around everything last, so it matches.
       Saved runs page given the same heading style. Also reword the World tab's empty bench
       while the initial world is blank or invalid (now: "...once the automaton and initial
       world are valid"), so it says what to do next.
-- [ ] **4. Final pass:** the Build rules table's clipped column headers (known gap), contrast and
-      keyboard check of the new pieces, reduced motion, README screenshots refreshed.
+- [x] **4. Final pass:** the Build rules table's clipped column headers (known gap), contrast and
+      keyboard check of the new pieces, reduced motion, README screenshots refreshed. Done: the
+      rules table sizes its columns to their (shorter) headers; all new pairs measured (in
+      `DESIGN.md`, "Do"); the control panel's keys got back a focus ring; on a phone the world
+      kinds are set 2 x 2.
 
 ## Sprint 4 - Natural-language parsing (due L13, 8 Jan 2027)
 
