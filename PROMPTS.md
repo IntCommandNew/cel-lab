@@ -1650,3 +1650,29 @@ commit step 2 and open its PR. reword in step 3.
 - **Result:** Committed step 2 (inoculation) on `feature/inoculation`, rebased onto `main` (PR #33
   was already merged) and opened its pull request. The World tab's empty-state wording is noted
   in the plan's step 3.
+
+### 2026-12-07 15:48 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+merged. start the next step.
+````
+
+- **Result:** PR #34 merged. Step 3 (frame) built on `feature/frame-2`, not committed: header as the
+  bench edge, current page with an accent bar, step numbers in circles that fill when the step is
+  ready, a Saved runs heading, and the World tab's empty bench now says which step to finish.
+  New UI test; `DESIGN.md`, `docs/DESIGN.md`, `PLANNING.md` updated.
+
+### 2026-12-07 16:03 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+commit step 3 and open its PR, then update the handoff file so I can continue with step 4 in a new session.
+````
+
+- **Result:** Committed step 3 (frame) on `feature/frame-2` and opened its pull request into `main`.
+  Rewrote the handoff (Claude Code's project memory, outside the repo) for step 4, the final pass.

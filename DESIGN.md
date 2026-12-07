@@ -92,6 +92,11 @@ components:
     position: Streamlit header (st.navigation position="top")
     logo: src/cellab/ui/static/logo.svg
     typography: "{typography.body}"
+    header: "{colors.canvas}", 1px "{colors.hairline}" edge and a soft lip of shade under it
+    link: "{colors.ink-muted}"; current page "{colors.ink}", bold, 3px "{colors.primary}" bar
+  step-number:
+    size: 1.9rem circle, 1.5px "{colors.ink}" border, bold tabular numeral
+    ready: filled "{colors.ink}", numeral white
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
@@ -252,6 +257,11 @@ whose ink arc sweeps round (it stands still with reduced motion).
 [logo] Lab | Saved runs                     <- top navigation (st.navigation, position="top")
 ```
 
+- The header is the front edge of the bench: slide glass with a hairline and a soft lip of shade
+  under it, so the page reads as lying on the bench below it. The page links are muted ink with
+  their icons; the current page is ink, bold, and underlined by a 3px accent bar (the result
+  tabs' language: the open tab has a 3px accent edge). Hover: a grey bar. Focus: 2px accent
+  outline.
 - The logo (`static/logo.svg`) is a petri dish seen from above (rim and inner wall) with a glider,
   the best-known pattern of the Game of Life, growing in it, and the wordmark drawn as outlines,
   so it looks the same without the web font. The favicon (`static/mark.svg`) is the dish alone.
@@ -284,7 +294,12 @@ whose ink arc sweeps round (it stands still with reduced motion).
 ```
 
 - Left column (2/5, or 3/5 while building, because the tables need room): the definition steps,
-  numbered because they are a real sequence.
+  numbered because they are a real sequence. Each number sits in a circle like the protocol's
+  letters; the circle fills with ink once the step is ready (a valid automaton, a valid world),
+  so a glance shows how far the setup is. The fill is the cue, not colour (outline vs. solid),
+  and a screen reader hears ", ready" after the title.
+- The Saved runs page opens with its name as a heading in the same style, unnumbered (the shelf
+  is not a step).
 - Right column: the **control panel** (the run toolbar) first, so the main action sits next to
   its result and above the fold; then the result tabs; the stage is the World tab.
 - The eyepiece is limited to the window height (`calc(100vh - 34.25rem)`), so the playback controls,

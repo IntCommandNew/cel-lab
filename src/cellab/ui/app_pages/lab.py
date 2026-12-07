@@ -25,15 +25,17 @@ ratio = [3, 2] if current_source() == "build" else [2, 3]
 left, right = st.columns(ratio, gap="large")
 
 with left:
-    step_heading(1, "Automaton")
+    mark_automaton = step_heading(1, "Automaton")
     result = automaton_section()
     automaton = result.automaton if result is not None else None
-    step_heading(2, "Initial world")
+    mark_automaton(automaton is not None)
+    mark_world = step_heading(2, "Initial world")
     world, setting = None, None
     if automaton is None:
         st.caption("Choose a valid automaton first.")
     else:
         world, setting = world_section(automaton)
+    mark_world(world is not None)
 
 adopt_opened_run(automaton, setting)
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+from collections.abc import Callable
 
 import streamlit as st
 
@@ -32,6 +33,36 @@ CSS = """
 .cl-counts .cl-swatch:first-of-type { margin-left: 0.35em; }
 .cl-counts b { color: #2E2A5C; font-weight: 700; margin-left: 0.25em; }
 .cl-step-n { font-weight: 400; color: #5C6178; min-width: 1ch; }
+/* the Lab's step numbers in a circle like the protocol's letters; filled once the step is ready */
+.cl-step { align-items: center; }
+.cl-step .cl-step-n { display: inline-grid; place-items: center; flex: none; width: 1.9rem;
+  height: 1.9rem; border: 1.5px solid #2E2A5C; border-radius: 50%; color: #2E2A5C;
+  font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums;
+  transition: background-color 0.25s, color 0.25s; }
+.cl-step.cl-ready .cl-step-n { background: #2E2A5C; color: #FFFFFF; }
+.cl-page { font-size: 1.5rem; margin-bottom: 0.75rem; }
+.cl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  white-space: nowrap; }
+/* The header as the front edge of the bench: a hairline and a lip of shade under it. The page
+   links in muted ink; the current page in ink, bold, underlined by a 3px accent bar (the
+   result tabs' language: the open tab has a 3px accent edge too). */
+[data-testid="stHeader"] { background: #F3F5F8;
+  box-shadow: 0 1px 0 #D5DAE3, 0 3px 4px -2px rgba(46, 42, 92, 0.12); }
+[data-testid="stTopNavLink"] { position: relative; overflow: visible; padding: 0 0.6rem;
+  background: transparent !important; color: #5C6178; }
+[data-testid="stTopNavLink"] [data-testid="stMarkdownContainer"] p { font-size: 1rem; }
+[data-testid="stTopNavLink"]:hover { color: #2E2A5C; }
+[data-testid="stTopNavLink"]::after { content: ""; position: absolute; left: 0.35rem;
+  right: 0.35rem; bottom: 0; height: 3px; border-radius: 3px 3px 0 0;
+  background: transparent; }
+[data-testid="stTopNavLink"]:hover::after { background: #C9CFDA; }
+[data-testid="stTopNavLink"][aria-current="page"] { color: #2E2A5C; }
+[data-testid="stTopNavLink"][aria-current="page"] p { font-weight: 700; }
+[data-testid="stTopNavLink"][aria-current="page"]::after { background: #1F5FA6; }
+[data-testid="stTopNavLink"]:focus-visible { outline: 2px solid #1F5FA6; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .cl-step .cl-step-n { transition: none; }
+}
 .cl-swatch {
   display: inline-block; width: 0.95em; height: 0.95em; margin-right: 0.45em;
   border: 1px solid #7A8094; border-radius: 2px; vertical-align: -0.12em;
@@ -609,13 +640,29 @@ def inject_css() -> None:
     st.html(CSS)
 
 
-def step_heading(number: int, title: str) -> None:
-    """Heading of one step of the left column; the steps are a real sequence, so numbered."""
+def step_heading_html(number: int, title: str, ready: bool) -> str:
+    """Heading of one step of the left column; the steps are a real sequence, so numbered. The
+    number sits in a circle, like the protocol's letters; the circle is filled in ink once the
+    step is ready (valid), and a screen reader hears "ready" after the title."""
     first = " cl-first" if number == 1 else ""
-    st.html(
-        f'<h3 class="cl-step{first}"><span class="cl-step-n">{number}</span>'
-        f"{html.escape(title)}</h3>"
+    state = " cl-ready" if ready else ""
+    note = '<span class="cl-sr">, ready</span>' if ready else ""
+    return (
+        f'<h3 class="cl-step{first}{state}"><span class="cl-step-n">{number}</span>'
+        f"{html.escape(title)}{note}</h3>"
     )
+
+
+def step_heading(number: int, title: str) -> Callable[[bool], None]:
+    """Draw the heading (not ready) and return a function that redraws it in place once the
+    step's content has shown whether it is ready."""
+    slot = st.empty()
+
+    def mark(ready: bool) -> None:
+        slot.html(step_heading_html(number, title, ready))
+
+    mark(False)  # drawn at once, so nothing below it moves
+    return mark
 
 
 def swatch(color: str) -> str:

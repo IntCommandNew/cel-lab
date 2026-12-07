@@ -152,7 +152,7 @@ step that feeds it; the frame around everything last, so it matches.
       (dice) beside the seed; *Text* written in the mono face on squared paper with the symbol
       key as stain chips (as on the catalogue card), and a hint instead of an error while
       it is blank; *Centre cell* with the state's swatch.
-- [ ] **3. Frame:** the top navigation and the step headings. The header as the edge of the
+- [x] **3. Frame:** the top navigation and the step headings. The header as the edge of the
       bench: links with icons, the current page with an accent bar (the tabs' language), the
       step numbers of the left column drawn like the protocol's letters (in a circle), and the
       Saved runs page given the same heading style. Also reword the World tab's empty bench
