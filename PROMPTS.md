@@ -1554,3 +1554,55 @@ merged. commit and open the PR, then start the next step.
 - **Result:** Committed step 9 (final pass) on `feature/final-pass` and opened its pull request
   into `main`. That completes the GUI distinction track; no next step was planned, so options
   were proposed to the user instead of starting one.
+
+### 2026-12-06 22:24 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+update the handoff
+````
+
+- **Result:** PR #32 was merged; switched to an up-to-date `main` and deleted the merged branches.
+  Rewrote the handoff (Claude Code's project memory, outside the repo): the merged GUI track
+  (#23-#32), four proposed next steps, workflow and gotchas. This entry waits uncommitted.
+
+### 2026-12-07 14:47 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+read the handoff
+````
+
+- **Result:** Read the handoff and summarised it: the GUI track (#23-#32) is merged, `main` is
+  clean apart from `PROMPTS.md`, and four next steps are proposed. No files changed besides this
+  log; this entry waits uncommitted with the previous one.
+
+### 2026-12-07 14:53 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+we will work on GUI polish round 2. create an implementation plan for it, then start it.
+````
+
+- **Result:** Plan "GUI polish round 2" (4 steps) added to `docs/PLANNING.md`. Step 1 is done on
+  `feature/control-panel` (not committed): the run toolbar is now an incubator control panel with
+  a status lamp (`run_status`), a counter window and keys that wrap in pairs. Changed
+  `run_panel.py`, `components.py`, `draw_widget.py`, a new UI test, `DESIGN.md`, `docs/DESIGN.md`.
+
+### 2026-12-07 15:15 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+commit and open the PR, then start the next step.
+````
+
+- **Result:** Committed step 1 (control panel) on `feature/control-panel` and opened its pull
+  request into `main`.
