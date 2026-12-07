@@ -374,6 +374,30 @@ img.cl-grid { display: block; margin: 0.4rem auto; width: auto; height: auto; ma
   .st-key-scope_controls [data-testid="stElementContainer"]:has([data-testid="stProgress"]) {
     order: -1; flex-basis: 100%; }
 }
+/* Initial world as inoculating the slide: each share labelled with its stain (the colour comes
+   from a per-state rule in run_panel._share_label_css), the mix as a strip of stain, the text
+   world typed on squared paper (one square per character), the symbols as stain chips. */
+.st-key-inoculum { flex-wrap: wrap; row-gap: 0.75rem; }
+.st-key-inoculum [class*="st-key-w_p_"] [data-testid="stWidgetLabel"] p::before {
+  content: ""; display: inline-block; width: 0.95em; height: 0.95em; margin-right: 0.45em;
+  border: 1px solid #7A8094; border-radius: 2px; vertical-align: -0.12em; }
+.cl-mix { margin-top: 0.15rem; }
+.cl-mix-strip { display: flex; height: 0.6rem; margin-bottom: 0.4rem; overflow: hidden;
+  border: 1px solid #7A8094; border-radius: 2px; }
+.cl-world-note { margin: 0; color: #5C6178; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.cl-world-note b { color: #2E2A5C; font-weight: 700; }
+.cl-world-note .cl-swatch:not(:first-child) { margin-left: 0.2em; }
+.cl-world-key { margin-top: 0.1rem; font-size: 0.9rem; }
+.cl-world-hint { max-width: 36rem; }
+.cl-world-key .cl-chip-stain { width: 1.3rem; height: 1.3rem; }
+textarea[aria-label="World as text"] { padding: 0.6rem; background-color: #FDFCF8;
+  font-family: "Atkinson Hyperlegible Mono", monospace; font-size: 0.95rem;
+  line-height: 1.2rem; letter-spacing: calc(1.2rem - 1ch);
+  background-image: linear-gradient(#E4EBF4 1px, transparent 1px),
+    linear-gradient(90deg, #E4EBF4 1px, transparent 1px);
+  background-size: 1.2rem 1.2rem; background-origin: content-box;
+  background-position: calc((1ch - 1.2rem) / 2) 0;
+  background-attachment: local; }
 /* The run toolbar as the incubator's control panel: an enamel plate with four screws, a status
    line (lamp + sentence) with Options, then the generation counter (a dark window with lamp
    digits, like the eyepiece), the lit Run key and the plain keys. */

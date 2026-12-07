@@ -146,15 +146,18 @@ step that feeds it; the frame around everything last, so it matches.
       *Grown to generation 50, not saved* / *saved*, *Settings changed since the last run*.
       Designed wrapping at 640-1280 px: counter and Run on one line, the rest on the next;
       Options sits on the status line, never alone.
-- [ ] **2. Inoculation:** the *Initial world* step as inoculating the slide. The kind control
+- [x] **2. Inoculation:** the *Initial world* step as inoculating the slide. The kind control
       with pictograms (*Random* scattered cells, *Centre cell* one cell, *Text* typed rows,
       *Draw* a brush); random shares labelled with their stain swatch and a *New seed* key
       (dice) beside the seed; *Text* written in the mono face on squared paper with the symbol
-      key as stain chips (as on the catalogue card); *Centre cell* with the state's swatch.
+      key as stain chips (as on the catalogue card), and a hint instead of an error while
+      it is blank; *Centre cell* with the state's swatch.
 - [ ] **3. Frame:** the top navigation and the step headings. The header as the edge of the
       bench: links with icons, the current page with an accent bar (the tabs' language), the
       step numbers of the left column drawn like the protocol's letters (in a circle), and the
-      Saved runs page given the same heading style.
+      Saved runs page given the same heading style. Also reword the World tab's empty bench
+      while the initial world is blank or invalid (now: "...once the automaton and initial
+      world are valid"), so it says what to do next.
 - [ ] **4. Final pass:** the Build rules table's clipped column headers (known gap), contrast and
       keyboard check of the new pieces, reduced motion, README screenshots refreshed.
 

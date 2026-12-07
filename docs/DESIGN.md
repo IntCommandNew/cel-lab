@@ -396,6 +396,15 @@ an upright, unjoined print handwriting, so it stays easy to read.
 - **Initial world**: *Random* (a share per non-default state, seed), *Centre cell* (default for 1D
   automata), *Text* (typed symbols, centred) or *Draw* (painted on the grid). Each automaton gets
   its own default world (section 5). The World tab previews generation 0 before anything runs.
+  The step reads as inoculating the slide (polish round 2): the four ways carry pictograms;
+  *Random* labels each share with its stain swatch, offers *New seed* (a different random seed,
+  so another world with the same shares, kept like a typed seed) and shows the mix as a strip
+  of stain plus the same shares in words (no strip over 100%: the error explains it);
+  *Centre cell* says the result in a sentence with swatches; *Text* is typed in the mono face
+  on squared paper, one character per square, its example a glider in the automaton's own
+  symbols, and the symbols are listed as stain chips like on the catalogue card. A blank field
+  is not an error: until something is typed a muted hint says how to write the world (and that
+  a smaller pattern is centred), and *Run* stays disabled; real mistakes still get the error tag.
 - **Draw**: the World tab's stage becomes the drawing surface (`ui/draw_widget.py`, a custom
   component with inline HTML/JS, `st.components.v2`, no build step; Streamlit has no
   paint-on-a-grid widget). One swatch button per state picks the brush; dragging paints every cell

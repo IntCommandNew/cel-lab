@@ -5,6 +5,8 @@ from __future__ import annotations
 import html
 import math
 import os
+import re
+import secrets
 
 import numpy as np
 import streamlit as st
@@ -52,8 +54,17 @@ from cellab.ui.run_logic import (
     scale_cells,
     space_time,
 )
+from cellab.ui.specimen import stain_chips
 
 WORLD_KINDS = {"random": "Random", "centre": "Centre cell", "text": "Text", "draw": "Draw"}
+GLIDER = (".#.", "..#", "###")  # the Text example, drawn in the automaton's symbols
+# a pictogram for each way to inoculate the slide: scattered cells, one cell, typed rows, a brush
+WORLD_ICONS = {
+    "random": ":material/grain:",
+    "centre": ":material/filter_center_focus:",
+    "text": ":material/keyboard:",
+    "draw": ":material/brush:",
+}
 HISTORY = {"all": "Every generation", "every": "Every k-th", "final": "Only the last"}
 MAX_GUI_GENERATIONS = 10_000
 
@@ -123,6 +134,50 @@ def _saved_setting(automaton: Automaton, kind: str, default: dict) -> dict:
         return {"kind": "random", "probabilities": probabilities, "seed": seed}
     _centre_state(automaton, default)
     return {"kind": "centre", "state": ss["_saved_w_centre"]}
+
+
+def key_class(key: str) -> str:
+    """The CSS class Streamlit gives a keyed widget (other characters become '-')."""
+    return "st-key-" + re.sub(r"[^a-zA-Z0-9_-]", "-", key.strip())
+
+
+def _share_label_css(automaton: Automaton, names: list[str]) -> str:
+    """Each share field's label starts with its state's stain swatch."""
+    colors = {s.name: s.color for s in automaton.states}
+    rules = "".join(
+        f".{key_class(f'w_p_{n}')} [data-testid='stWidgetLabel'] p::before "
+        f"{{ background: {colors[n]}; }}"
+        for n in names
+    )
+    return f"<style>{rules}</style>"
+
+
+def _mix_html(automaton: Automaton, shares: dict[str, float]) -> str:
+    """The inoculum as a strip of stain, one band per state in proportion to its share, and the
+    same mix in words. Over 100 % there is no strip: the error under it says why."""
+    colors = {s.name: s.color for s in automaton.states}
+    rest = 1.0 - sum(shares.values())
+    parts = [(n, v) for n, v in shares.items() if v > 0]
+    if rest < -1e-9:
+        return ""
+    parts.append((automaton.default_state, max(rest, 0.0)))
+    bands = "".join(
+        f'<span style="flex:{v:.4f};background:{colors[n]}"></span>' for n, v in parts if v > 0
+    )
+    words = ", ".join(
+        f"{swatch(colors[n])}{html.escape(n)} <b>{v * 100:.3g}%</b>" for n, v in parts
+    )
+    return (
+        f'<div class="cl-mix"><div class="cl-mix-strip" aria-hidden="true">{bands}</div>'
+        f'<p class="cl-world-note">{words}</p></div>'
+    )
+
+
+def _new_seed(current: int) -> None:
+    seed = current
+    while seed == current:
+        seed = secrets.randbelow(10_000)
+    st.session_state["w_seed"] = st.session_state["_saved_w_seed"] = seed
 
 
 # --- Draw: the drawing is the Text option's text, kept as the whole grid of symbols ----------
@@ -233,7 +288,7 @@ def world_section(automaton: Automaton) -> tuple[np.ndarray | None, dict]:
     kind = st.segmented_control(
         "How the world starts",
         list(WORLD_KINDS),
-        format_func=WORLD_KINDS.get,
+        format_func=lambda k: f"{WORLD_ICONS[k]} {WORLD_KINDS[k]}",
         required=True,
         label_visibility="collapsed",
         **keep("w_kind", default["kind"]),
@@ -243,7 +298,8 @@ def world_section(automaton: Automaton) -> tuple[np.ndarray | None, dict]:
     ss.setdefault("_saved_w_text", default.get("text", ""))  # shared by Text and Draw
     if kind == "random":
         shares = _default_shares(automaton, default)
-        with st.container(horizontal=True):
+        st.html(_share_label_css(automaton, others))
+        with st.container(horizontal=True, vertical_alignment="bottom", key="inoculum"):
             probabilities = {}
             for name in others:
                 probabilities[name] = st.number_input(
@@ -252,36 +308,64 @@ def world_section(automaton: Automaton) -> tuple[np.ndarray | None, dict]:
                     max_value=1.0,
                     step=0.05,
                     format="%g",  # 0.005 stays 0.005 instead of showing as 0.01
+                    width=150,
                     **keep(f"w_p_{name}", float(shares.get(name, 0.0))),
                 )
             seed = st.number_input(
                 "Seed",
                 min_value=0,
                 step=1,
+                width=150,
                 help="Same seed, same world.",
                 **keep("w_seed", int(default.get("seed", 1))),
             )
-        st.caption(f"The rest of the cells are {automaton.default_state}.")
+            st.button(
+                "New seed",
+                icon=":material/casino:",
+                help="Another random world with the same shares.",
+                on_click=_new_seed,
+                args=(int(seed),),
+            )
+        st.html(_mix_html(automaton, probabilities))
         setting |= {"probabilities": probabilities, "seed": int(seed)}
     elif kind == "centre":
         names = others or [automaton.default_state]
         first = _centre_state(automaton, default)
         state = st.selectbox("State of the centre cell", names, **keep("w_centre", first))
+        colors = {s.name: s.color for s in automaton.states}
+        st.html(
+            f'<p class="cl-world-note">One {swatch(colors[state])}<b>{html.escape(state)}</b> '
+            f"cell in the centre; the rest are {swatch(colors[automaton.default_state])}"
+            f"<b>{html.escape(automaton.default_state)}</b>.</p>"
+        )
         setting["state"] = state
     elif kind == "draw":
         setting["text"] = _draw_section(automaton, default)
     else:
-        symbols = ", ".join(f"{s.symbol} {s.name}" for s in automaton.states)
+        # the example is a glider in this automaton's own symbols, one per square of the paper
+        dead = automaton.states[automaton.state_index(automaton.default_state)].symbol
+        live = next((s.symbol for s in automaton.states if s.symbol != dead), dead)
         text = st.text_area(
             "World as text",
             height=150,
-            placeholder=". # .\n. . #\n# # #",
+            placeholder="\n".join(
+                "".join(live if c == "#" else dead for c in row) for row in GLIDER
+            ),
             help="One row per line, one symbol per cell; spaces are optional. Smaller than the "
             "grid is fine: it is placed in the centre.",
             **keep("w_text", default.get("text", "")),
         )
-        st.caption(f"Symbols: {symbols}.")
+        st.html(f'<div class="cl-chips cl-world-key">{stain_chips(automaton)}</div>')
         setting["text"] = text
+        if not text.strip():
+            # nothing typed yet is a blank page, not a mistake: say what to do, no error tag
+            st.html(
+                '<p class="cl-world-note cl-world-hint">Type the world here: one row per line, '
+                "one symbol per square, as in the example. A smaller pattern is placed in the "
+                f"centre; the cells around it are <b>{html.escape(automaton.default_state)}</b>."
+                "</p>"
+            )
+            return None, setting
     try:
         return build_world(automaton, setting), setting
     except WorldError as exc:
