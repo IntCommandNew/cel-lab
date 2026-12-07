@@ -42,6 +42,15 @@ SYMBOLS = ".#*o+x@%&=~^"
 
 STATE_COLUMNS = ("name", "symbol", "color")
 RULE_COLUMNS = ("from", "to", "comparison", "value", "count", "probability")
+# Column headers of the rules table; messages quote them so they match what is on screen.
+RULE_LABELS = {
+    "from": "Cell in state",
+    "to": "Becomes",
+    "comparison": "When it has",
+    "value": "Number",
+    "count": "Neighbours in",
+    "probability": "Chance",
+}
 
 
 def blank_form() -> dict:
@@ -181,18 +190,15 @@ def _rule_from_row(row: dict, number: int) -> tuple[dict, list[Issue]]:
     else:
         rule["to"] = _text(row.get("to"))
     comparison = _text(row.get("comparison")) or "always"
-    ignored = [
-        name
-        for key, name in (("value", "Number(s)"), ("count", "Neighbours in state"))
-        if not _blank(row.get(key))
-    ]
+    ignored = [f"'{RULE_LABELS[key]}'" for key in ("value", "count") if not _blank(row.get(key))]
     if comparison == "always" and ignored:
         issues.append(
             Issue(
                 "warning",
                 f"{path}.comparison",
                 f"{label}: {' and '.join(ignored)} {'is' if len(ignored) == 1 else 'are'} ignored "
-                "while 'When it has' is always. Choose a comparison to use them.",
+                f"while '{RULE_LABELS['comparison']}' is always. Choose a comparison to use "
+                f"{'it' if len(ignored) == 1 else 'them'}.",
             )
         )
     if comparison not in COMPARISONS:

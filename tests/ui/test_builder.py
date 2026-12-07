@@ -239,10 +239,10 @@ def test_values_ignored_by_always_are_pointed_out_without_blocking():
     form["rules"] = [rule_row(to="alive", comparison="always", value="2", count="alive")]
     data, issues = definition_from_form(form)
     assert [(i.level, i.path) for i in issues] == [("warning", "form.rules[0].comparison")]
-    assert "Number(s) and Neighbours in state are ignored" in issues[0].message
+    assert "'Number' and 'Neighbours in' are ignored" in issues[0].message
     assert validate(data).ok
     form["rules"] = [rule_row(to="alive", comparison="always", count="alive")]
-    assert "Neighbours in state is ignored" in definition_from_form(form)[1][0].message
+    assert "'Neighbours in' is ignored" in definition_from_form(form)[1][0].message
 
 
 def test_suggested_world_survives_the_form_and_follows_renames():

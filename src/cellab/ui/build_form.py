@@ -19,6 +19,7 @@ from cellab.model import ValidationResult, validate
 from cellab.ui.builder import (
     COMPARISONS,
     RULE_COLUMNS,
+    RULE_LABELS,
     STATE_COLUMNS,
     apply_renames,
     blank_form,
@@ -122,29 +123,38 @@ def _rules_editor(names: list[str]) -> list[dict]:
         hide_index=True,
         width="stretch",
         placeholder="",
+        # No fixed widths: the grid sizes each column to its header (Streamlit's edit icon
+        # included), so headers are never clipped. The labels are short enough for all six
+        # columns to fit the left column at 1440 px; the row reads as a sentence ("cell in
+        # state A becomes B when it has at least 2 neighbours in C").
         column_config={
             "from": st.column_config.SelectboxColumn(
-                "Cell in state", options=["any", *names], default="any", width=115
+                RULE_LABELS["from"], options=["any", *names], default="any"
             ),
             # not required: Streamlit would hold a new row back until it is filled in, so the
             # rule would silently not count; the form explains a missing value instead
-            "to": st.column_config.SelectboxColumn("Becomes", options=names, width=98),
+            "to": st.column_config.SelectboxColumn(RULE_LABELS["to"], options=names),
             "comparison": st.column_config.SelectboxColumn(
-                "When it has", options=list(COMPARISONS), default="always", required=True, width=104
+                RULE_LABELS["comparison"],
+                options=list(COMPARISONS),
+                default="always",
+                required=True,
             ),
             "value": st.column_config.TextColumn(
-                "Number(s)", help="For example 3, or 2, 3 (one of), or 2-4 (between).", width=90
+                RULE_LABELS["value"],
+                help="How many neighbours: for example 3, or 2, 3 (one of), or 2-4 (between).",
             ),
             "count": st.column_config.SelectboxColumn(
-                "Neighbours in state", options=names, width=135
+                RULE_LABELS["count"],
+                options=names,
+                help="The state of the neighbours being counted.",
             ),
             "probability": st.column_config.NumberColumn(
-                "Probability",
-                width=95,
+                RULE_LABELS["probability"],
                 min_value=0.0,
                 max_value=1.0,
                 step=0.01,
-                help="Leave empty when the rule always applies.",
+                help="Probability (0 to 1) that the rule applies. Leave empty when it always does.",
             ),
         },
     )

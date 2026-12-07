@@ -412,6 +412,13 @@ img.cl-grid { display: block; margin: 0.4rem auto; width: auto; height: auto; ma
 .st-key-inoculum [class*="st-key-w_p_"] [data-testid="stWidgetLabel"] p::before {
   content: ""; display: inline-block; width: 0.95em; height: 0.95em; margin-right: 0.45em;
   border: 1px solid #7A8094; border-radius: 2px; vertical-align: -0.12em; }
+/* on a phone the four kinds wrap 3 + 1, leaving Draw alone; set them 2 x 2 instead */
+@media (max-width: 30rem) {
+  .st-key-w_kind [role=radiogroup] { display: grid; grid-template-columns: 1fr 1fr; }
+  .st-key-w_kind [role=radiogroup] > button { width: 100%; margin: 0; }
+  .st-key-w_kind [role=radiogroup] > button:nth-child(2) { border-top-right-radius: 0.5rem; }
+  .st-key-w_kind [role=radiogroup] > button:nth-child(3) { border-bottom-left-radius: 0.5rem; }
+}
 .cl-mix { margin-top: 0.15rem; }
 .cl-mix-strip { display: flex; height: 0.6rem; margin-bottom: 0.4rem; overflow: hidden;
   border: 1px solid #7A8094; border-radius: 2px; }
@@ -480,6 +487,9 @@ textarea[aria-label="World as text"] { padding: 0.6rem; background-color: #FDFCF
   0.25), 0 2px 0 #163F70, 0 0 0.8rem rgba(31, 95, 166, 0.25); }
 .st-key-run_bar_keys [data-testid="stButton"] button:active:enabled { translate: 0 2px;
   box-shadow: none; }
+/* the key shadows above replace the box-shadow Streamlit draws its focus ring with */
+.st-key-run_bar_keys [data-testid="stButton"] button:focus-visible {
+  outline: 2px solid #1F5FA6; outline-offset: 2px; }
 .st-key-run_bar_keys [data-testid="stButton"] button:disabled { box-shadow: none;
   background: #E9ECF1; }
 @media (prefers-reduced-motion: reduce) {

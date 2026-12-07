@@ -490,7 +490,7 @@ an upright, unjoined print handwriting, so it stays easy to read.
 - **Form builder** (*Build*): name, grid size, a states table (name, one-character symbol, colour),
   default state, edges, neighbourhood and a rules table that reads like a sentence: *cell in
   state* / *becomes* / *when it has* (always, exactly, at least, one of, between, ...) /
-  *number(s)* / *neighbours in state* / *probability*. One count condition per rule; combined
+  *number* / *neighbours in* / *chance* (the probability). One count condition per rule; combined
   conditions stay in the JSON editor ("Edit in the form" is disabled there, with the reason).
   A new rule row counts at once; a missing *becomes* is explained by the form, and values that
   *always* ignores are pointed out (warning). Renaming a state renames it in the rules, default

@@ -349,6 +349,8 @@ Streamlit's own.
   counter window, dark like the eyepiece (`{colors.scope-body}`, inset shadow) with bold mono
   digits `#FFF3CF` that glow faintly; *Run N generations* as the lit key (primary, a slight
   bevel); *Continue* and *Save run* as plain keys that press down 2px (not with reduced motion).
+  Keyboard focus on the keys: a 2px accent outline. Tab order: *Options*, counter, Run, Continue,
+  Save run (the last two only once there is a run).
   The counter with Run, and Continue with Save, are pairs: a narrow column wraps between them.
   On a phone the status sentence wraps beside *Options*.
 - **Stage**: the World tab's content on white; it holds the eyepiece, the playback controls and
@@ -421,9 +423,15 @@ Streamlit's own.
   Letters, not numbers, because the sheet sits inside step 1 of the page. Text, number and select
   fields are written on lines (a 1.5px muted underline, no box, transparent on the paper; focus:
   accent underline 2px and a faint accent wash); tables and segmented controls keep their own look.
+  The rules table has no fixed column widths: the grid sizes each column to its header
+  (Streamlit's edit icon included), so no header is clipped. Its short labels read as a sentence
+  across a row (*Cell in state* / *Becomes* / *When it has* / *Number* / *Neighbours in* /
+  *Chance*; `builder.RULE_LABELS`, which messages quote) and fit all six columns at 1440px; the
+  details are in each column's help.
 - **Inoculation** (the *Initial world* step, `run_panel.world_section`): inoculating the slide.
   The source control shows a pictogram before each word (Material Symbols *grain* Random,
   *filter_center_focus* Centre cell, *keyboard* Text, *brush* Draw; hidden from screen readers).
+  Below 480px the four kinds are set 2 x 2 (a 3 + 1 wrap left *Draw* alone on a line).
   *Random*: each *Share of ...* label starts with its state's swatch; *Seed* has a *New seed*
   key (*casino* icon) beside it; under the fields the mix as a strip of stain (one band per
   state, in proportion, the default state's share last, a `{colors.ink-subtle}` edge) and the
@@ -496,6 +504,16 @@ Streamlit's own.
 - Measure every new colour pair: text at least 4.5:1 and the edges of controls at least 3:1
   (the final pass raised the catalogue card's labels to `{colors.ink-muted}`, the protocol's
   field underlines to `#7A8094` and the slider track on the microscope base to 42 % white).
+  Round 2's pieces, measured (worst background of a gradient): control panel status text
+  `#5C6178` on `#EDF0F5` 5.4:1, plate label 11.5:1, counter digits `#FFF3CF` on `#17162B`
+  16:1 and its steppers 15:1, inactive nav `#5C6178` on `#F3F5F8` 5.6:1, the current page's
+  accent bar 5.9:1, lamp rings 3.4-4.6:1, mix strip edge `#7A8094` 3.6:1 against the palest
+  stain, typed text on squared paper 10.9:1 even on a ruling line, step circles 12:1. The
+  ruling itself stays faint (1.2:1) on purpose: it is decoration and must not compete with the
+  text. The plain keys' edge (`#C3C9D5`, 1.5:1) is decoration too: their labels identify them.
+- Keep a visible focus ring on everything that takes focus. Streamlit draws its ring as a
+  `box-shadow`, so a rule that sets a button's `box-shadow` (the control panel's keys) must add
+  a `:focus-visible` outline (2px `{colors.primary}`, offset 2px).
 - Keep methylene blue for actions, selection and focus only.
 - Give each screen one primary action, placed where the eye already is.
 - Show every state: empty, invalid, preview (not run yet), running, playing, paused, error.
@@ -523,6 +541,7 @@ Streamlit's own.
 | >= 1280px | Two columns, the control panel's keys in one row |
 | 640-1280px | Two columns; the control panel's keys wrap as pairs (counter and Run, then Continue and Save) |
 | < 640px | One column in reading order; the top navigation collapses into a menu |
+| < 480px | The initial world's four kinds set 2 x 2 |
 
 Targets stay at least 24 x 24 px (WCAG 2.5.8); Streamlit's controls are 40px high.
 
