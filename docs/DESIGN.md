@@ -376,7 +376,11 @@ an upright, unjoined print handwriting, so it stays easy to read.
   is not shown, so the choices live in plain session keys and are put back when the Lab opens
   again (the form is reloaded from its saved values).
 - The left column holds the definition steps in order; they are a real sequence, so they are
-  numbered (quiet numerals). The right column starts with the **run toolbar**, so the main action
+  numbered, each number in a circle that fills once the step is valid (polish round 2). When the
+  World tab has nothing to show, its empty bench says which step to finish: choose or fix the
+  automaton (step 1), type the initial world (blank *Text*), or fix it as its message says. The
+  top navigation marks the current page with an accent bar; Saved runs has its own heading. The
+  right column starts with the **run toolbar**, so the main action
   sits next to its result and above the fold, then shows the result; the grid is its hero and is
   limited to the window height so the playback controls, counts and chart stay in view at
   1440 x 900.

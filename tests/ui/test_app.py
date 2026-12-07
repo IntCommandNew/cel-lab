@@ -70,9 +70,33 @@ def test_steps_are_shown_in_order(app):
     for number, title, heading in zip(
         (1, 2), ("Automaton", "Initial world"), headings, strict=True
     ):
-        assert f">{number}</span>{title}</h3>" in heading
+        assert f">{number}</span>{title}" in heading
+        assert "cl-ready" in heading and ", ready</span>" in heading  # Life and its world
     # step 3 is the run toolbar above the result
     assert run_button(app).label == "Run 50 generations"
+
+
+def step_headings(at) -> dict[str, bool]:
+    """Each Lab step's title and whether it is marked ready."""
+    found = {}
+    for h in at.get("html"):
+        if m := re.match(r'<h3 class="cl-step[^"]*">.*?</span>([^<]+)', h.value):
+            found[m.group(1)] = "cl-ready" in h.value
+    return found
+
+
+def test_step_numbers_fill_in_when_ready_and_the_bench_says_what_to_do(app):
+    app.radio(key="preset_id").set_value("forest-fire").run()
+    group(app, "w_kind").set_value("text").run()
+    assert step_headings(app) == {"Automaton": True, "Initial world": False}
+    assert "Type the initial world in step 2 to see it here." in texts(app)
+    app.text_area(key="w_text").input("T#").run()
+    assert "Fix the initial world in step 2, as its message says" in texts(app)
+    app.text_area(key="w_text").input("TT").run()
+    assert step_headings(app) == {"Automaton": True, "Initial world": True}
+    use_json(app, "{")
+    assert step_headings(app) == {"Automaton": False, "Initial world": False}
+    assert "Choose an automaton in step 1, or fix its errors there" in texts(app)
 
 
 @pytest.mark.parametrize("preset_id", preset_ids())

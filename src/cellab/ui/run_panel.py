@@ -788,6 +788,15 @@ def _player() -> None:
     _recorder(run, g)
 
 
+def _empty_slide_message(automaton: Automaton | None, setting: dict | None) -> str:
+    """What to do next when there is no world to show, by which step is missing."""
+    if automaton is None:
+        return "Choose an automaton in step 1, or fix its errors there, to see its world here."
+    if setting and setting.get("kind") == "text" and not setting.get("text", "").strip():
+        return "Type the initial world in step 2 to see it here."
+    return "Fix the initial world in step 2, as its message says, to see it here."
+
+
 def world_tab(
     automaton: Automaton | None, preview: np.ndarray | None, setting: dict | None
 ) -> None:
@@ -797,9 +806,7 @@ def world_tab(
     if not showing_run(automaton, setting) or (drawing and ss.get("draw_edit")):
         stop_playback()
         if automaton is None or preview is None:
-            empty_bench(
-                "slide", "The world appears here once the automaton and initial world are valid."
-            )
+            empty_bench("slide", _empty_slide_message(automaton, setting))
             return
         with st.container(key="stage"):
             if ss.get("run") is None:
@@ -935,6 +942,8 @@ def _shelf_tools(runs) -> list:
 def saved_runs_page() -> None:
     ss = st.session_state
     stop_playback()
+    # the page's heading, in the Lab's step style but unnumbered: the shelf is not a step
+    st.html('<h2 class="cl-step cl-first cl-page">Saved runs</h2>')
     if notice := ss.pop("shelf_notice", None):
         (st.error if notice[0] == "error" else st.success)(notice[1])
     runs = list_runs(runs_root())
