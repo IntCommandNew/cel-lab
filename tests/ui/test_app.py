@@ -371,6 +371,25 @@ def test_save_and_open_a_run(app, tmp_path, monkeypatch):
     assert "_game-of-life" not in opened  # no folder names in messages
 
 
+def panel_status(at) -> str:
+    """The control panel's status sentence (the lamp's words)."""
+    status = next(h.value for h in at.get("html") if 'class="cl-status"' in h.value)
+    return re.sub(r"<[^>]+>", "", status)
+
+
+def test_control_panel_says_what_the_stage_holds(app, tmp_path, monkeypatch):
+    monkeypatch.setenv("CELLAB_RUNS_DIR", str(tmp_path))
+    assert panel_status(app) == "Not grown yet"
+    run_button(app).click().run()
+    assert panel_status(app) == "Grown to generation 50, not saved"
+    button(app, "Save run").click().run()
+    assert panel_status(app) == "Grown to generation 50, saved"
+    button(app, "Continue").click().run()
+    assert panel_status(app) == "Grown to generation 100, not saved", "saved only up to 50"
+    app.segmented_control(key="w_kind").set_value("centre").run()
+    assert panel_status(app) == "Settings changed since the last run"
+
+
 def test_saved_runs_are_a_shelf_of_dishes(app, tmp_path, monkeypatch):
     monkeypatch.setenv("CELLAB_RUNS_DIR", str(tmp_path))
     app.number_input(key="r_generations").set_value(5).run()

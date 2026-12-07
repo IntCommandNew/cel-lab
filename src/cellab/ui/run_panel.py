@@ -339,21 +339,62 @@ def _run_options(automaton: Automaton) -> RunSettings:
     return RunSettings(history, int(every), seed)
 
 
-def run_toolbar(automaton: Automaton, world: np.ndarray | None, setting: dict) -> None:
-    """Generations, Run / Continue / Save and the options, in one row above the stage."""
+def _mark_saved(run) -> None:
+    """Remember that the run on the stage is on disk as it is now (see `run_status`)."""
+    st.session_state.saved_mark = (id(run), run.last_generation, len(run.analyses))
+
+
+def run_status(automaton: Automaton, setting: dict) -> tuple[str, str]:
+    """What the stage holds, for the control panel's status lamp: (kind, sentence)."""
     ss = st.session_state
-    with st.container(horizontal=True, vertical_alignment="bottom", key="run_bar"):
-        # no max_value: a browser field over its maximum keeps showing the typed number while
-        # Streamlit silently keeps the old one; the limit is explained below instead
-        generations = st.number_input(
-            "Generations",
-            min_value=1,
-            step=10,
-            width=150,
-            **keep("r_generations", 50),
-        )
-        too_many = int(generations) > MAX_GUI_GENERATIONS
-        _run_buttons(automaton, world, setting, int(generations), too_many)
+    run = ss.get("run")
+    if run is None:
+        return "idle", "Not grown yet"
+    if not showing_run(automaton, setting):
+        return "changed", "Settings changed since the last run"
+    grown = f"Grown to generation {run.last_generation:,}"
+    if ss.get("saved_mark") == (id(run), run.last_generation, len(run.analyses)):
+        return "saved", f"{grown}, saved"
+    return "grown", f"{grown}, not saved"
+
+
+def _status_lamp(kind: str, sentence: str) -> None:
+    st.html(
+        f'<div class="cl-status" role="status"><span class="cl-lamp cl-lamp-{kind}" '
+        f'aria-hidden="true"></span>{html.escape(sentence)}</div>'
+    )
+
+
+def run_toolbar(automaton: Automaton, world: np.ndarray | None, setting: dict) -> None:
+    """The incubator's control panel above the stage: a status line with Options, then the
+    generation counter, Run, Continue and Save run."""
+    ss = st.session_state
+    with st.container(key="run_bar", gap="small"):
+        with st.container(horizontal=True, vertical_alignment="center", key="run_bar_head"):
+            status = st.empty()  # filled last: Run, Continue or Save may change it
+            with st.container(horizontal=True, horizontal_alignment="right"):
+                settings = _run_options(automaton)
+        keys = dict(horizontal=True, vertical_alignment="center", gap="small", width="content")
+        with st.container(horizontal=True, vertical_alignment="center", key="run_bar_keys"):
+            start, pair = st.container(**keys), st.container(**keys)
+        with start:
+            # the label printed on the plate beside the counter window, as on an instrument;
+            # the field keeps "Generations" as its accessible name
+            st.html('<span class="cl-plate-label" aria-hidden="true">Generations</span>')
+            # no max_value: a browser field over its maximum keeps showing the typed number
+            # while Streamlit silently keeps the old one; the limit is explained below instead
+            generations = st.number_input(
+                "Generations",
+                min_value=1,
+                step=10,
+                width=140,
+                label_visibility="collapsed",
+                **keep("r_generations", 50),
+            )
+            too_many = int(generations) > MAX_GUI_GENERATIONS
+            _run_buttons(automaton, world, setting, settings, int(generations), too_many, pair)
+        with status:
+            _status_lamp(*run_status(automaton, setting))
     if too_many:
         st.error(
             f"The GUI computes at most {MAX_GUI_GENERATIONS:,} generations at a time. Use a "
@@ -366,30 +407,34 @@ def run_toolbar(automaton: Automaton, world: np.ndarray | None, setting: dict) -
 
 
 def _run_buttons(
-    automaton: Automaton, world: np.ndarray | None, setting: dict, generations: int, too_many: bool
+    automaton: Automaton,
+    world: np.ndarray | None,
+    setting: dict,
+    settings: RunSettings,
+    generations: int,
+    too_many: bool,
+    pair,
 ) -> None:
+    """Run beside the counter (the caller's container); Continue and Save as a pair after it,
+    so a narrow panel wraps them together onto the next line."""
     ss = st.session_state
-    buttons = st.container(horizontal=True, vertical_alignment="bottom", width="content")
-    options = st.container(horizontal=True, horizontal_alignment="right")
-    with options:  # filled first: Run needs the settings; shown at the end of the row
-        settings = _run_options(automaton)
     label = generations_label(generations)
-    with buttons:
-        if st.button(f"Run {label}", type="primary", disabled=world is None or too_many):
-            try:
-                with st.spinner(f"Growing {label}..."):
-                    ss.run = simulate(automaton, world, generations, settings, setting)
-                ss.run_context = (automaton, setting)
-                ss.draw_edit = False
-                stop_playback()
-                show_world_tab()
-                ss.view_gen = None  # show the last generation
-                ss.run_notice = None
-            except SimulationError as exc:
-                ss.run_error = str(exc)
-        if not showing_run(automaton, setting):
-            return
-        run = ss.run  # may have been replaced by the Run button just above
+    if st.button(f"Run {label}", type="primary", disabled=world is None or too_many):
+        try:
+            with st.spinner(f"Growing {label}..."):
+                ss.run = simulate(automaton, world, generations, settings, setting)
+            ss.run_context = (automaton, setting)
+            ss.draw_edit = False
+            stop_playback()
+            show_world_tab()
+            ss.view_gen = None  # show the last generation
+            ss.run_notice = None
+        except SimulationError as exc:
+            ss.run_error = str(exc)
+    if not showing_run(automaton, setting):
+        return
+    run = ss.run  # may have been replaced by the Run button just above
+    with pair:
         if run.automaton == automaton and st.button(
             "Continue",
             disabled=too_many,
@@ -405,6 +450,7 @@ def _run_buttons(
         if st.button("Save run"):
             try:
                 save_run(run, run.meta.get("folder"), root=runs_root())
+                _mark_saved(run)
                 name = run_label(run.automaton.name, run.last_generation, run.meta["created"])
                 ss.run_notice = f"Saved: {name}. Find it under Saved runs."
             except OSError as exc:
@@ -721,6 +767,7 @@ def _open_run(folder: str) -> bool:
         st.error(str(exc))
         return False
     ss.adopt_run = True  # shown with the Lab's current settings until they are changed
+    _mark_saved(ss.run)
     stop_playback()
     show_world_tab()
     ss.view_gen = None

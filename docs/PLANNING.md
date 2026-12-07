@@ -128,6 +128,36 @@ the later pages reuse; then the pages; the frame around them last, so it matches
       (known: the Build form's *Neighbours* choice overflows on a phone);
       screenshots for the README and the presentation.
 
+## GUI polish round 2 (Dec 2026)
+
+**Goal:** the parts still in plain Streamlit style get the lab look too: the run toolbar, the
+*Initial world* step and the top navigation. Same workflow as the distinction track: one branch
+and PR per step, `DESIGN.md` and `docs/DESIGN.md` sec. 11 updated, screenshots at 1440x900,
+1280x720, 1000x800 (where the toolbar wraps) and 390 px.
+
+Order: the toolbar first (it sits above the eyepiece, the first thing people look at); then the
+step that feeds it; the frame around everything last, so it matches.
+
+- [x] **1. Control panel:** the run toolbar as the incubator's control panel, a light enamel
+      plate joined to the top of the result. The generation count is a counter window (dark,
+      like the eyepiece, lamp-coloured tabular digits) with its steppers; *Run N generations*
+      is the lit start key; *Continue* and *Save run* are plain keys; *Options* a small key at
+      the end. A status lamp with one line says what the stage holds: *Not grown yet*,
+      *Grown to generation 50, not saved* / *saved*, *Settings changed since the last run*.
+      Designed wrapping at 640-1280 px: counter and Run on one line, the rest on the next;
+      Options sits on the status line, never alone.
+- [ ] **2. Inoculation:** the *Initial world* step as inoculating the slide. The kind control
+      with pictograms (*Random* scattered cells, *Centre cell* one cell, *Text* typed rows,
+      *Draw* a brush); random shares labelled with their stain swatch and a *New seed* key
+      (dice) beside the seed; *Text* written in the mono face on squared paper with the symbol
+      key as stain chips (as on the catalogue card); *Centre cell* with the state's swatch.
+- [ ] **3. Frame:** the top navigation and the step headings. The header as the edge of the
+      bench: links with icons, the current page with an accent bar (the tabs' language), the
+      step numbers of the left column drawn like the protocol's letters (in a circle), and the
+      Saved runs page given the same heading style.
+- [ ] **4. Final pass:** the Build rules table's clipped column headers (known gap), contrast and
+      keyboard check of the new pieces, reduced motion, README screenshots refreshed.
+
 ## Sprint 4 - Natural-language parsing (due L13, 8 Jan 2027)
 
 **Deliverable:** parsing the natural-language description of an automaton.

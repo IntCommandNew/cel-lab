@@ -352,7 +352,8 @@ an upright, unjoined print handwriting, so it stays easy to read.
 ```text
 [CelLab]  Lab | Saved runs                          (top navigation)
 
-1 Automaton                        Generations [50] [Run 50 generations] [Continue] [Save run] [Options]
+1 Automaton                        o Grown to generation 50, not saved              [Options]
+                                   Generations [#50#] [Run 50 generations] [Continue] [Save run]
   [Known automata | Build | JSON]  [ World | Analysis | Definition | JSON ]
   petri dishes / form / JSON       +--------------------------------------+
 2 Initial world                    | Game of Life    Generation 12 of 50  |
@@ -405,11 +406,16 @@ an upright, unjoined print handwriting, so it stays easy to read.
   `run_logic.apply_stroke`, plain Python with tests (AppTest cannot run the component's
   JavaScript). Cells are whole pixels sized to fit the column, so hairlines stay crisp. After
   *Run* the stage shows the run; *Edit the drawing* under it brings the drawing back.
-- **Run toolbar**: generations (up to 10,000 in the GUI; a larger number is explained and blocks
-  *Run* instead of being silently replaced); *Run N generations* (the page's one primary button),
-  *Continue* (extends the same run by the same number) and *Save run* (to `data/runs/`, or
-  `CELLAB_RUNS_DIR`). The rarely changed settings sit in an *Options* popover at the end of the
-  row: which generations to keep and, for automata with random rules, their seed.
+- **Run toolbar** (the incubator's control panel, polish round 2): generations (up to 10,000 in
+  the GUI; a larger number is explained and blocks *Run* instead of being silently replaced);
+  *Run N generations* (the page's one primary button), *Continue* (extends the same run by the
+  same number) and *Save run* (to `data/runs/`, or `CELLAB_RUNS_DIR`). The rarely changed
+  settings sit in an *Options* popover on the panel's status line: which generations to keep
+  and, for automata with random rules, their seed. The status line (`run_panel.run_status`) says
+  what the stage holds: *Not grown yet*, *Grown to generation N, not saved*, *Grown to
+  generation N, saved* (saved or opened, and unchanged since: *Continue* or a new answer makes it
+  unsaved again), or *Settings changed since the last run* (the stage previews the new world).
+  It is a `role="status"` region, so screen readers hear the change.
 - **Saved runs page**: a shelf of petri dishes, one per stored run (newest first), each showing
   what grew in the run: its last generation (1D runs: the generations up to it), drawn like the
   known-automata dishes (`run_logic.run_dish`, `dish_png`). Under each dish: automaton, number

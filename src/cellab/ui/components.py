@@ -229,7 +229,7 @@ textarea[aria-label="Definition (JSON)"] {
   font-family: "Atkinson Hyperlegible Mono", monospace; font-size: 0.85rem; }
 /* the grid fits the window, so the playback controls under it stay in view */
 img.cl-grid { display: block; margin: 0.4rem auto; width: auto; height: auto; max-width: 100%;
-  max-height: calc(100vh - 27rem); min-height: 12rem; object-fit: contain;
+  max-height: calc(100vh - 29rem); min-height: 12rem; object-fit: contain;
   image-rendering: pixelated; }
 .cl-legend { color: #5C6178; font-size: 0.875rem; }
 /* Known automata (Lab) and saved runs (Saved runs shelf) as petri dishes seen from above:
@@ -283,7 +283,7 @@ img.cl-grid { display: block; margin: 0.4rem auto; width: auto; height: auto; ma
 /* The eyepiece (World tab): a round lit field on the dark microscope body, the grid (the
    slide) inside it. Sizes come from the eyepiece's own box: --d is the field's diameter,
    --kw the slide's width as a share of it (set per grid), --bar the scale bar's share. */
-.cl-scope { container: scope / size; height: clamp(18rem, calc(100vh - 31.5rem), 46rem);
+.cl-scope { container: scope / size; height: clamp(18rem, calc(100vh - 34.25rem), 46rem);
   margin: -1.1rem -1.25rem 0.35rem; border-radius: 5px 5px 0 0; overflow: hidden; color: #EEEBF8;
   background: radial-gradient(ellipse 70% 80% at 50% 45%, #25233F 0%, #17162B 62%, #11101F 100%); }
 .cl-view { --d: min(100cqw - 2.25rem, 100cqh - 2.25rem); position: relative; height: 100%; }
@@ -373,6 +373,62 @@ img.cl-grid { display: block; margin: 0.4rem auto; width: auto; height: auto; ma
   .st-key-run_view,
   .st-key-scope_controls [data-testid="stElementContainer"]:has([data-testid="stProgress"]) {
     order: -1; flex-basis: 100%; }
+}
+/* The run toolbar as the incubator's control panel: an enamel plate with four screws, a status
+   line (lamp + sentence) with Options, then the generation counter (a dark window with lamp
+   digits, like the eyepiece), the lit Run key and the plain keys. */
+.st-key-run_bar { position: relative; padding: 0.45rem 1rem 0.7rem; border: 1px solid #C9CFDA;
+  border-radius: 6px; background: linear-gradient(#FFFFFF, #EDF0F5);
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 1px 2px rgba(46, 42, 92, 0.14); }
+.st-key-run_bar::before { content: ""; position: absolute; inset: 0.3rem; pointer-events: none;
+  --screw: radial-gradient(circle, #8A91A3 0 0.07rem, #C3C9D5 0.08rem 0.16rem,
+    #A5ACBB 0.17rem 0.2rem, transparent 0.21rem);
+  background: var(--screw) left top, var(--screw) right top, var(--screw) left bottom,
+    var(--screw) right bottom;
+  background-size: 0.45rem 0.45rem; background-repeat: no-repeat; }
+.st-key-run_bar_head { flex-wrap: nowrap; padding-bottom: 0.35rem;
+  border-bottom: 1px solid #D5DAE3; }
+/* the status takes the room and wraps its sentence; Options keeps its size at the end */
+.st-key-run_bar_head > [data-testid="stElementContainer"] { flex: 1 1 0; min-width: 0; }
+.st-key-run_bar_head > [data-testid="stLayoutWrapper"] { flex: 0 0 auto; width: auto; }
+.st-key-run_bar_head [data-testid="stPopover"] button { min-height: 0; height: 1.9rem;
+  padding: 0 0.6rem; font-size: 0.9rem; }
+.cl-plate-label { color: #2E2A5C; font-size: 0.9rem; white-space: nowrap; }
+[data-testid="stElementContainer"]:has(> [data-testid="stHtml"] .cl-plate-label) {
+  flex: 0 0 auto; width: max-content; }
+.cl-status { display: flex; align-items: center; gap: 0.55rem; color: #5C6178;
+  font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.cl-lamp { flex: none; width: 0.75rem; height: 0.75rem; border-radius: 50%;
+  border: 1px solid #7A8094; background: radial-gradient(circle at 35% 30%, #F3F5F8, #C3C9D5); }
+.cl-lamp-grown { border-color: #A87410; box-shadow: 0 0 0.45rem rgba(232, 163, 58, 0.75);
+  background: radial-gradient(circle at 35% 30%, #FFFEF8, #F2C76E 60%, #E8A33A); }
+.cl-lamp-saved { border-color: #2E7A48; box-shadow: 0 0 0.45rem rgba(79, 157, 105, 0.7);
+  background: radial-gradient(circle at 35% 30%, #F2FBF4, #7CC596 60%, #4F9D69); }
+.cl-lamp-changed { border: 2px solid #A87410; background: #FBF3E0; }
+.st-key-run_bar_keys { flex-wrap: wrap; row-gap: 0.6rem; }
+.st-key-run_bar [data-testid="stNumberInputContainer"] { background: #17162B;
+  border-color: #17162B; box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.7); }
+.st-key-run_bar [data-testid="stNumberInputContainer"]:focus-within {
+  outline: 2px solid #1F5FA6; outline-offset: 2px; }
+.st-key-run_bar [data-testid="stNumberInputField"] { color: #FFF3CF; background: transparent;
+  font-family: "Atkinson Hyperlegible Mono", monospace; font-size: 1.1rem; font-weight: 700;
+  font-variant-numeric: tabular-nums; letter-spacing: 0.04em;
+  text-shadow: 0 0 0.4rem rgba(255, 236, 190, 0.45); }
+.st-key-run_bar [data-testid="stNumberInputContainer"] button { color: #EEEBF8;
+  background: transparent; }
+.st-key-run_bar [data-testid="stNumberInputContainer"] button:hover:enabled {
+  color: #FFFFFF; background: rgba(238, 235, 248, 0.14); }
+.st-key-run_bar_keys [data-testid="stButton"] button { box-shadow: inset 0 1px 0 #FFFFFF,
+  0 2px 0 #C3C9D5; background: linear-gradient(#FFFFFF, #F1F3F7); }
+.st-key-run_bar_keys [data-testid="stButton"] button[kind="primary"] {
+  background: linear-gradient(#2A6DB8, #1F5FA6); box-shadow: inset 0 1px 0 rgba(255, 255, 255,
+  0.25), 0 2px 0 #163F70, 0 0 0.8rem rgba(31, 95, 166, 0.25); }
+.st-key-run_bar_keys [data-testid="stButton"] button:active:enabled { translate: 0 2px;
+  box-shadow: none; }
+.st-key-run_bar_keys [data-testid="stButton"] button:disabled { box-shadow: none;
+  background: #E9ECF1; }
+@media (prefers-reduced-motion: reduce) {
+  .st-key-run_bar_keys [data-testid="stButton"] button:active:enabled { translate: none; }
 }
 /* The population chart as a chart recorder's strip: paper with a major grid (one line per
    axis label, --nx x --ny divisions) and a minor one (5 per division), perforated edges, the

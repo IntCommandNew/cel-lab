@@ -109,7 +109,7 @@ components:
   eyepiece:
     backgroundColor: "{colors.scope-body}"
     textColor: "{colors.scope-text}"
-    height: clamp(18rem, 100vh - 24.5rem, 46rem)
+    height: clamp(18rem, 100vh - 34.25rem, 46rem)
     field: round, "{colors.lamp}" to "{colors.lamp-edge}", graticule ticks outside it
     content: name and generation in the top corners, scale bar and grid size in the bottom ones
   petri-dish:
@@ -117,9 +117,13 @@ components:
     rim: "{colors.dish-glass}"
     agar: "{colors.agar}"
     selected: 2px "{colors.primary}" ring outside the rim, name in bold
-  run-toolbar:
-    layout: one row above the result tabs
-    content: Generations, Run (primary), Continue, Save run, Options popover at the end
+  control-panel:
+    backgroundColor: "#FFFFFF to #EDF0F5, an enamel plate with four screws"
+    border: 1px solid "#C9CFDA"
+    rounded: "{rounded.stage}"
+    status-line: lamp (unlit, lamp amber, green, warning ring) + sentence, Options at the end
+    keys: Generations printed on the plate, counter window "{colors.scope-body}" with digits
+      "#FFF3CF" in Atkinson Hyperlegible Mono, Run (primary), Continue, Save run
   swatch:
     size: 0.95em
     border: 1px solid "{colors.ink-subtle}"
@@ -262,7 +266,8 @@ whose ink arc sweeps round (it stands still with reduced motion).
 ### Lab page
 
 ```text
-1 Automaton                           Generations [50]  [Run 50 generations] [Continue] [Save run]  [Options]
+1 Automaton                           o Grown to generation 50, not saved      [Options]
+                                      Generations [#50#] [Run 50 generations] [Continue] [Save run]
   [Known automata | Build | JSON]     World | Analysis | Definition | JSON
   (o)  (o)  ((O))  (o)                +-------------------------------------------+
   Brian's  Forest  Life  Rule 30      | Game of Life  .-----.  Generation 12 of 50|
@@ -280,14 +285,14 @@ whose ink arc sweeps round (it stands still with reduced motion).
 
 - Left column (2/5, or 3/5 while building, because the tables need room): the definition steps,
   numbered because they are a real sequence.
-- Right column: the **run toolbar** first, so the main action sits next to its result and above
-  the fold; then the result tabs; the stage is the World tab.
-- The eyepiece is limited to the window height (`calc(100vh - 31.5rem)`), so the playback controls,
+- Right column: the **control panel** (the run toolbar) first, so the main action sits next to
+  its result and above the fold; then the result tabs; the stage is the World tab.
+- The eyepiece is limited to the window height (`calc(100vh - 34.25rem)`), so the playback controls,
   the counts line and the population chart stay in view at 1440 x 900. The grid's corners touch the
   edge of the round field, so a grid is smaller than it would be on a flat stage (about 290 x 215 px
   for Life at 1440 x 900): the price of the instrument.
 - Rarely changed run settings (which generations to keep, the seed for random rules) live in the
-  **Options** popover at the end of the toolbar.
+  **Options** popover at the end of the panel's status line.
 - On a phone the columns stack in reading order: automaton, initial world, toolbar, result.
 
 ### Spacing
@@ -318,6 +323,19 @@ Streamlit's own.
   inside its popover); segmented controls and chips wrap onto a second line instead of
   scrolling sideways, which hid options on a phone;
   select boxes for longer lists.
+- **Control panel** (the run toolbar, `run_panel.run_toolbar`): the incubator's control panel,
+  an enamel plate (white to `#EDF0F5`, a `#C9CFDA` edge, a screw in each corner, a small shadow)
+  above the result tabs. Two lines. The status line: a lamp and one sentence on what the stage
+  holds (`run_status`): unlit grey *Not grown yet*; lit in lamp amber *Grown to generation N,
+  not saved*; lit green *..., saved*; a hollow `{colors.signal-warning}` ring *Settings changed
+  since the last run*. The words carry the meaning; the lamp helps scanning. *Options* (small)
+  sits at the end of the line, so the keys below never leave it alone on a line. Then the keys:
+  *Generations* printed on the plate (the field keeps it as its accessible name) beside a
+  counter window, dark like the eyepiece (`{colors.scope-body}`, inset shadow) with bold mono
+  digits `#FFF3CF` that glow faintly; *Run N generations* as the lit key (primary, a slight
+  bevel); *Continue* and *Save run* as plain keys that press down 2px (not with reduced motion).
+  The counter with Run, and Continue with Save, are pairs: a narrow column wraps between them.
+  On a phone the status sentence wraps beside *Options*.
 - **Stage**: the World tab's content on white; it holds the eyepiece, the playback controls and
   the counts line.
 - **Eyepiece** (`run_panel.show_scope`): the dark microscope body, full width at the top of the
@@ -460,7 +478,7 @@ Streamlit's own.
 - Don't use red or any stain colour for interface controls.
 - Don't add generic cards, emojis or decorative icons. Shadows, gradients and glass belong to the
   lab objects (eyepiece, dishes, notebook, specimen slide and catalogue card, recorder paper,
-  tags); each one is a real thing from a lab, used for what it is used for there.
+  control panel, tags); each one is a real thing from a lab, used for what it is used for there.
 - Use the margin rule colour (`{colors.margin-rule}`) only as paper ruling (the notebook's margin,
   the catalogue card's header rule), never as a signal: red stays reserved for errors.
 - Don't let the eyepiece hide any part of the grid: the slide always fits inside the field.
@@ -472,8 +490,8 @@ Streamlit's own.
 
 | Width | Changes |
 | --- | --- |
-| >= 1280px | Two columns, toolbar in one row |
-| 640-1280px | Two columns; the toolbar wraps, Options moves to the next line |
+| >= 1280px | Two columns, the control panel's keys in one row |
+| 640-1280px | Two columns; the control panel's keys wrap as pairs (counter and Run, then Continue and Save) |
 | < 640px | One column in reading order; the top navigation collapses into a menu |
 
 Targets stay at least 24 x 24 px (WCAG 2.5.8); Streamlit's controls are 40px high.
@@ -496,4 +514,3 @@ Targets stay at least 24 x 24 px (WCAG 2.5.8); Streamlit's controls are 40px hig
   not drawn in the eyepiece.
 - The petri-dish picker styles Streamlit's radio markup with CSS (`stRadioOption`,
   `data-selected`); check it after upgrading Streamlit.
-- The run toolbar wraps on medium widths; acceptable, but not designed in detail.

@@ -78,7 +78,7 @@ CSS = """
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0.15rem 0.5rem rgba(46, 42, 92, 0.16); }
 .cl-draw { position: relative; z-index: 0; }
 canvas {
-  display: block; max-width: 100%; max-height: calc(100vh - 27rem); width: auto; height: auto;
+  display: block; max-width: 100%; max-height: calc(100vh - 29rem); width: auto; height: auto;
   image-rendering: pixelated; cursor: crosshair; touch-action: none;
 }
 .cl-cursor {
