@@ -406,6 +406,20 @@ Streamlit's own.
   Letters, not numbers, because the sheet sits inside step 1 of the page. Text, number and select
   fields are written on lines (a 1.5px muted underline, no box, transparent on the paper; focus:
   accent underline 2px and a faint accent wash); tables and segmented controls keep their own look.
+- **Inoculation** (the *Initial world* step, `run_panel.world_section`): inoculating the slide.
+  The source control shows a pictogram before each word (Material Symbols *grain* Random,
+  *filter_center_focus* Centre cell, *keyboard* Text, *brush* Draw; hidden from screen readers).
+  *Random*: each *Share of ...* label starts with its state's swatch; *Seed* has a *New seed*
+  key (*casino* icon) beside it; under the fields the mix as a strip of stain (one band per
+  state, in proportion, the default state's share last, a `{colors.ink-subtle}` edge) and the
+  same mix in words (swatch, name, bold percentage). *Centre cell*: one sentence with swatches
+  (*One fire cell in the centre; the rest are empty.*). *Text*: the field is squared paper
+  (`{colors.paper}`, `{colors.paper-ruling}` lines every 1.2rem, scrolling with the text) in
+  Atkinson Hyperlegible Mono with one character per square (letter spacing fills the square);
+  the example is a glider in the automaton's own symbols; under it the symbol key as stain
+  chips (the catalogue card's), the default state marked. A blank field gets a muted hint
+  (how to write the world, what fills the rest), not an error tag: nothing typed is not a
+  mistake.
 - **Drawing surface** (*Draw* initial world): preparing a slide. It replaces the grid on the
   stage. Above it one stain bottle per state (a small glass bottle filled with the state colour,
   a dark dropper bulb, the name and its number key); the bottle in use is lifted out of the rack
@@ -478,7 +492,8 @@ Streamlit's own.
 - Don't use red or any stain colour for interface controls.
 - Don't add generic cards, emojis or decorative icons. Shadows, gradients and glass belong to the
   lab objects (eyepiece, dishes, notebook, specimen slide and catalogue card, recorder paper,
-  control panel, tags); each one is a real thing from a lab, used for what it is used for there.
+  control panel, the text world's squared paper, tags); each one is a real thing from a lab,
+  used for what it is used for there.
 - Use the margin rule colour (`{colors.margin-rule}`) only as paper ruling (the notebook's margin,
   the catalogue card's header rule), never as a signal: red stays reserved for errors.
 - Don't let the eyepiece hide any part of the grid: the slide always fits inside the field.

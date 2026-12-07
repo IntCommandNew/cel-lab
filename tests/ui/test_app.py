@@ -512,6 +512,38 @@ def by_key(at, key):
     return next(b for b in at.button if b.key == key)
 
 
+def test_initial_world_shows_the_mix_and_a_new_seed(app):
+    mix = next(h.value for h in app.get("html") if 'class="cl-mix"' in h.value)
+    assert "alive <b>30%</b>" in mix and "dead <b>70%</b>" in mix
+    button(app, "New seed").click().run()
+    seed = app.number_input(key="w_seed").value
+    assert seed != 1
+    assert app.session_state["_saved_w_seed"] == seed, "kept while the step is hidden"
+    app.radio(key="preset_id").set_value("forest-fire").run()
+    app.number_input(key="w_p_fire").set_value(0.6).run()  # 55% trees + 60% fire
+    assert not [h for h in app.get("html") if 'class="cl-mix"' in h.value], "no strip over 100%"
+
+
+def test_text_world_lists_its_symbols_as_stain_chips(app):
+    group(app, "w_kind").set_value("text").run()
+    key = next(h.value for h in app.get("html") if "cl-world-key" in h.value)
+    assert key.count('class="cl-chip"') == 2 and "(default)" in key
+    app.radio(key="preset_id").set_value("forest-fire").run()
+    group(app, "w_kind").set_value("text").run()
+    assert app.text_area(key="w_text").placeholder == ".T.\n..T\nTTT", "its own symbols"
+
+
+def test_blank_text_world_is_a_hint_not_an_error(app):
+    app.radio(key="preset_id").set_value("forest-fire").run()
+    group(app, "w_kind").set_value("text").run()
+    assert app.text_area(key="w_text").value == ""
+    assert not app.error, "nothing typed yet is not a mistake"
+    assert "Type the world here" in texts(app)
+    assert run_button(app).disabled
+    app.text_area(key="w_text").input("T#").run()
+    assert "unknown symbols #" in app.error[0].value, "real mistakes still get the error tag"
+
+
 def test_arrow_buttons_step_through_generations(app):
     run_button(app).click().run()
     assert by_key(app, "view_next").disabled  # already at the last generation

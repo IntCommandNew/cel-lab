@@ -1604,5 +1604,49 @@ we will work on GUI polish round 2. create an implementation plan for it, then s
 commit and open the PR, then start the next step.
 ````
 
-- **Result:** Committed step 1 (control panel) on `feature/control-panel` and opened its pull
-  request into `main`.
+- **Result:** Committed step 1 (control panel) and opened PR #33. Started step 2 (inoculation) on
+  `feature/inoculation`, branched from step 1 (not committed): pictograms on the world kinds,
+  stain swatches on the shares, *New seed*, the mix as a stain strip, the text world on squared
+  paper with stain chips; tests and both DESIGN files updated.
+
+### 2026-12-07 15:29 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+[Image #1] why is the empty example text for forest fire with symbols for GoL?
+````
+
+- **Pasted:** [Image #1] Screenshot (opened in an image viewer) of the Lab page with Forest Fire
+  and the *Text* initial world: the squared-paper field shows the example `. # .` / `. . #` /
+  `# # #` in Game of Life symbols, above the stain chips (empty, tree, fire) and an error tag.
+- **Result:** Explained: the screenshot is the one taken before the example was changed to use the
+  automaton's own symbols. A fresh screenshot of the current code shows `.T.` / `..T` / `TTT`;
+  no code changed.
+
+### 2026-12-07 15:37 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+add it to step 2.
+````
+
+- **Result:** Step 2: a blank *Text* world now shows a muted hint (how to write it, what fills the
+  rest) instead of the "world is empty" error tag; *Run* stays disabled and real mistakes keep
+  the error. New UI test; `DESIGN.md`, `docs/DESIGN.md`, `PLANNING.md` updated. Not committed.
+
+### 2026-12-07 15:43 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+commit step 2 and open its PR. reword in step 3.
+````
+
+- **Result:** Committed step 2 (inoculation) on `feature/inoculation`, rebased onto `main` (PR #33
+  was already merged) and opened its pull request. The World tab's empty-state wording is noted
+  in the plan's step 3.
