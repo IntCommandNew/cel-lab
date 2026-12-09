@@ -1,0 +1,867 @@
+{
+  "dataset": {
+    "format_version": 1,
+    "base_seed": 2026,
+    "created": "2026-12-09T14:26:33+00:00",
+    "steps": 64
+  },
+  "split": "test",
+  "models": {
+    "copy": {
+      "description": "generation t + n predicted to equal generation t"
+    },
+    "majority": {
+      "description": "every cell predicted as the most common training target"
+    },
+    "cnn": {
+      "description": "Horizon-aware residual dilated CNN, one-hot input, circular 3x3 convolutions, 16 hidden channels. Receptive field is expanded according to the prediction horizon and capped at full toroidal grid coverage.",
+      "input": "one-hot grid",
+      "framework": "PyTorch 2.14.1+cu132",
+      "parameters": 9779,
+      "epochs": 10,
+      "total_epochs": 70,
+      "seed": 42,
+      "training_seconds": 241.009,
+      "hardware": "NVIDIA GeForce RTX 4070 SUPER",
+      "channels": 16,
+      "parameters_by_horizon": {
+        "1": 499,
+        "2": 2819,
+        "4": 5139,
+        "8": 7459,
+        "16": 9779,
+        "32": 9779,
+        "64": 9779
+      },
+      "epochs_by_horizon": {
+        "1": 10,
+        "2": 10,
+        "4": 10,
+        "8": 10,
+        "16": 10,
+        "32": 10,
+        "64": 10
+      },
+      "best_epoch_by_horizon": {
+        "1": 10,
+        "2": 10,
+        "4": 10,
+        "8": 10,
+        "16": 10,
+        "32": 8,
+        "64": 9
+      },
+      "training_seconds_by_horizon": {
+        "1": 20.472,
+        "2": 29.528,
+        "4": 39.034,
+        "8": 48.994,
+        "16": 60.62,
+        "32": 41.009,
+        "64": 1.352
+      },
+      "dilations_by_horizon": {
+        "1": [],
+        "2": [
+          1
+        ],
+        "4": [
+          1,
+          2
+        ],
+        "8": [
+          1,
+          2,
+          4
+        ],
+        "16": [
+          1,
+          2,
+          4,
+          8
+        ],
+        "32": [
+          1,
+          2,
+          4,
+          8
+        ],
+        "64": [
+          1,
+          2,
+          4,
+          8
+        ]
+      },
+      "receptive_radius_by_horizon": {
+        "1": 1,
+        "2": 2,
+        "4": 4,
+        "8": 8,
+        "16": 16,
+        "32": 16,
+        "64": 16
+      },
+      "seed_by_horizon": {
+        "1": 43,
+        "2": 44,
+        "4": 46,
+        "8": 50,
+        "16": 58,
+        "32": 74,
+        "64": 106
+      },
+      "training_config": {
+        "batch_size": 256,
+        "max_epochs": 10,
+        "early_stopping_patience": 3,
+        "learning_rate": 0.001,
+        "weight_decay": 1e-05
+      }
+    }
+  },
+  "results": [
+    {
+      "automaton": "game-of-life",
+      "model": "copy",
+      "n": 1,
+      "pairs": 19200,
+      "cell_accuracy": 0.8875,
+      "grid_exact": 0.0352
+    },
+    {
+      "automaton": "game-of-life",
+      "model": "majority",
+      "n": 1,
+      "pairs": 19200,
+      "cell_accuracy": 0.8712,
+      "grid_exact": 0.0163
+    },
+    {
+      "automaton": "game-of-life",
+      "model": "copy",
+      "n": 2,
+      "pairs": 18900,
+      "cell_accuracy": 0.8568,
+      "grid_exact": 0.0849
+    },
+    {
+      "automaton": "game-of-life",
+      "model": "majority",
+      "n": 2,
+      "pairs": 18900,
+      "cell_accuracy": 0.873,
+      "grid_exact": 0.0165
+    },
+    {
+      "automaton": "game-of-life",
+      "model": "copy",
+      "n": 4,
+      "pairs": 18300,
+      "cell_accuracy": 0.8336,
+      "grid_exact": 0.0843
+    },
+    {
+      "automaton": "game-of-life",
+      "model": "majority",
+      "n": 4,
+      "pairs": 18300,
+      "cell_accuracy": 0.8756,
+      "grid_exact": 0.0166
+    },
+    {
+      "automaton": "game-of-life",
+      "model": "copy",
+      "n": 8,
+      "pairs": 17100,
+      "cell_accuracy": 0.8181,
+      "grid_exact": 0.0832
+    },
+    {
+      "automaton": "game-of-life",
+      "model": "majority",
+      "n": 8,
+      "pairs": 17100,
+      "cell_accuracy": 0.8799,
+      "grid_exact": 0.0167
+    },
+    {
+      "automaton": "game-of-life",
+      "model": "copy",
+      "n": 16,
+      "pairs": 14700,
+      "cell_accuracy": 0.8036,
+      "grid_exact": 0.0805
+    },
+    {
+      "automaton": "game-of-life",
+      "model": "majority",
+      "n": 16,
+      "pairs": 14700,
+      "cell_accuracy": 0.8864,
+      "grid_exact": 0.0167
+    },
+    {
+      "automaton": "game-of-life",
+      "model": "copy",
+      "n": 32,
+      "pairs": 9900,
+      "cell_accuracy": 0.785,
+      "grid_exact": 0.0735
+    },
+    {
+      "automaton": "game-of-life",
+      "model": "majority",
+      "n": 32,
+      "pairs": 9900,
+      "cell_accuracy": 0.8946,
+      "grid_exact": 0.0167
+    },
+    {
+      "automaton": "game-of-life",
+      "model": "copy",
+      "n": 64,
+      "pairs": 300,
+      "cell_accuracy": 0.6383,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "game-of-life",
+      "model": "majority",
+      "n": 64,
+      "pairs": 300,
+      "cell_accuracy": 0.9046,
+      "grid_exact": 0.0167
+    },
+    {
+      "automaton": "brians-brain",
+      "model": "copy",
+      "n": 1,
+      "pairs": 19200,
+      "cell_accuracy": 0.8714,
+      "grid_exact": 0.066
+    },
+    {
+      "automaton": "brians-brain",
+      "model": "majority",
+      "n": 1,
+      "pairs": 19200,
+      "cell_accuracy": 0.9161,
+      "grid_exact": 0.0674
+    },
+    {
+      "automaton": "brians-brain",
+      "model": "copy",
+      "n": 2,
+      "pairs": 18900,
+      "cell_accuracy": 0.8407,
+      "grid_exact": 0.0656
+    },
+    {
+      "automaton": "brians-brain",
+      "model": "majority",
+      "n": 2,
+      "pairs": 18900,
+      "cell_accuracy": 0.919,
+      "grid_exact": 0.0684
+    },
+    {
+      "automaton": "brians-brain",
+      "model": "copy",
+      "n": 4,
+      "pairs": 18300,
+      "cell_accuracy": 0.8612,
+      "grid_exact": 0.0648
+    },
+    {
+      "automaton": "brians-brain",
+      "model": "majority",
+      "n": 4,
+      "pairs": 18300,
+      "cell_accuracy": 0.9226,
+      "grid_exact": 0.0698
+    },
+    {
+      "automaton": "brians-brain",
+      "model": "copy",
+      "n": 8,
+      "pairs": 17100,
+      "cell_accuracy": 0.8536,
+      "grid_exact": 0.063
+    },
+    {
+      "automaton": "brians-brain",
+      "model": "majority",
+      "n": 8,
+      "pairs": 17100,
+      "cell_accuracy": 0.928,
+      "grid_exact": 0.0715
+    },
+    {
+      "automaton": "brians-brain",
+      "model": "copy",
+      "n": 16,
+      "pairs": 14700,
+      "cell_accuracy": 0.8494,
+      "grid_exact": 0.0603
+    },
+    {
+      "automaton": "brians-brain",
+      "model": "majority",
+      "n": 16,
+      "pairs": 14700,
+      "cell_accuracy": 0.9355,
+      "grid_exact": 0.0734
+    },
+    {
+      "automaton": "brians-brain",
+      "model": "copy",
+      "n": 32,
+      "pairs": 9900,
+      "cell_accuracy": 0.8453,
+      "grid_exact": 0.0969
+    },
+    {
+      "automaton": "brians-brain",
+      "model": "majority",
+      "n": 32,
+      "pairs": 9900,
+      "cell_accuracy": 0.9453,
+      "grid_exact": 0.0782
+    },
+    {
+      "automaton": "brians-brain",
+      "model": "copy",
+      "n": 64,
+      "pairs": 300,
+      "cell_accuracy": 0.6912,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "brians-brain",
+      "model": "majority",
+      "n": 64,
+      "pairs": 300,
+      "cell_accuracy": 0.9565,
+      "grid_exact": 0.09
+    },
+    {
+      "automaton": "cyclic-4",
+      "model": "copy",
+      "n": 1,
+      "pairs": 19200,
+      "cell_accuracy": 0.6703,
+      "grid_exact": 0.0002
+    },
+    {
+      "automaton": "cyclic-4",
+      "model": "majority",
+      "n": 1,
+      "pairs": 19200,
+      "cell_accuracy": 0.2487,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "cyclic-4",
+      "model": "copy",
+      "n": 2,
+      "pairs": 18900,
+      "cell_accuracy": 0.3924,
+      "grid_exact": 0.0002
+    },
+    {
+      "automaton": "cyclic-4",
+      "model": "majority",
+      "n": 2,
+      "pairs": 18900,
+      "cell_accuracy": 0.2507,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "cyclic-4",
+      "model": "copy",
+      "n": 4,
+      "pairs": 18300,
+      "cell_accuracy": 0.2242,
+      "grid_exact": 0.0001
+    },
+    {
+      "automaton": "cyclic-4",
+      "model": "majority",
+      "n": 4,
+      "pairs": 18300,
+      "cell_accuracy": 0.2508,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "cyclic-4",
+      "model": "copy",
+      "n": 8,
+      "pairs": 17100,
+      "cell_accuracy": 0.373,
+      "grid_exact": 0.0001
+    },
+    {
+      "automaton": "cyclic-4",
+      "model": "majority",
+      "n": 8,
+      "pairs": 17100,
+      "cell_accuracy": 0.251,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "cyclic-4",
+      "model": "copy",
+      "n": 16,
+      "pairs": 14700,
+      "cell_accuracy": 0.4371,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "cyclic-4",
+      "model": "majority",
+      "n": 16,
+      "pairs": 14700,
+      "cell_accuracy": 0.2485,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "cyclic-4",
+      "model": "copy",
+      "n": 32,
+      "pairs": 9900,
+      "cell_accuracy": 0.3204,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "cyclic-4",
+      "model": "majority",
+      "n": 32,
+      "pairs": 9900,
+      "cell_accuracy": 0.248,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "cyclic-4",
+      "model": "copy",
+      "n": 64,
+      "pairs": 300,
+      "cell_accuracy": 0.2514,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "cyclic-4",
+      "model": "majority",
+      "n": 64,
+      "pairs": 300,
+      "cell_accuracy": 0.251,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "voter",
+      "model": "copy",
+      "n": 1,
+      "pairs": 19200,
+      "cell_accuracy": 0.9911,
+      "grid_exact": 0.7899
+    },
+    {
+      "automaton": "voter",
+      "model": "majority",
+      "n": 1,
+      "pairs": 19200,
+      "cell_accuracy": 0.5047,
+      "grid_exact": 0.1005
+    },
+    {
+      "automaton": "voter",
+      "model": "copy",
+      "n": 2,
+      "pairs": 18900,
+      "cell_accuracy": 0.9904,
+      "grid_exact": 0.7881
+    },
+    {
+      "automaton": "voter",
+      "model": "majority",
+      "n": 2,
+      "pairs": 18900,
+      "cell_accuracy": 0.5046,
+      "grid_exact": 0.1021
+    },
+    {
+      "automaton": "voter",
+      "model": "copy",
+      "n": 4,
+      "pairs": 18300,
+      "cell_accuracy": 0.9876,
+      "grid_exact": 0.7812
+    },
+    {
+      "automaton": "voter",
+      "model": "majority",
+      "n": 4,
+      "pairs": 18300,
+      "cell_accuracy": 0.5046,
+      "grid_exact": 0.1054
+    },
+    {
+      "automaton": "voter",
+      "model": "copy",
+      "n": 8,
+      "pairs": 17100,
+      "cell_accuracy": 0.9851,
+      "grid_exact": 0.7658
+    },
+    {
+      "automaton": "voter",
+      "model": "majority",
+      "n": 8,
+      "pairs": 17100,
+      "cell_accuracy": 0.5045,
+      "grid_exact": 0.1111
+    },
+    {
+      "automaton": "voter",
+      "model": "copy",
+      "n": 16,
+      "pairs": 14700,
+      "cell_accuracy": 0.9819,
+      "grid_exact": 0.7276
+    },
+    {
+      "automaton": "voter",
+      "model": "majority",
+      "n": 16,
+      "pairs": 14700,
+      "cell_accuracy": 0.5046,
+      "grid_exact": 0.1133
+    },
+    {
+      "automaton": "voter",
+      "model": "copy",
+      "n": 32,
+      "pairs": 9900,
+      "cell_accuracy": 0.9729,
+      "grid_exact": 0.5966
+    },
+    {
+      "automaton": "voter",
+      "model": "majority",
+      "n": 32,
+      "pairs": 9900,
+      "cell_accuracy": 0.5045,
+      "grid_exact": 0.1133
+    },
+    {
+      "automaton": "voter",
+      "model": "copy",
+      "n": 64,
+      "pairs": 300,
+      "cell_accuracy": 0.641,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "voter",
+      "model": "majority",
+      "n": 64,
+      "pairs": 300,
+      "cell_accuracy": 0.5045,
+      "grid_exact": 0.1133
+    },
+    {
+      "automaton": "crystal-growth",
+      "model": "copy",
+      "n": 1,
+      "pairs": 19200,
+      "cell_accuracy": 0.9904,
+      "grid_exact": 0.8097
+    },
+    {
+      "automaton": "crystal-growth",
+      "model": "majority",
+      "n": 1,
+      "pairs": 19200,
+      "cell_accuracy": 0.6076,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "crystal-growth",
+      "model": "copy",
+      "n": 2,
+      "pairs": 18900,
+      "cell_accuracy": 0.982,
+      "grid_exact": 0.8067
+    },
+    {
+      "automaton": "crystal-growth",
+      "model": "majority",
+      "n": 2,
+      "pairs": 18900,
+      "cell_accuracy": 0.6153,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "crystal-growth",
+      "model": "copy",
+      "n": 4,
+      "pairs": 18300,
+      "cell_accuracy": 0.9695,
+      "grid_exact": 0.8003
+    },
+    {
+      "automaton": "crystal-growth",
+      "model": "majority",
+      "n": 4,
+      "pairs": 18300,
+      "cell_accuracy": 0.6264,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "crystal-growth",
+      "model": "copy",
+      "n": 8,
+      "pairs": 17100,
+      "cell_accuracy": 0.9563,
+      "grid_exact": 0.7863
+    },
+    {
+      "automaton": "crystal-growth",
+      "model": "majority",
+      "n": 8,
+      "pairs": 17100,
+      "cell_accuracy": 0.6365,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "crystal-growth",
+      "model": "copy",
+      "n": 16,
+      "pairs": 14700,
+      "cell_accuracy": 0.9447,
+      "grid_exact": 0.7514
+    },
+    {
+      "automaton": "crystal-growth",
+      "model": "majority",
+      "n": 16,
+      "pairs": 14700,
+      "cell_accuracy": 0.6403,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "crystal-growth",
+      "model": "copy",
+      "n": 32,
+      "pairs": 9900,
+      "cell_accuracy": 0.9178,
+      "grid_exact": 0.6309
+    },
+    {
+      "automaton": "crystal-growth",
+      "model": "majority",
+      "n": 32,
+      "pairs": 9900,
+      "cell_accuracy": 0.6404,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "crystal-growth",
+      "model": "copy",
+      "n": 64,
+      "pairs": 300,
+      "cell_accuracy": 0.3867,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "crystal-growth",
+      "model": "majority",
+      "n": 64,
+      "pairs": 300,
+      "cell_accuracy": 0.6404,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "rule-30",
+      "model": "copy",
+      "n": 1,
+      "pairs": 19200,
+      "cell_accuracy": 0.5009,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "rule-30",
+      "model": "majority",
+      "n": 1,
+      "pairs": 19200,
+      "cell_accuracy": 0.5046,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "rule-30",
+      "model": "copy",
+      "n": 2,
+      "pairs": 18900,
+      "cell_accuracy": 0.499,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "rule-30",
+      "model": "majority",
+      "n": 2,
+      "pairs": 18900,
+      "cell_accuracy": 0.5029,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "rule-30",
+      "model": "copy",
+      "n": 4,
+      "pairs": 18300,
+      "cell_accuracy": 0.5023,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "rule-30",
+      "model": "majority",
+      "n": 4,
+      "pairs": 18300,
+      "cell_accuracy": 0.5013,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "rule-30",
+      "model": "copy",
+      "n": 8,
+      "pairs": 17100,
+      "cell_accuracy": 0.5024,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "rule-30",
+      "model": "majority",
+      "n": 8,
+      "pairs": 17100,
+      "cell_accuracy": 0.5004,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "rule-30",
+      "model": "copy",
+      "n": 16,
+      "pairs": 14700,
+      "cell_accuracy": 0.5006,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "rule-30",
+      "model": "majority",
+      "n": 16,
+      "pairs": 14700,
+      "cell_accuracy": 0.5001,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "rule-30",
+      "model": "copy",
+      "n": 32,
+      "pairs": 9900,
+      "cell_accuracy": 0.5009,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "rule-30",
+      "model": "majority",
+      "n": 32,
+      "pairs": 9900,
+      "cell_accuracy": 0.4999,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "rule-30",
+      "model": "copy",
+      "n": 64,
+      "pairs": 300,
+      "cell_accuracy": 0.4966,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "rule-30",
+      "model": "majority",
+      "n": 64,
+      "pairs": 300,
+      "cell_accuracy": 0.4978,
+      "grid_exact": 0.0
+    },
+    {
+      "automaton": "brians-brain",
+      "model": "cnn",
+      "n": 1,
+      "pairs": 19200,
+      "cell_accuracy": 0.999999,
+      "grid_exact": 0.999635,
+      "changed_cell_accuracy": 0.999994,
+      "changed_cells": 2527708
+    },
+    {
+      "automaton": "brians-brain",
+      "model": "cnn",
+      "n": 2,
+      "pairs": 18900,
+      "cell_accuracy": 0.995016,
+      "grid_exact": 0.408042,
+      "changed_cell_accuracy": 0.974616,
+      "changed_cells": 3082470
+    },
+    {
+      "automaton": "brians-brain",
+      "model": "cnn",
+      "n": 4,
+      "pairs": 18300,
+      "cell_accuracy": 0.945541,
+      "grid_exact": 0.160219,
+      "changed_cell_accuracy": 0.682832,
+      "changed_cells": 2601477
+    },
+    {
+      "automaton": "brians-brain",
+      "model": "cnn",
+      "n": 8,
+      "pairs": 17100,
+      "cell_accuracy": 0.936607,
+      "grid_exact": 0.14193,
+      "changed_cell_accuracy": 0.627241,
+      "changed_cells": 2564155
+    },
+    {
+      "automaton": "brians-brain",
+      "model": "cnn",
+      "n": 16,
+      "pairs": 14700,
+      "cell_accuracy": 0.935509,
+      "grid_exact": 0.073333,
+      "changed_cell_accuracy": 0.602725,
+      "changed_cells": 2266656
+    },
+    {
+      "automaton": "brians-brain",
+      "model": "cnn",
+      "n": 32,
+      "pairs": 9900,
+      "cell_accuracy": 0.945505,
+      "grid_exact": 0.071515,
+      "changed_cell_accuracy": 0.693614,
+      "changed_cells": 1568105
+    },
+    {
+      "automaton": "brians-brain",
+      "model": "cnn",
+      "n": 64,
+      "pairs": 300,
+      "cell_accuracy": 0.956475,
+      "grid_exact": 0.09,
+      "changed_cell_accuracy": 0.880271,
+      "changed_cells": 94856
+    }
+  ]
+}
