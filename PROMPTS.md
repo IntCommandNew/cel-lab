@@ -1715,3 +1715,30 @@ keep "Chance". commit and open the PR, then update the handoff.
 - **Result:** Kept "Chance". Committed step 4 (final pass) on `feature/final-pass-2` and opened its
   pull request into `main`. Updated the handoff (Claude Code's project memory, outside the repo):
   GUI polish round 2 complete once the PR merges; next is the D3 report.
+
+### 2026-12-09 20:22 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+read the handoff file. take into consideration that one of my teammates self merged a PR I didn't look over from my last session, so check what he did and report to me the situation.
+````
+
+- **Result:** Reviewed PR #37 (Brian's Brain CNN results, self-merged by D. Georgica): format
+  matches DATASET.md sec. 8; issues: zip duplicates outputs + 7 git-ignored `.pt` files, no
+  PROMPTS.md entries, no summary, ruff errors in the notebook, local paths in outputs. #36 was
+  merged by the user. Switched to `main`, deleted `feature/final-pass-2`; no code changed.
+
+### 2026-12-09 20:32 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yes, do the cleanup branch and PR
+````
+
+- **Result:** Branch `fix/nn-cleanup`: removed `experiments/nn/runs/brians-brain-cnn-results.zip`
+  and `train_cnn_test.ipynb`, fixed ruff errors + formatted `train_brians_brain.ipynb` (outputs
+  untouched), git-ignored `experiments/nn/runs/*.zip`. Committed and opened a PR into `main`.
