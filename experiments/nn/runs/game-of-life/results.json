@@ -21,7 +21,7 @@
       "epochs": 10,
       "total_epochs": 70,
       "seed": 42,
-      "training_seconds": 242.55,
+      "training_seconds": 237.946,
       "hardware": "NVIDIA GeForce RTX 4070 SUPER",
       "channels": 16,
       "parameters_by_horizon": {
@@ -52,13 +52,13 @@
         "64": 10
       },
       "training_seconds_by_horizon": {
-        "1": 21.415,
-        "2": 29.448,
-        "4": 37.753,
-        "8": 47.986,
-        "16": 62.275,
-        "32": 42.324,
-        "64": 1.35
+        "1": 20.242,
+        "2": 28.559,
+        "4": 38.27,
+        "8": 48.526,
+        "16": 60.425,
+        "32": 40.593,
+        "64": 1.332
       },
       "dilations_by_horizon": {
         "1": [],
