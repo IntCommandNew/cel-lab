@@ -1794,3 +1794,97 @@ I see no PRs on GitHub. is it a GitHub problem or an us problem?
 - **Result:** Our timing, not GitHub: #38 was merged before the CODEOWNERS commit was pushed, so
   the push re-created the deleted branch outside any PR. Moved the commit to `docs/review-rule`,
   deleted the stray branch, opened PR #39.
+
+### 2026-12-09 20:57 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+merged. update the handoff.
+````
+
+- **Result:** Verified #39 merged; switched to `main`, pulled, deleted `docs/review-rule`.
+  Rewrote the handoff (Claude Code's project memory, outside the repo): NN results and cleanup,
+  review rule, what Danut still owes, next steps (D3 report due 11 Dec).
+
+### 2026-12-09 21:01 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+he oppened a new PR. check it.
+````
+
+- **Result:** Reviewed PR #40 (Game of Life CNN, D. Georgica), blocked by the new review rule as
+  intended. Clean: ruff, format, chars, DATASET.md format, no zip. Notes: CNN predicts all-dead
+  from n=4 on (accuracy = dead share); no PROMPTS.md entries, description or summary; notebook
+  duplicates the Brian's Brain one except 3 lines. No files changed.
+
+### 2026-12-09 21:06 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+he said that he will add the logs and summary at the end, after all the automata are done.
+````
+
+- **Result:** Advice only, no files changed: fine to batch, but agree a hard date (Thu 10 Dec)
+  given the 11 Dec deadline, keep the prompts in the assistant's history (copied verbatim, not
+  rewritten from memory), and start the D3 report now from the merged results.
+
+### 2026-12-09 21:23 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+there are 2 more PRs. check them.
+````
+
+- **Result:** Reviewed PRs #41 (cyclic-4) and #42 (voter): lint clean, results genuine (inputs and
+  targets match the dataset). Problem: saved notebook outputs come from the previous automaton's
+  run (also in merged #40); validation cell hard-codes 32x32 (breaks Rule 30). Recommended merging
+  and a follow-up PR re-running the notebooks. No files changed.
+
+### 2026-12-09 21:33 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+there is a new PR. I merged the last 2 ones.
+````
+
+- **Result:** Verified #41 and #42 merged, pulled `main`. Reviewed PR #43 (crystal-growth): lint
+  clean, results genuine, saved outputs from its own run this time; CNN beats both baselines at
+  every n. Recommended merging. Still open: rerun of #40-#42 notebooks, Rule 30, logs, summary.
+
+### 2026-12-09 22:36 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+we have another 3 PRs.
+````
+
+- **Result:** Reviewed #44 (reruns: scores identical, outputs now own - merge), #45 (Rule 30, 1D
+  CNN sound, results genuine; 2 long lines break `ruff check`, patience 10 vs 3), #46 (prompt log:
+  one prompt logged after the fact, Result line 686 chars fails markdownlint, name not full).
+  No files changed.
+
+### 2026-12-09 22:48 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+I merged #44. fix #45 and leave #46 for him.
+````
+
+- **Result:** Fixed PR #45 on its branch `rule-30-training`: ruff format of
+  `experiments/nn/train_rule30.ipynb` and the 123-char f-string split via a `conv_kind` variable
+  (same description text; outputs untouched). `ruff check .` passes. #46 left for its author.
