@@ -1,0 +1,3 @@
+# The repository admin owns everything: every pull request into main needs their approval
+# (ruleset "Protect main" requires a code-owner review). See AGENTS.md, Conventions.
+* @IntCommandNew

@@ -158,7 +158,11 @@ third-party files to both exemption lists.
 - Branches: `feature/<short-name>`, `fix/<short-name>`, `docs/<short-name>`; PRs into `main`.
   Don't commit/push unless asked.
 - `main` is protected on GitHub (ruleset "Protect main"): changes only through pull requests,
-  no force pushes, no deletion; review conversations must be resolved before merging. Merged
-  branches are deleted automatically. Never try to push to `main` directly: create a branch first.
+  no force pushes, no deletion; review conversations must be resolved before merging. Every PR
+  needs **one approval from someone other than its author** (re-approval after a new push), so
+  nobody merges their own PR. The approval must come from a code owner: `.github/CODEOWNERS`
+  names the repository admin (Iacob) as owner of every file. Only the admin may bypass this, for
+  PR merges only. Merged branches are deleted automatically. Never try to push to `main`
+  directly: create a branch first.
 - `PROMPTS.md` updates are committed on the current working branch together with the work they
   describe; if there is no working branch yet, they wait uncommitted until there is one.
