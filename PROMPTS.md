@@ -1742,3 +1742,55 @@ yes, do the cleanup branch and PR
 - **Result:** Branch `fix/nn-cleanup`: removed `experiments/nn/runs/brians-brain-cnn-results.zip`
   and `train_cnn_test.ipynb`, fixed ruff errors + formatted `train_brians_brain.ipynb` (outputs
   untouched), git-ignored `experiments/nn/runs/*.zip`. Committed and opened a PR into `main`.
+
+### 2026-12-09 20:38 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+do we need the .pt files on GitHub?
+````
+
+- **Result:** Answer only, no files changed: no. The app never loads a model (AGENTS.md), report
+  and app use `results.json`/`predictions.npz`; DATASET.md sec. 8 says weights are not committed.
+  If kept at all, use a Release attachment or shared drive. PR #38 stays as is.
+
+### 2026-12-09 20:41 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+can you enforce the 'no self PR merge' rule from here and add me as an exception (as admin, I want to be the only one able to self merge all the PRs me and you oppen).
+````
+
+- **Result:** GitHub ruleset "Protect main" now requires 1 approval (+ re-approval after a new
+  push); bypass for the Admin role (only the user), PR merges only. AGENTS.md conventions updated
+  (uncommitted). Teammates' PRs need another member's approval; they can still approve each other.
+
+### 2026-12-09 20:45 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yes
+````
+
+- **Result:** Added `.github/CODEOWNERS` (user owns every file) and turned on required code-owner
+  review in the "Protect main" ruleset, so teammates' PRs need the user's approval. AGENTS.md
+  updated. Committed AGENTS.md, CODEOWNERS and the PROMPTS.md entries to PR #38.
+
+### 2026-12-09 20:51 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+I see no PRs on GitHub. is it a GitHub problem or an us problem?
+````
+
+- **Result:** Our timing, not GitHub: #38 was merged before the CODEOWNERS commit was pushed, so
+  the push re-created the deleted branch outside any PR. Moved the commit to `docs/review-rule`,
+  deleted the stray branch, opened PR #39.
