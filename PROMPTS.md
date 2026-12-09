@@ -1781,3 +1781,16 @@ yes
 - **Result:** Added `.github/CODEOWNERS` (user owns every file) and turned on required code-owner
   review in the "Protect main" ruleset, so teammates' PRs need the user's approval. AGENTS.md
   updated. Committed AGENTS.md, CODEOWNERS and the PROMPTS.md entries to PR #38.
+
+### 2026-12-09 20:51 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+I see no PRs on GitHub. is it a GitHub problem or an us problem?
+````
+
+- **Result:** Our timing, not GitHub: #38 was merged before the CODEOWNERS commit was pushed, so
+  the push re-created the deleted branch outside any PR. Moved the commit to `docs/review-rule`,
+  deleted the stray branch, opened PR #39.
