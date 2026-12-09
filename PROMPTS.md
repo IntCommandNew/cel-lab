@@ -1794,3 +1794,14 @@ I see no PRs on GitHub. is it a GitHub problem or an us problem?
 - **Result:** Our timing, not GitHub: #38 was merged before the CODEOWNERS commit was pushed, so
   the push re-created the deleted branch outside any PR. Moved the commit to `docs/review-rule`,
   deleted the stray branch, opened PR #39.
+
+### 2026-12-09 22:08 (UTC+0200) - DanutGeorgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+
+````text
+Continue the neural-network experiments for Deliverable 3. Starting from the existing Brian's Brain CNN training pipeline, adapt the configuration and validation for Game of Life, Cyclic-4, Voter, Crystal Growth and Rule 30. Keep the training procedure, hyperparameters, evaluation metrics, baselines and output format consistent across automata. For Rule 30, extend the CNN architecture to support one-dimensional grids using Conv1d while preserving compatibility with the existing training and evaluation pipeline. Include the necessary dataset validation, model construction, metadata and output validation changes, and provide an architecture smoke test.
+````
+
+- **Result:** Adapted the existing CNN experiment for the remaining five cellular automata. Game of Life, Cyclic-4, Voter and Crystal Growth require only automaton-specific configuration and state/grid validation changes. The existing 2D CNN architecture and training pipeline remain unchanged. Rule 30 required a dimension-aware CNN supporting both Conv2d and Conv1d, with output reshaping to preserve compatibility with existing evaluation functions. Added corresponding model metadata and prediction shape validation changes, along with a Rule 30 architecture smoke test. Training configurations and official test-split baseline comparisons remain consistent across all six automata.
