@@ -2028,3 +2028,697 @@ do the modifications for him in #47
 - **Result:** Pushed a commit to #47 (`weights-and-zips`): removed the 6 duplicate
   `*-cnn-results.zip` files and narrowed `.gitignore` (`*.pt` and zips stay ignored, only
   `experiments/nn/runs/*/weights/*.pt` allowed). Also carries this session's prompt log entries.
+
+### 2026-12-06 21:14 (UTC+0200) - Danut Georgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+````text
+yo sup. in kaggle, how would i go about training a model based on a .npz created by the following script:
+
+`experiments/make_dataset.py`
+````
+- **Result:** Explained the dataset structure and proposed supervised cellular-automaton prediction.
+  Outlined CNN/MLP options, run-level splits, persistence baselines, evaluation metrics, and saving
+  trained models.
+
+### 2026-12-06 22:10 (UTC+0200) - Danut Georgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+
+````text
+right, so im thinking of having them as 6 separate models as you also wanted. now, one thing: i do not know how to use kaggle. so i need you to tell me step by step
+````
+
+- **Result:** Provided a step-by-step Kaggle setup: generate and zip the dataset, upload it
+  privately, create a notebook, attach the data, verify the files, and train six independent models.
+
+### 2026-12-08 19:52 (UTC+0200) - Danut Georgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+````text
+yo. my colleague has worked on this part, here's what he's acomplished:
+
+[Colleague's Game of Life notebook code and evaluation output were pasted inline; no filename was supplied.]
+````
+- **Result:** Reviewed the colleague's Game of Life MLP and its validation results. Explained how
+  class imbalance made raw accuracy misleading and why the model needed comparison with trivial
+  baselines.
+
+### 2026-12-08 20:35 (UTC+0200) - Danut Georgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+
+````text
+ok sounds good. one thing though: i dont think theres a lot of point in iterating those steps considering we would overwrite the same code sections. so lets just do it correctly from the get-go. give me for the Game of Life the best version you can think of, i will run it at once. consider the file structure the same as my colleagues, as i will branch off of it
+````
+
+- **Result:** Proposed replacing the MLP iteration with a Game of Life CNN using circular padding,
+  categorical loss, run-level splits, early stopping, checkpointing, and baseline evaluation.
+
+### 2026-12-09 16:01 (UTC+0200) - Danut Georgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+````text
+ok hold on. lets start again from scratch. i have received new requirements and conditions from my teammates. so, there are 4 main files that i will give you do this:
+
+1. `DATASET.md`
+2. `make_dataset.py`
+3. `baselines.py`
+4. `cellab_dataset.py`
+````
+- **Result:** Reworked the plan around the updated deliverable: direct prediction from generation t
+  to t+n for horizons 1, 2, 4, 8, 16, 32, and 64, evaluated against official baselines.
+
+### 2026-12-09 16:11 (UTC+0200) - Danut Georgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+
+````text
+ok all good, but a few modifications: ignore the prompts.md part, ill write it manually another time, and also, if you want more than the default 3000 simulations, let me know. now, lets begin the implementation. write me in detail what i need to do and run, and try to have the final version as best as possible
+````
+
+- **Result:** Produced the initial notebook plan and code cells for the official experiment,
+  retaining the 3,000-run dataset and adding dataset loading, CNN training, validation, and
+  evaluation.
+
+### 2026-12-09 16:34 (UTC+0200) - Danut Georgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+
+````text
+ok some issues in the first parts: 1. at part 3, i cannot select GPU accelerator. is it optional?
+at part 3 and 4, i cannot clone the repo as its private and i cannot change it. do i really need it, and can i do it manually/differently
+````
+
+- **Result:** Explained that CPU training was possible and GPU access was optional. Reworked setup
+  instructions to avoid cloning the private repository from Kaggle.
+
+### 2026-12-09 16:41 (UTC+0200) - Danut Georgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+
+````text
+Self-contained dataset loader initialized.\
+Device: cpu\
+Hardware: x86_64\
+PyTorch: 2.11.0+cpu\
+Configuration initialized.
+\--------------------------------------------------------------------------- FileNotFoundError                         Traceback (most recent call last) /tmp/ipykernel_50/3901295958.py in \<cell line: 0>()&#x20;**&#x20;    71** &#x20;**&#x20;    72**  ---> 73 DATA_DIR = locate_dataset()&#x20;**&#x20;    74** &#x20;**&#x20;    75** print("Dataset directory:", DATA_DIR)  /tmp/ipykernel_50/3901295958.py in locate_dataset()&#x20;**&#x20;    45**     if not manifests:&#x20;**&#x20;    46**  ---> 47         raise FileNotFoundError(&#x20;**&#x20;    48**             "Could not find manifest.json. "&#x20;**&#x20;    49**             "Make sure the cellab-d3 dataset is attached."  FileNotFoundError: Could not find manifest.json. Make sure the cellab-d3 dataset is attached.
+````
+
+- **Result:** Diagnosed the missing-manifest error as a dataset mounting or path-discovery issue and
+  provided a diagnostic cell to inspect Kaggle's input directories.
+
+### 2026-12-09 16:43 (UTC+0200) - Danut Georgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+
+````text
+i reran cell 2, it was a mounting issue on my end sorry. heres the cell 2 output now:
+Dataset directory: /kaggle/input/datasets/danutliviugeorgica/cellab-d3
+
+Dataset metadata:
+format_version: 1
+base_seed: 2026
+runs_per_automaton: 3000
+steps: 64
+qa_limit: 512
+
+Available automata: ['game-of-life', 'brians-brain', 'cyclic-4', 'voter', 'crystal-growth', 'rule-30']
+
+Loaded automaton: Game of Life
+Grid dimensions: (32, 32)
+Number of states: 2
+Stored generations: 64
+Trajectory shape: (3000, 65, 32, 32)
+
+Simulation distribution:
+Train: 2400
+Validation: 300
+Test: 300
+
+Expected prediction pairs per horizon:
+n= 1 | train=153600 | val=19200 | test=19200
+n= 2 | train=151200 | val=18900 | test=18900
+n= 4 | train=146400 | val=18300 | test=18300
+n= 8 | train=136800 | val=17100 | test=17100
+n=16 | train=117600 | val=14700 | test=14700
+n=32 | train= 79200 | val= 9900 | test= 9900
+n=64 | train=  2400 | val=  300 | test=  300
+
+Dataset verification successful.
+````
+
+- **Result:** Confirmed that the dataset was mounted correctly and that all six automata, metadata,
+  and train/validation/test splits matched expectations.
+
+### 2026-12-09 16:46 (UTC+0200) - Danut Georgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+
+````text
+CNN architecture configurations:
+
+n= 1 | Dilations=[] | Receptive radius=1 | Receptive field=3
+n= 2 | Dilations=[1] | Receptive radius=2 | Receptive field=5
+n= 4 | Dilations=[1, 2] | Receptive radius=4 | Receptive field=9
+n= 8 | Dilations=[1, 2, 4] | Receptive radius=8 | Receptive field=17
+n=16 | Dilations=[1, 2, 4, 8] | Receptive radius=16 | Receptive field=33
+n=32 | Dilations=[1, 2, 4, 8] | Receptive radius=16 | Receptive field=33
+n=64 | Dilations=[1, 2, 4, 8] | Receptive radius=16 | Receptive field=33
+
+cell 4 hasnt produced any errors, and no terminal output either.
+
+the test cell after 4:
+Input shape: torch.Size([8, 32, 32])
+Output shape: torch.Size([8, 2, 32, 32])
+Target shape: torch.Size([8, 32, 32])
+Test loss: 0.7194192409515381
+Gradient computation: successful
+````
+
+- **Result:** Checked the CNN smoke-test output. Confirmed compatible input/output shapes,
+  successful loss and gradient calculations, and horizon-dependent dilation settings.
+
+### 2026-12-09 16:53 (UTC+0200) - Danut Georgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+
+````text
+Benchmarking simplest architecture...
+
+Horizon n=1
+Batches measured: 10
+Average batch time: 0.159s
+Batches per epoch: 600
+Estimated epoch time: 1.59 minutes
+
+Benchmarking largest architecture...
+
+Estimated training workload:
+
+n= 1 |  600 batches/epoch | 1.59 min/epoch
+n= 2 |  591 batches/epoch | 7.99 min/epoch
+n= 4 |  572 batches/epoch | 13.96 min/epoch
+n= 8 |  535 batches/epoch | 18.87 min/epoch
+n=16 |  460 batches/epoch | 21.23 min/epoch
+n=32 |  310 batches/epoch | 14.31 min/epoch
+n=64 |   10 batches/epoch | 0.46 min/epoch
+
+Estimated time for all seven models:
+Maximum configured training time: 52.27 hours
+Approximate time at 15 epochs/model: 19.60 hours
+
+what do you think
+````
+
+- **Result:** Found the initial CPU benchmark too slow for the full run and proposed a lighter
+  depthwise-separable residual CNN before starting the training cell.
+
+### 2026-12-09 16:59 (UTC+0200) - Danut Georgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+
+````text
+Benchmarking simplest architecture...
+
+Horizon n=1
+Batches measured: 10
+Average batch time: 0.158s
+Batches per epoch: 600
+Estimated epoch time: 1.58 minutes
+
+Benchmarking largest architecture...
+
+Horizon n=16
+Batches measured: 10
+Average batch time: 2.948s
+Batches per epoch: 460
+Estimated epoch time: 22.60 minutes
+
+Estimated training workload:
+
+n= 1 |  600 batches/epoch | 1.58 min/epoch
+n= 2 |  591 batches/epoch | 8.43 min/epoch
+n= 4 |  572 batches/epoch | 14.80 min/epoch
+n= 8 |  535 batches/epoch | 20.07 min/epoch
+n=16 |  460 batches/epoch | 22.60 min/epoch
+n=32 |  310 batches/epoch | 15.23 min/epoch
+n=64 |   10 batches/epoch | 0.49 min/epoch
+
+Estimated time for all seven models:
+Maximum configured training time: 41.60 hours
+Approximate time at 15 epochs/model: 20.80 hours
+````
+
+- **Result:** Set up a controlled benchmark of alternative CNN configurations, comparing convolution
+  types, channel counts, and batch sizes while retaining the required receptive fields.
+
+### 2026-12-09 17:08 (UTC+0200) - Danut Georgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+
+````text
+CPU cores: 4
+PyTorch threads: 4
+
+Starting architecture comparison...
+
+Testing standard, 16 channels, batch 256...
+  329.9 examples/s | 5.94 min/epoch | 9,618 parameters
+
+Testing standard, 16 channels, batch 512...
+  216.2 examples/s | 9.07 min/epoch | 9,618 parameters
+
+Testing standard, 32 channels, batch 256...
+  97.1 examples/s | 20.18 min/epoch | 37,666 parameters
+
+Testing standard, 32 channels, batch 512...
+  92.7 examples/s | 21.14 min/epoch | 37,666 parameters
+
+Testing separable, 16 channels, batch 256...
+  331.3 examples/s | 5.92 min/epoch | 2,002 parameters
+
+Testing separable, 16 channels, batch 512...
+  234.1 examples/s | 8.37 min/epoch | 2,002 parameters
+
+Testing separable, 32 channels, batch 256...
+  112.9 examples/s | 17.36 min/epoch | 6,050 parameters
+
+Testing separable, 32 channels, batch 512...
+  102.5 examples/s | 19.13 min/epoch | 6,050 parameters
+
+
+FINAL BENCHMARK RANKING
+----------------------------------------------------------------------------------------------------
+Architecture   Channels    Batch    Parameters    Examples/s    Min/epoch
+----------------------------------------------------------------------------------------------------
+separable            16      256         2,002         331.3         5.92
+standard             16      256         9,618         329.9         5.94
+separable            16      512         2,002         234.1         8.37
+standard             16      512         9,618         216.2         9.07
+separable            32      256         6,050         112.9        17.36
+separable            32      512         6,050         102.5        19.13
+standard             32      256        37,666          97.1        20.18
+standard             32      512        37,666          92.7        21.14
+````
+
+- **Result:** Recommended the standard 16-channel CNN with batch size 256 based on the architecture
+  comparison, and supplied the corresponding configuration changes.
+
+### 2026-12-09 17:13 (UTC+0200) - Danut Georgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+
+````text
+Benchmarking simplest architecture...
+
+Horizon n=1
+Batches measured: 10
+Average batch time: 0.042s
+Batches per epoch: 600
+Estimated epoch time: 0.42 minutes
+
+Benchmarking largest architecture...
+
+Horizon n=16
+Batches measured: 10
+Average batch time: 0.774s
+Batches per epoch: 460
+Estimated epoch time: 5.93 minutes
+
+Final architecture benchmark
+
+n= 1 | 6100.0 examples/s | 0.42 min/epoch
+n= 2 | 1945.5 examples/s | 1.30 min/epoch
+n= 4 | 918.5 examples/s | 2.66 min/epoch
+n= 8 | 578.1 examples/s | 3.94 min/epoch
+n=16 | 335.9 examples/s | 5.84 min/epoch
+n=32 | 332.9 examples/s | 3.96 min/epoch
+n=64 | 371.5 examples/s | 0.11 min/epoch
+
+Estimated runtime:
+Per complete training cycle: 18.22 minutes
+At 30 epochs per model: 9.11 hours
+At 15 epochs per model: 4.56 hours
+````
+
+- **Result:** Confirmed the 16-channel, batch-256 configuration as the practical CPU option and
+  recommended proceeding with training while preserving the official dataset size.
+
+### 2026-12-09 17:28 (UTC+0200) - Danut Georgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+
+````text
+alright well, i am running cell 5. does kaggle allow work in parallel notebooks? could i work on another one of the automatas whilst waiting?
+````
+
+- **Result:** Explained that another notebook could be prepared in parallel, subject to Kaggle's
+  session and resource limits, and suggested preparing Brian's Brain separately.
+
+### 2026-12-09 17:34 (UTC+0200) - Danut Georgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+
+````text
+you told me to copy cells 1-4, but then told me to modify cell 5 which technically since not copied doesn't exist. also you didnt mention cell 6
+````
+
+- **Result:** Clarified which notebook cells to copy for Brian's Brain, which automaton-specific
+  settings and three-state checks to change, and which shared CNN/training code to retain.
+
+### 2026-12-09 17:56 (UTC+0200) - Danut Georgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+
+````text
+do you think there's a problem if i put max epochs on 10? game of life might be taking too long
+````
+
+- **Result:** Recommended a 10-epoch maximum with early stopping as a runtime compromise and
+  explained that some horizons might need more epochs to converge.
+
+### 2026-12-09 18:10 (UTC+0200) - Danut Georgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+
+````text
+hmmm how important is val grid exact? currently for n=2 its going like this:
+TRAINING GAME OF LIFE - n=2
+=================================================================
+Dilations: [1]
+Receptive radius: 2
+Training pairs: 151200
+Validation pairs: 18900
+Trainable parameters: 2658
+Epoch 01/10 | Train Loss: 0.246495 | Val Loss: 0.211880 | Val Accuracy: 89.3832% | Val Grid Exact: 3.1481% | LR: 0.001000
+Epoch 02/10 | Train Loss: 0.211430 | Val Loss: 0.197966 | Val Accuracy: 89.9369% | Val Grid Exact: 3.1640% | LR: 0.001000
+Epoch 03/10 | Train Loss: 0.191487 | Val Loss: 0.173636 | Val Accuracy: 91.2071% | Val Grid Exact: 5.3862% | LR: 0.001000
+Epoch 04/10 | Train Loss: 0.161836 | Val Loss: 0.130301 | Val Accuracy: 93.8166% | Val Grid Exact: 6.2804% | LR: 0.001000
+Epoch 05/10 | Train Loss: 0.107982 | Val Loss: 0.086698 | Val Accuracy: 96.2266% | Val Grid Exact: 7.6243% | LR: 0.001000
+
+
+i cant tell if thats really bad or not
+````
+
+- **Result:** Explained the difference between cell accuracy and exact-grid accuracy and interpreted
+  the supplied validation progress. Initially suggested an extra validation-baseline check.
+
+### 2026-12-09 18:12 (UTC+0200) - Danut Georgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+
+````text
+nevermind, it shot up immensely. i will not need the comparison cell, so delete it from your context:
+Epoch 01/10 | Train Loss: 0.246495 | Val Loss: 0.211880 | Val Accuracy: 89.3832% | Val Grid Exact: 3.1481% | LR: 0.001000
+Epoch 02/10 | Train Loss: 0.211430 | Val Loss: 0.197966 | Val Accuracy: 89.9369% | Val Grid Exact: 3.1640% | LR: 0.001000
+Epoch 03/10 | Train Loss: 0.191487 | Val Loss: 0.173636 | Val Accuracy: 91.2071% | Val Grid Exact: 5.3862% | LR: 0.001000
+Epoch 04/10 | Train Loss: 0.161836 | Val Loss: 0.130301 | Val Accuracy: 93.8166% | Val Grid Exact: 6.2804% | LR: 0.001000
+Epoch 05/10 | Train Loss: 0.107982 | Val Loss: 0.086698 | Val Accuracy: 96.2266% | Val Grid Exact: 7.6243% | LR: 0.001000
+Epoch 06/10 | Train Loss: 0.049062 | Val Loss: 0.017508 | Val Accuracy: 99.9726% | Val Grid Exact: 77.8254% | LR: 0.001000
+Epoch 07/10 | Train Loss: 0.009862 | Val Loss: 0.005026 | Val Accuracy: 99.9999% | Val Grid Exact: 99.9365% | LR: 0.001000
+````
+
+- **Result:** Removed the optional validation-baseline comparison after the user decided it was
+  unnecessary, and clarified that the reported scores were validation results.
+
+### 2026-12-09 18:13 (UTC+0200) - Danut Georgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+
+````text
+also how come val loss can still decline even after it gets val grid exact on 100%? such was the case for n=1
+````
+
+- **Result:** Explained why cross-entropy loss can keep decreasing after grid-exact accuracy reaches
+  100%: loss also reflects the model's confidence in its predictions.
+
+### 2026-12-09 18:27 (UTC+0200) - Danut Georgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+
+````text
+by curiosity, wouldnt it be faster to run the training and creating of models locally on my pc? i do have a gpu. or is there some other problem that makes me use kaggle?
+````
+
+- **Result:** Recommended using the local NVIDIA GPU for training while retaining Kaggle as the
+  notebook deliverable, and outlined the information needed for local setup.
+
+### 2026-12-09 18:53 (UTC+0200) - Danut Georgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+````text
+alright lets go for it. let me first give you back all the cells:
+
+[Provided the full notebook code for Cells 1–6.]
+````
+- **Result:** Reviewed the Game of Life notebook and planned its migration from Kaggle to local
+  execution, preserving the experiment while changing paths, hardware setup, and outputs.
+
+### 2026-12-09 18:54 (UTC+0200) - Danut Georgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+
+````text
+C:\Users\User01>nvidia-smi
+Wed Dec  9 18:54:31 2026
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 621.47                 KMD Version: 621.47        CUDA UMD Version: 13.5     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                  Driver-Model | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 4070 ...  WDDM  |   00000000:04:00.0  On |                  N/A |
+|  0%   31C    P0             24W /  220W |     937MiB /  12282MiB |      1%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A            1844    C+G   ...Chrome\Application\chrome.exe      N/A      |
+|    0   N/A  N/A            2880    C+G   ...IA app\CEF\NVIDIA Overlay.exe      N/A      |
+|    0   N/A  N/A            5484    C+G   ...ms\Microsoft VS Code\Code.exe      N/A      |
+|    0   N/A  N/A            5856    C+G   ...5n1h2txyewy\TextInputHost.exe      N/A      |
+|    0   N/A  N/A            7836    C+G   ...8bbwe\PhoneExperienceHost.exe      N/A      |
+|    0   N/A  N/A            8728    C+G   C:\Windows\explorer.exe               N/A      |
+|    0   N/A  N/A            8824    C+G   ...Chrome\Application\chrome.exe      N/A      |
+|    0   N/A  N/A            8884    C+G   ...indows\System32\ShellHost.exe      N/A      |
+|    0   N/A  N/A            8968    C+G   ...2txyewy\CrossDeviceResume.exe      N/A      |
+|    0   N/A  N/A           11212    C+G   ...IA app\CEF\NVIDIA Overlay.exe      N/A      |
+|    0   N/A  N/A           11336    C+G   ...y\StartMenuExperienceHost.exe      N/A      |
+|    0   N/A  N/A           11792    C+G   ..._cw5n1h2txyewy\SearchHost.exe      N/A      |
+|    0   N/A  N/A           13316    C+G   ....0.4370.61\msedgewebview2.exe      N/A      |
+|    0   N/A  N/A           14728    C+G   ...yb3d8bbwe\WindowsTerminal.exe      N/A      |
+|    0   N/A  N/A           14868    C+G   ...tware\Current\LogiOverlay.exe      N/A      |
+|    0   N/A  N/A           17440    C+G   ...cord\app-1.0.9271\Discord.exe      N/A      |
+|    0   N/A  N/A           18060    C+G   ...xyewy\ShellExperienceHost.exe      N/A      |
+|    0   N/A  N/A           18172    C+G   ...p\app-3.7.2\GitHubDesktop.exe      N/A      |
+|    0   N/A  N/A           20260    C+G   ...ntrolPanel\SystemSettings.exe      N/A      |
+|    0   N/A  N/A           20320    C+G   ...em32\ApplicationFrameHost.exe      N/A      |
++-----------------------------------------------------------------------------------------+
+
+C:\Users\User01>py --version
+Python 3.14.8
+
+C:\Users\User01>py -c "import torch; print('PyTorch:', torch.__version__); print('CUDA available:', torch.cuda.is_available()); print('CUDA version:', torch.version.cuda); print('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'None')"
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import torch; print('PyTorch:', torch.__version__); print('CUDA available:', torch.cuda.is_available()); print('CUDA version:', torch.version.cuda); print('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'None')
+    ^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'torch'
+````
+
+- **Result:** Identified the GPU as an RTX 4070 with 12 GB memory and outlined installation of a
+  CUDA-enabled PyTorch build in the project's virtual environment.
+
+### 2026-12-09 19:09 (UTC+0200) - Danut Georgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+
+````text
+i currently get this issue:
+PS C:\Users\User01\Desktop\repos\cel-lab> c:/Users/User01/Desktop/repos/cel-lab/.venv/Scripts/python.exe -m pip install ipykernel -U --user --force-reinstall
+ERROR: Can not perform a '--user' install. User site-packages are not visible in this virtualenv.
+````
+
+- **Result:** Fixed the ipykernel installation issue caused by combining a virtual environment with
+  pip's --user option, and provided commands to register the project kernel.
+
+### 2026-12-09 19:13 (UTC+0200) - Danut Georgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+
+````text
+i was testing the gpu_test.py, but it seems to be taking a while whilst not consuming gpu. it hasnt given the "cuda is not available" error though?
+````
+
+- **Result:** Troubleshot the GPU test that appeared to stall and provided diagnostics to verify
+  CUDA availability, GPU execution, and progress through the test.
+
+### 2026-12-09 19:15 (UTC+0200) - Danut Georgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+
+````text
+i see an error now:
+---------------------------------------------------------------------------
+ModuleNotFoundError                       Traceback (most recent call last)
+Cell In[1], line 1
+----> 1 import torch
+      2 import torch.nn as nn
+      3
+      4 assert torch.cuda.is_available(), "CUDA is not available!"
+
+ModuleNotFoundError: No module named 'torch'
+````
+
+- **Result:** Diagnosed the missing-PyTorch error as a kernel/environment mismatch and supplied the
+  installation and verification steps for the CUDA-enabled virtual environment.
+
+### 2026-12-09 19:33 (UTC+0200) - Danut Georgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+````text
+gpu test passed. now give me the full cells for what we want. considering i still have the game of life in kaggle running on the background, lets go for brians brain. let me give you the codes again:
+
+[Provided the full notebook code for Cells 1–6.]
+
+with these in mind, let me know what to do.
+````
+- **Result:** Provided the complete local Brian's Brain notebook, including CUDA setup, local paths,
+  three-state dataset validation, and the shared CNN training/evaluation pipeline.
+
+### 2026-12-09 19:44 (UTC+0200) - Danut Georgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+````text
+alright ive done the changes i think, let me know if these are alright now:
+
+[Provided the local environment and configuration code for Cell 1.]
+````
+- **Result:** Reviewed the Brian's Brain notebook and found the missing dataset-loader alias.
+  Recommended importing the official local loader and checked the three-state setup.
+
+### 2026-12-09 19:50 (UTC+0200) - Danut Georgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+
+````text
+---------------------------------------------------------------------------
+ModuleNotFoundError                       Traceback (most recent call last)
+Cell In[1], line 18
+     14
+     15 from pathlib import Path
+     16
+     17 import numpy as np
+---> 18 import matplotlib.pyplot as plt
+     19
+     20 import torch
+     21 import torch.nn as nn
+
+ModuleNotFoundError: No module named 'matplotlib'
+````
+
+- **Result:** Diagnosed the missing matplotlib dependency and provided installation and verification
+  steps, including checking that the notebook used the project virtual-environment kernel.
+
+### 2026-12-09 21:04 (UTC+0200) - Danut Georgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+
+````text
+alright, next automata and its modifications!
+````
+
+- **Result:** Adapted the notebook for Cyclic-4 by changing the automaton selection and validating
+  its four states, 32×32 grid, 64 steps, and wrap-around boundary. Kept the shared CNN, training,
+  evaluation, and output pipeline unchanged.
+
+### 2026-12-09 21:12 (UTC+0200) - Danut Georgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+
+````text
+alright next one
+````
+
+- **Result:** Adapted the notebook for Voter by changing the automaton selection and validating its
+  two states, 32×32 grid, 64 steps, and wrap-around boundary. Reused the existing CNN and training
+  pipeline without changing its hyperparameters.
+
+### 2026-12-09 21:20 (UTC+0200) - Danut Georgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+
+````text
+ok next one
+````
+
+- **Result:** Adapted the notebook for Crystal Growth and validated its two-state, 32×32, 64-step
+  dataset with wrap-around boundaries. Retained the 2D CNN; no architecture change was needed for
+  its von Neumann neighbourhood.
+
+### 2026-12-09 21:30 (UTC+0200) - Danut Georgica
+
+- **Assistant:** ChatGPT
+- **Prompt:**
+
+````text
+alright next one.
+lets do it
+````
+
+- **Result:** Extended the CNN to support Rule 30's 1×128 grid with circular Conv1d layers while
+  preserving the Conv2d path for 2D automata. Updated model construction, metadata, prediction-shape
+  checks, and added a 1D architecture smoke test.
+
+### 2026-12-10 22:42 (UTC+0200) - DanutGeorgica
+
+- **Assistant:** GitHub Copilot
+- **Prompt:**
+
+````text
+[EXPERIMENTS.md](file:///c%3A/Users/User01/Desktop/repos/cel-lab/experiments/EXPERIMENTS.md) update this with all of the results and whatnot. make sure to make it accurate to presented results
+````
+
+- **Result:** Replaced the draft in `experiments/EXPERIMENTS.md` with complete test-split findings
+  for all six automata and seven horizons. Added CNN metrics, baseline comparisons, per-automaton
+  conclusions, setup details, limitations, and result-file locations. Character check passed for
+  the updated document.
