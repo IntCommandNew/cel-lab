@@ -2,9 +2,6 @@
 
 CelLab, Artificial Intelligence course, FII Ia&#x219;i, group 3B4. Due L11, Fri 11 Dec 2026.
 
-> **Draft.** Sections 1-7 are built from the committed results and weights. Section 8 waits for
-> the training author's notes.
-
 Contents:
 
 1. [Goal](#1-goal)
@@ -70,12 +67,15 @@ One **CNN per automaton and per horizon** *n* (6 x 7 = 42 models), trained in th
   light cone of *n* (capped at the whole torus), GELU activations, a final 1 x 1 convolution to the
   states. All convolutions use **circular padding**, because the grids wrap around. 16 hidden
   channels. Rule 30 uses the same design with 1D convolutions.
-- **Size:** 338 parameters for *n* = 1 up to about 9,600-9,900 (2D) and 4,850 (Rule 30) for the
-  largest receptive field. The weights are committed in `experiments/nn/runs/<automaton>/weights/`;
+- **Size:** from 338-660 parameters at *n* = 1 (2D, depending on the number of states) and 146
+  (Rule 30) up to 9,618-9,940 (2D, from *n* = 16, where the receptive field covers the whole
+  32 x 32 torus) and 4,850 (Rule 30 at *n* = 64, radius 64). The weights are committed in `experiments/nn/runs/<automaton>/weights/`;
   the app's *Experiment* page runs them (with NumPy, see [section 9](#9-reproduce)).
 - **Training:** all train pairs of the horizon, AdamW (learning rate 0.001, weight decay 1e-5),
-  batch 256, at most 10 epochs, learning rate halved when the validation loss stalls, the epoch
-  with the best validation loss is kept. Seed 42.
+  batch 256, at most 10 epochs, early stopping after 3 epochs without improvement (10 for Rule 30,
+  so it never stopped early), learning rate halved when the validation loss stalls, the epoch with
+  the best validation loss is kept. Seed 42, and per horizon 43, 44, 46, 50, 58, 74, 106. All
+  models used the full 10 epochs except Cyclic 4 at *n* = 64 (7 epochs).
 - **Hardware:** one NVIDIA GeForce RTX 4070 SUPER, PyTorch 2.14.1; about 4 minutes per automaton
   (2.5 for Rule 30), 22.5 minutes for all 42 models.
 
@@ -267,7 +267,8 @@ where it does no better than predicting the most common state.
 ## 7. Limitations and what is not done
 
 - **No MLP comparison.** The dataset card suggested an MLP on flat vectors to show whether knowing
-  the grid structure helps; only the CNN was trained.
+  the grid structure helps; a teammate's early Game of Life MLP was not developed further or
+  committed, so only the CNN is reported.
 - **Changed cells and start generations are measured on our side** (section 5.1-5.2, NumPy
   forward pass of the committed weights, on a sample for 5.1), not in the training notebooks.
 - **No rollout comparison.** Applying the *n* = 1 model *n* times would be exact here, since it is
@@ -283,8 +284,48 @@ where it does no better than predicting the most common state.
 
 ## 8. Notes from the training author
 
-*Pending - D. Georgic&abreve;: a few sentences per automaton (how far the CNN works, where it
-drops to the baseline, why), problems met while training, and what you would change.*
+Condensed from Georgic&abreve; D&abreve;nu&#x21B;-Liviu's write-up (PR #51) and his prompt log in
+`PROMPTS.md`. Two statements of the original are corrected against the numbers of section 5; the
+corrections are marked.
+
+**How the model was chosen.** A teammate's first attempt was an MLP on Game of Life; its raw
+accuracy looked good only because most cells are dead, which is why every result here is compared
+with the copy and majority baselines. The CNN replaced it: circular padding for the torus, one
+network per horizon whose receptive field grows with *n* (dilations), cross-entropy per cell. A
+short benchmark of configurations on Kaggle's CPU picked 16 channels and batch 256 as the
+practical size; 10 epochs with early stopping was the runtime compromise. Development ran on
+Kaggle, the final training on a local GPU (section 3).
+
+**Per automaton** (test split):
+
+- **Game of Life.** Perfect at *n* = 1 and 2. From *n* = 4 the CNN is only marginally above the
+  better baseline (cell accuracy 0.889 against 0.876 at *n* = 4, 0.896 against 0.895 at
+  *n* = 32) and equal to it at *n* = 64. *Corrected:* the original called it "clearly useful
+  through *n* = 32"; on the changed cells it scores the same as the majority baseline from
+  *n* = 8 (section 5.1), so it is useful through *n* = 2, at *n* = 4 only barely.
+- **Brian's Brain.** Learnt almost perfectly at *n* = 1 (grid exact 0.9996); clearly ahead at
+  *n* = 2 and 4, still ahead at *n* = 8; tied with the baselines from *n* = 16. At *n* = 32 the
+  cell accuracy is a hair above the baseline but grid exact is below copy; at *n* = 64 it
+  reproduces the majority baseline.
+- **Cyclic 4.** Nearly perfect at *n* = 1 (grid exact 0.995) and far ahead of the baselines
+  through *n* = 32 (cell accuracy 0.988 at *n* = 2 down to 0.458 at *n* = 32), but whole grids are
+  right only up to *n* = 2. At *n* = 64 it is at the baseline (0.251).
+- **Voter.** The strongest long-horizon result: 0.994 cell accuracy at *n* = 32 and 0.947 at
+  *n* = 64, against 0.641 for copy. It beats copy on cells at every *n*; at *n* = 64 its grid exact
+  (0.097) stays below the majority baseline's 0.113.
+- **Crystal growth.** Perfect at *n* = 1, 0.984 cell accuracy at *n* = 32, and at *n* = 64 0.764
+  against the majority baseline's 0.640 (no grid exact for either), even though its von Neumann
+  rule uses only part of the 3 x 3 kernel. *Corrected:* the original said it beats copy "on both
+  metrics through *n* = 32"; on grid exact it does so only at *n* = 1 and 2, from *n* = 4 copy gets
+  more whole worlds right (0.800 against 0.742 at *n* = 4).
+- **Rule 30.** Perfect at *n* = 1, 2 and 4; 0.834 at *n* = 8 (no exact rows); 0.532 at *n* = 16,
+  still just above the 0.50 baselines; at chance from *n* = 32. Sensitive to the horizon as
+  expected, and exact as long as the receptive field and the data cover the light cone.
+
+**Notes on the metrics.** `grid_exact` is strict (one wrong cell makes a world wrong), so it drops
+sharply. Rule 30 rows have 128 cells against 1024 for the 2D grids, so grid-exact values are not
+directly comparable across automata. With at most 10 epochs, a result close to a baseline can come
+from the horizon, the training budget, or both.
 
 ## 9. Reproduce
 
@@ -310,5 +351,8 @@ the rare differences are near-ties between two states.
 
 - Dataset, loader, baselines, dataset card, report draft: Iacob David-Gabriel (with Claude Code;
   prompts in `PROMPTS.md`).
-- Model design, training notebooks, results and weights: Georgic&abreve; D&abreve;nu&#x21B;-Liviu.
-- *Pending:* the other members' parts, if any.
+- Model design, training notebooks, results and weights, notes in section 8:
+  Georgic&abreve; D&abreve;nu&#x21B;-Liviu (with ChatGPT and GitHub Copilot; prompts in
+  `PROMPTS.md`).
+- Changed-cell and start-generation evaluation, the app's *Experiment* page: Iacob David-Gabriel
+  (with Claude Code).

@@ -2029,20 +2029,126 @@ do the modifications for him in #47
   `*-cnn-results.zip` files and narrowed `.gitignore` (`*.pt` and zips stay ignored, only
   `experiments/nn/runs/*/weights/*.pt` allowed). Also carries this session's prompt log entries.
 
-### 2026-12-06 21:14 (UTC+0200) - Danut Georgica
+### 2026-12-10 21:28 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+merged. only #46 remains. in a short message, what are the remaining things we need from him?
+````
+
+- **Result:** Synced `main` after #47 (04ebf33), deleted the local branch. Wrote a short message for
+  D. Georgica: fix #46 (verbatim prompts, all notebooks, full name, wrapped Result) and send the
+  per-automaton summary for `docs/EXPERIMENTS.md`.
+
+### 2026-12-10 21:39 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+while we wait, implement what we can implement now from what reamains to be implemented.
+````
+
+- **Result:** Asked the scope; the user chose both, report first, and approved rewording AGENTS.md
+  hard constraint 2 (the app may run the D3 weights with NumPy). Work continued in the next entry
+  (the same prompt, sent again while it ran).
+
+### 2026-12-10 21:45 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+while we wait, implement what we can implement now from what reamains to be implemented.
+````
+
+- **Result:** Drafted `docs/EXPERIMENTS.md` + chart (`experiments/report.py`). Built the Experiment
+  page (`src/cellab/neural`: safe `.pt` reader, NumPy CNN; `ui/experiment_page.py`; tests), and
+  `experiments/evaluate_cnn.py` (changed cells; by start generation: random starts are hardest).
+  AGENTS/DESIGN/README/PLANNING updated. Two local branches, committed, not pushed.
+
+### 2026-12-10 22:14 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yes
+````
+
+- **Result:** Pushed `docs/experiments-report` and `feature/nn-experiment-page` and opened two PRs:
+  the report into `main`, the Experiment page stacked on the report branch.
+
+### 2026-12-10 22:32 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+merged. start the app so I can test it.
+````
+
+- **Result:** Confirmed #49 and #50 merged, synced `main` (26652a6), deleted both local branches and
+  started the app on <http://localhost:8501> as a background task. No other files changed.
+
+### 2026-12-10 22:40 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+I tested it. it looks good.
+````
+
+- **Result:** User tested the Experiment page and approved it. The app is still running on port 8501.
+  No files changed.
+
+### 2026-12-10 22:52 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+he opened a new PR. check if all the missing parts are in there.
+````
+
+- **Result:** Reviewed #51 (#46 closed): 34 prompt entries and a per-automaton report in
+  `experiments/EXPERIMENTS.md`. Content is there; problems: merge conflict, 24 markdownlint + 4
+  character errors, duplicate report location, an overstated Game of Life claim, unsourced
+  changed-cell numbers. No files changed.
+
+### 2026-12-10 23:02 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+fix all the problems and fill in any missing pieces since I will not get any new PRs from him and we need to wrap up this deliverable.
+````
+
+- **Result:** On #51: merged `main`, moved his 34 entries after ours, fixed their name, Markdown and
+  characters; his report became section 8 of `docs/EXPERIMENTS.md` (two claims corrected), the
+  duplicate `experiments/EXPERIMENTS.md` removed; setup details, DESIGN.md sec. 10, PLANNING ticks.
+  Open: the other two members' D3 parts are not recorded.
+
+### 2026-12-06 21:14 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** ChatGPT
 - **Prompt:**
+
 ````text
 yo sup. in kaggle, how would i go about training a model based on a .npz created by the following script:
 
 `experiments/make_dataset.py`
 ````
+
 - **Result:** Explained the dataset structure and proposed supervised cellular-automaton prediction.
   Outlined CNN/MLP options, run-level splits, persistence baselines, evaluation metrics, and saving
   trained models.
 
-### 2026-12-06 22:10 (UTC+0200) - Danut Georgica
+### 2026-12-06 22:10 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** ChatGPT
 - **Prompt:**
@@ -2054,20 +2160,24 @@ right, so im thinking of having them as 6 separate models as you also wanted. no
 - **Result:** Provided a step-by-step Kaggle setup: generate and zip the dataset, upload it
   privately, create a notebook, attach the data, verify the files, and train six independent models.
 
-### 2026-12-08 19:52 (UTC+0200) - Danut Georgica
+### 2026-12-08 19:52 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** ChatGPT
 - **Prompt:**
+
 ````text
 yo. my colleague has worked on this part, here's what he's acomplished:
 
 [Colleague's Game of Life notebook code and evaluation output were pasted inline; no filename was supplied.]
 ````
+
+- **Pasted:** a teammate's Game of Life notebook code (an MLP) and its evaluation output, pasted
+  inline into the chat; not stored (the prompt block above notes where it was).
 - **Result:** Reviewed the colleague's Game of Life MLP and its validation results. Explained how
   class imbalance made raw accuracy misleading and why the model needed comparison with trivial
   baselines.
 
-### 2026-12-08 20:35 (UTC+0200) - Danut Georgica
+### 2026-12-08 20:35 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** ChatGPT
 - **Prompt:**
@@ -2079,10 +2189,11 @@ ok sounds good. one thing though: i dont think theres a lot of point in iteratin
 - **Result:** Proposed replacing the MLP iteration with a Game of Life CNN using circular padding,
   categorical loss, run-level splits, early stopping, checkpointing, and baseline evaluation.
 
-### 2026-12-09 16:01 (UTC+0200) - Danut Georgica
+### 2026-12-09 16:01 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** ChatGPT
 - **Prompt:**
+
 ````text
 ok hold on. lets start again from scratch. i have received new requirements and conditions from my teammates. so, there are 4 main files that i will give you do this:
 
@@ -2091,10 +2202,11 @@ ok hold on. lets start again from scratch. i have received new requirements and 
 3. `baselines.py`
 4. `cellab_dataset.py`
 ````
+
 - **Result:** Reworked the plan around the updated deliverable: direct prediction from generation t
   to t+n for horizons 1, 2, 4, 8, 16, 32, and 64, evaluated against official baselines.
 
-### 2026-12-09 16:11 (UTC+0200) - Danut Georgica
+### 2026-12-09 16:11 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** ChatGPT
 - **Prompt:**
@@ -2107,7 +2219,7 @@ ok all good, but a few modifications: ignore the prompts.md part, ill write it m
   retaining the 3,000-run dataset and adding dataset loading, CNN training, validation, and
   evaluation.
 
-### 2026-12-09 16:34 (UTC+0200) - Danut Georgica
+### 2026-12-09 16:34 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** ChatGPT
 - **Prompt:**
@@ -2120,7 +2232,7 @@ at part 3 and 4, i cannot clone the repo as its private and i cannot change it. 
 - **Result:** Explained that CPU training was possible and GPU access was optional. Reworked setup
   instructions to avoid cloning the private repository from Kaggle.
 
-### 2026-12-09 16:41 (UTC+0200) - Danut Georgica
+### 2026-12-09 16:41 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** ChatGPT
 - **Prompt:**
@@ -2137,7 +2249,7 @@ Configuration initialized.
 - **Result:** Diagnosed the missing-manifest error as a dataset mounting or path-discovery issue and
   provided a diagnostic cell to inspect Kaggle's input directories.
 
-### 2026-12-09 16:43 (UTC+0200) - Danut Georgica
+### 2026-12-09 16:43 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** ChatGPT
 - **Prompt:**
@@ -2181,7 +2293,7 @@ Dataset verification successful.
 - **Result:** Confirmed that the dataset was mounted correctly and that all six automata, metadata,
   and train/validation/test splits matched expectations.
 
-### 2026-12-09 16:46 (UTC+0200) - Danut Georgica
+### 2026-12-09 16:46 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** ChatGPT
 - **Prompt:**
@@ -2210,7 +2322,7 @@ Gradient computation: successful
 - **Result:** Checked the CNN smoke-test output. Confirmed compatible input/output shapes,
   successful loss and gradient calculations, and horizon-dependent dilation settings.
 
-### 2026-12-09 16:53 (UTC+0200) - Danut Georgica
+### 2026-12-09 16:53 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** ChatGPT
 - **Prompt:**
@@ -2246,7 +2358,7 @@ what do you think
 - **Result:** Found the initial CPU benchmark too slow for the full run and proposed a lighter
   depthwise-separable residual CNN before starting the training cell.
 
-### 2026-12-09 16:59 (UTC+0200) - Danut Georgica
+### 2026-12-09 16:59 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** ChatGPT
 - **Prompt:**
@@ -2286,7 +2398,7 @@ Approximate time at 15 epochs/model: 20.80 hours
 - **Result:** Set up a controlled benchmark of alternative CNN configurations, comparing convolution
   types, channel counts, and batch sizes while retaining the required receptive fields.
 
-### 2026-12-09 17:08 (UTC+0200) - Danut Georgica
+### 2026-12-09 17:08 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** ChatGPT
 - **Prompt:**
@@ -2339,7 +2451,7 @@ standard             32      512        37,666          92.7        21.14
 - **Result:** Recommended the standard 16-channel CNN with batch size 256 based on the architecture
   comparison, and supplied the corresponding configuration changes.
 
-### 2026-12-09 17:13 (UTC+0200) - Danut Georgica
+### 2026-12-09 17:13 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** ChatGPT
 - **Prompt:**
@@ -2380,7 +2492,7 @@ At 15 epochs per model: 4.56 hours
 - **Result:** Confirmed the 16-channel, batch-256 configuration as the practical CPU option and
   recommended proceeding with training while preserving the official dataset size.
 
-### 2026-12-09 17:28 (UTC+0200) - Danut Georgica
+### 2026-12-09 17:28 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** ChatGPT
 - **Prompt:**
@@ -2392,7 +2504,7 @@ alright well, i am running cell 5. does kaggle allow work in parallel notebooks?
 - **Result:** Explained that another notebook could be prepared in parallel, subject to Kaggle's
   session and resource limits, and suggested preparing Brian's Brain separately.
 
-### 2026-12-09 17:34 (UTC+0200) - Danut Georgica
+### 2026-12-09 17:34 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** ChatGPT
 - **Prompt:**
@@ -2404,7 +2516,7 @@ you told me to copy cells 1-4, but then told me to modify cell 5 which technical
 - **Result:** Clarified which notebook cells to copy for Brian's Brain, which automaton-specific
   settings and three-state checks to change, and which shared CNN/training code to retain.
 
-### 2026-12-09 17:56 (UTC+0200) - Danut Georgica
+### 2026-12-09 17:56 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** ChatGPT
 - **Prompt:**
@@ -2416,7 +2528,7 @@ do you think there's a problem if i put max epochs on 10? game of life might be 
 - **Result:** Recommended a 10-epoch maximum with early stopping as a runtime compromise and
   explained that some horizons might need more epochs to converge.
 
-### 2026-12-09 18:10 (UTC+0200) - Danut Georgica
+### 2026-12-09 18:10 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** ChatGPT
 - **Prompt:**
@@ -2443,7 +2555,7 @@ i cant tell if thats really bad or not
 - **Result:** Explained the difference between cell accuracy and exact-grid accuracy and interpreted
   the supplied validation progress. Initially suggested an extra validation-baseline check.
 
-### 2026-12-09 18:12 (UTC+0200) - Danut Georgica
+### 2026-12-09 18:12 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** ChatGPT
 - **Prompt:**
@@ -2462,7 +2574,7 @@ Epoch 07/10 | Train Loss: 0.009862 | Val Loss: 0.005026 | Val Accuracy: 99.9999%
 - **Result:** Removed the optional validation-baseline comparison after the user decided it was
   unnecessary, and clarified that the reported scores were validation results.
 
-### 2026-12-09 18:13 (UTC+0200) - Danut Georgica
+### 2026-12-09 18:13 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** ChatGPT
 - **Prompt:**
@@ -2474,7 +2586,7 @@ also how come val loss can still decline even after it gets val grid exact on 10
 - **Result:** Explained why cross-entropy loss can keep decreasing after grid-exact accuracy reaches
   100%: loss also reflects the model's confidence in its predictions.
 
-### 2026-12-09 18:27 (UTC+0200) - Danut Georgica
+### 2026-12-09 18:27 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** ChatGPT
 - **Prompt:**
@@ -2486,19 +2598,21 @@ by curiosity, wouldnt it be faster to run the training and creating of models lo
 - **Result:** Recommended using the local NVIDIA GPU for training while retaining Kaggle as the
   notebook deliverable, and outlined the information needed for local setup.
 
-### 2026-12-09 18:53 (UTC+0200) - Danut Georgica
+### 2026-12-09 18:53 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** ChatGPT
 - **Prompt:**
+
 ````text
 alright lets go for it. let me first give you back all the cells:
 
 [Provided the full notebook code for Cells 1–6.]
 ````
+
 - **Result:** Reviewed the Game of Life notebook and planned its migration from Kaggle to local
   execution, preserving the experiment while changing paths, hardware setup, and outputs.
 
-### 2026-12-09 18:54 (UTC+0200) - Danut Georgica
+### 2026-12-09 18:54 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** ChatGPT
 - **Prompt:**
@@ -2559,7 +2673,7 @@ ModuleNotFoundError: No module named 'torch'
 - **Result:** Identified the GPU as an RTX 4070 with 12 GB memory and outlined installation of a
   CUDA-enabled PyTorch build in the project's virtual environment.
 
-### 2026-12-09 19:09 (UTC+0200) - Danut Georgica
+### 2026-12-09 19:09 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** ChatGPT
 - **Prompt:**
@@ -2573,7 +2687,7 @@ ERROR: Can not perform a '--user' install. User site-packages are not visible in
 - **Result:** Fixed the ipykernel installation issue caused by combining a virtual environment with
   pip's --user option, and provided commands to register the project kernel.
 
-### 2026-12-09 19:13 (UTC+0200) - Danut Georgica
+### 2026-12-09 19:13 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** ChatGPT
 - **Prompt:**
@@ -2585,7 +2699,7 @@ i was testing the gpu_test.py, but it seems to be taking a while whilst not cons
 - **Result:** Troubleshot the GPU test that appeared to stall and provided diagnostics to verify
   CUDA availability, GPU execution, and progress through the test.
 
-### 2026-12-09 19:15 (UTC+0200) - Danut Georgica
+### 2026-12-09 19:15 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** ChatGPT
 - **Prompt:**
@@ -2606,10 +2720,11 @@ ModuleNotFoundError: No module named 'torch'
 - **Result:** Diagnosed the missing-PyTorch error as a kernel/environment mismatch and supplied the
   installation and verification steps for the CUDA-enabled virtual environment.
 
-### 2026-12-09 19:33 (UTC+0200) - Danut Georgica
+### 2026-12-09 19:33 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** ChatGPT
 - **Prompt:**
+
 ````text
 gpu test passed. now give me the full cells for what we want. considering i still have the game of life in kaggle running on the background, lets go for brians brain. let me give you the codes again:
 
@@ -2617,22 +2732,25 @@ gpu test passed. now give me the full cells for what we want. considering i stil
 
 with these in mind, let me know what to do.
 ````
+
 - **Result:** Provided the complete local Brian's Brain notebook, including CUDA setup, local paths,
   three-state dataset validation, and the shared CNN training/evaluation pipeline.
 
-### 2026-12-09 19:44 (UTC+0200) - Danut Georgica
+### 2026-12-09 19:44 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** ChatGPT
 - **Prompt:**
+
 ````text
 alright ive done the changes i think, let me know if these are alright now:
 
 [Provided the local environment and configuration code for Cell 1.]
 ````
+
 - **Result:** Reviewed the Brian's Brain notebook and found the missing dataset-loader alias.
   Recommended importing the official local loader and checked the three-state setup.
 
-### 2026-12-09 19:50 (UTC+0200) - Danut Georgica
+### 2026-12-09 19:50 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** ChatGPT
 - **Prompt:**
@@ -2656,7 +2774,7 @@ ModuleNotFoundError: No module named 'matplotlib'
 - **Result:** Diagnosed the missing matplotlib dependency and provided installation and verification
   steps, including checking that the notebook used the project virtual-environment kernel.
 
-### 2026-12-09 21:04 (UTC+0200) - Danut Georgica
+### 2026-12-09 21:04 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** ChatGPT
 - **Prompt:**
@@ -2666,10 +2784,10 @@ alright, next automata and its modifications!
 ````
 
 - **Result:** Adapted the notebook for Cyclic-4 by changing the automaton selection and validating
-  its four states, 32×32 grid, 64 steps, and wrap-around boundary. Kept the shared CNN, training,
+  its four states, 32x32 grid, 64 steps, and wrap-around boundary. Kept the shared CNN, training,
   evaluation, and output pipeline unchanged.
 
-### 2026-12-09 21:12 (UTC+0200) - Danut Georgica
+### 2026-12-09 21:12 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** ChatGPT
 - **Prompt:**
@@ -2679,10 +2797,10 @@ alright next one
 ````
 
 - **Result:** Adapted the notebook for Voter by changing the automaton selection and validating its
-  two states, 32×32 grid, 64 steps, and wrap-around boundary. Reused the existing CNN and training
+  two states, 32x32 grid, 64 steps, and wrap-around boundary. Reused the existing CNN and training
   pipeline without changing its hyperparameters.
 
-### 2026-12-09 21:20 (UTC+0200) - Danut Georgica
+### 2026-12-09 21:20 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** ChatGPT
 - **Prompt:**
@@ -2691,11 +2809,11 @@ alright next one
 ok next one
 ````
 
-- **Result:** Adapted the notebook for Crystal Growth and validated its two-state, 32×32, 64-step
+- **Result:** Adapted the notebook for Crystal Growth and validated its two-state, 32x32, 64-step
   dataset with wrap-around boundaries. Retained the 2D CNN; no architecture change was needed for
   its von Neumann neighbourhood.
 
-### 2026-12-09 21:30 (UTC+0200) - Danut Georgica
+### 2026-12-09 21:30 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** ChatGPT
 - **Prompt:**
@@ -2705,11 +2823,11 @@ alright next one.
 lets do it
 ````
 
-- **Result:** Extended the CNN to support Rule 30's 1×128 grid with circular Conv1d layers while
+- **Result:** Extended the CNN to support Rule 30's 1x128 grid with circular Conv1d layers while
   preserving the Conv2d path for 2D automata. Updated model construction, metadata, prediction-shape
   checks, and added a 1D architecture smoke test.
 
-### 2026-12-10 22:42 (UTC+0200) - DanutGeorgica
+### 2026-12-10 22:42 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** GitHub Copilot
 - **Prompt:**
@@ -2722,54 +2840,3 @@ lets do it
   for all six automata and seven horizons. Added CNN metrics, baseline comparisons, per-automaton
   conclusions, setup details, limitations, and result-file locations. Character check passed for
   the updated document.
-### 2026-12-10 21:28 (UTC+0200) - Iacob David-Gabriel
-
-- **Assistant:** Claude Code
-- **Prompt:**
-
-````text
-merged. only #46 remains. in a short message, what are the remaining things we need from him?
-````
-
-- **Result:** Synced `main` after #47 (04ebf33), deleted the local branch. Wrote a short message for
-  D. Georgica: fix #46 (verbatim prompts, all notebooks, full name, wrapped Result) and send the
-  per-automaton summary for `docs/EXPERIMENTS.md`.
-
-### 2026-12-10 21:39 (UTC+0200) - Iacob David-Gabriel
-
-- **Assistant:** Claude Code
-- **Prompt:**
-
-````text
-while we wait, implement what we can implement now from what reamains to be implemented.
-````
-
-- **Result:** Asked the scope; the user chose both, report first, and approved rewording AGENTS.md
-  hard constraint 2 (the app may run the D3 weights with NumPy). Work continued in the next entry
-  (the same prompt, sent again while it ran).
-
-### 2026-12-10 21:45 (UTC+0200) - Iacob David-Gabriel
-
-- **Assistant:** Claude Code
-- **Prompt:**
-
-````text
-while we wait, implement what we can implement now from what reamains to be implemented.
-````
-
-- **Result:** Drafted `docs/EXPERIMENTS.md` + chart (`experiments/report.py`). Built the Experiment
-  page (`src/cellab/neural`: safe `.pt` reader, NumPy CNN; `ui/experiment_page.py`; tests), and
-  `experiments/evaluate_cnn.py` (changed cells; by start generation: random starts are hardest).
-  AGENTS/DESIGN/README/PLANNING updated. Two local branches, committed, not pushed.
-
-### 2026-12-10 22:14 (UTC+0200) - Iacob David-Gabriel
-
-- **Assistant:** Claude Code
-- **Prompt:**
-
-````text
-yes
-````
-
-- **Result:** Pushed `docs/experiments-report` and `feature/nn-experiment-page` and opened two PRs:
-  the report into `main`, the Experiment page stacked on the report branch.

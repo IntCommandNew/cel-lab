@@ -92,11 +92,12 @@ Built in chunks; each chunk ends with passing tests and is checked before the ne
 - [x] Dataset generator script (`experiments/`), seeded and documented; sample committed
       (`make_dataset.py`, loader `cellab_dataset.py`, `baselines.py`, card `DATASET.md`;
       6 automata x 3000 runs x 64 steps, including Voter, added as an example)
-- [ ] NN experiment: CNN learns transition rule; baselines; per-cell / per-grid / rollout metrics
+- [x] NN experiment: CNN learns transition rule; baselines; per-cell / per-grid / changed-cell
+      metrics (rollout not done: the 1-step models are exact, see the report)
 - [ ] Optional Q/A dataset from the analysis engine (stabilises? period?) + classifier
       (labels done: `cycle_start` / `cycle_period` per run in the dataset; classifier open)
-- [ ] Experiment report `docs/EXPERIMENTS.md` (setup, results, conclusions) - draft done, waits for
-      the training author's notes
+- [x] Experiment report `docs/EXPERIMENTS.md` (setup, results, conclusions, the training
+      author's notes in section 8)
 - [x] *Experiment* page: the committed weights run with NumPy (`cellab.neural`, no torch), the
       prediction next to the simulation; changed-cell accuracy of all 42 models
       (`experiments/evaluate_cnn.py`)
