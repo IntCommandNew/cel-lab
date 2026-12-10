@@ -1,0 +1,727 @@
+{
+  "split": "test",
+  "sample": "all test runs, one pair per run from generation t",
+  "engine": "cellab.neural (NumPy forward pass of the committed weights)",
+  "results": [
+    {
+      "automaton": "voter",
+      "n": 2,
+      "t": 0,
+      "pairs": 300,
+      "cell_accuracy": 0.9687,
+      "grid_exact": 0.0,
+      "changed_share": 0.3014,
+      "changed_cell_accuracy": 0.9475
+    },
+    {
+      "automaton": "voter",
+      "n": 2,
+      "t": 8,
+      "pairs": 300,
+      "cell_accuracy": 0.9995,
+      "grid_exact": 0.6433,
+      "changed_share": 0.0055,
+      "changed_cell_accuracy": 0.92
+    },
+    {
+      "automaton": "voter",
+      "n": 2,
+      "t": 16,
+      "pairs": 300,
+      "cell_accuracy": 0.9999,
+      "grid_exact": 0.9133,
+      "changed_share": 0.0006,
+      "changed_cell_accuracy": 0.8995
+    },
+    {
+      "automaton": "voter",
+      "n": 2,
+      "t": 32,
+      "pairs": 300,
+      "cell_accuracy": 1.0,
+      "grid_exact": 0.9767,
+      "changed_share": 0.0,
+      "changed_cell_accuracy": 0.8889
+    },
+    {
+      "automaton": "voter",
+      "n": 4,
+      "t": 0,
+      "pairs": 300,
+      "cell_accuracy": 0.9602,
+      "grid_exact": 0.0133,
+      "changed_share": 0.3405,
+      "changed_cell_accuracy": 0.9387
+    },
+    {
+      "automaton": "voter",
+      "n": 4,
+      "t": 8,
+      "pairs": 300,
+      "cell_accuracy": 0.999,
+      "grid_exact": 0.5133,
+      "changed_share": 0.0084,
+      "changed_cell_accuracy": 0.9058
+    },
+    {
+      "automaton": "voter",
+      "n": 4,
+      "t": 16,
+      "pairs": 300,
+      "cell_accuracy": 0.9998,
+      "grid_exact": 0.86,
+      "changed_share": 0.001,
+      "changed_cell_accuracy": 0.8414
+    },
+    {
+      "automaton": "voter",
+      "n": 4,
+      "t": 32,
+      "pairs": 300,
+      "cell_accuracy": 0.9999,
+      "grid_exact": 0.97,
+      "changed_share": 0.0,
+      "changed_cell_accuracy": 0.8667
+    },
+    {
+      "automaton": "voter",
+      "n": 8,
+      "t": 0,
+      "pairs": 300,
+      "cell_accuracy": 0.9524,
+      "grid_exact": 0.0833,
+      "changed_share": 0.3548,
+      "changed_cell_accuracy": 0.9344
+    },
+    {
+      "automaton": "voter",
+      "n": 8,
+      "t": 8,
+      "pairs": 300,
+      "cell_accuracy": 0.9979,
+      "grid_exact": 0.49,
+      "changed_share": 0.0109,
+      "changed_cell_accuracy": 0.8364
+    },
+    {
+      "automaton": "voter",
+      "n": 8,
+      "t": 16,
+      "pairs": 300,
+      "cell_accuracy": 0.9994,
+      "grid_exact": 0.7933,
+      "changed_share": 0.0014,
+      "changed_cell_accuracy": 0.7517
+    },
+    {
+      "automaton": "voter",
+      "n": 8,
+      "t": 32,
+      "pairs": 300,
+      "cell_accuracy": 0.9999,
+      "grid_exact": 0.92,
+      "changed_share": 0.0001,
+      "changed_cell_accuracy": 0.8824
+    },
+    {
+      "automaton": "crystal-growth",
+      "n": 2,
+      "t": 0,
+      "pairs": 300,
+      "cell_accuracy": 0.9996,
+      "grid_exact": 0.7633,
+      "changed_share": 0.1717,
+      "changed_cell_accuracy": 0.9987
+    },
+    {
+      "automaton": "crystal-growth",
+      "n": 2,
+      "t": 8,
+      "pairs": 300,
+      "cell_accuracy": 0.9988,
+      "grid_exact": 0.4333,
+      "changed_share": 0.0179,
+      "changed_cell_accuracy": 0.9334
+    },
+    {
+      "automaton": "crystal-growth",
+      "n": 2,
+      "t": 16,
+      "pairs": 300,
+      "cell_accuracy": 0.9999,
+      "grid_exact": 0.93,
+      "changed_share": 0.0004,
+      "changed_cell_accuracy": 0.7462
+    },
+    {
+      "automaton": "crystal-growth",
+      "n": 2,
+      "t": 32,
+      "pairs": 300,
+      "cell_accuracy": 1.0,
+      "grid_exact": 1.0,
+      "changed_share": 0.0,
+      "changed_cell_accuracy": null
+    },
+    {
+      "automaton": "crystal-growth",
+      "n": 4,
+      "t": 0,
+      "pairs": 300,
+      "cell_accuracy": 0.9849,
+      "grid_exact": 0.0833,
+      "changed_share": 0.3634,
+      "changed_cell_accuracy": 0.9863
+    },
+    {
+      "automaton": "crystal-growth",
+      "n": 4,
+      "t": 8,
+      "pairs": 300,
+      "cell_accuracy": 0.994,
+      "grid_exact": 0.3167,
+      "changed_share": 0.0352,
+      "changed_cell_accuracy": 0.902
+    },
+    {
+      "automaton": "crystal-growth",
+      "n": 4,
+      "t": 16,
+      "pairs": 300,
+      "cell_accuracy": 0.9994,
+      "grid_exact": 0.83,
+      "changed_share": 0.0006,
+      "changed_cell_accuracy": 0.6175
+    },
+    {
+      "automaton": "crystal-growth",
+      "n": 4,
+      "t": 32,
+      "pairs": 300,
+      "cell_accuracy": 0.9997,
+      "grid_exact": 0.9,
+      "changed_share": 0.0,
+      "changed_cell_accuracy": null
+    },
+    {
+      "automaton": "crystal-growth",
+      "n": 8,
+      "t": 0,
+      "pairs": 300,
+      "cell_accuracy": 0.8922,
+      "grid_exact": 0.0,
+      "changed_share": 0.5558,
+      "changed_cell_accuracy": 0.9143
+    },
+    {
+      "automaton": "crystal-growth",
+      "n": 8,
+      "t": 8,
+      "pairs": 300,
+      "cell_accuracy": 0.9829,
+      "grid_exact": 0.2733,
+      "changed_share": 0.0567,
+      "changed_cell_accuracy": 0.7907
+    },
+    {
+      "automaton": "crystal-growth",
+      "n": 8,
+      "t": 16,
+      "pairs": 300,
+      "cell_accuracy": 0.9979,
+      "grid_exact": 0.7267,
+      "changed_share": 0.0007,
+      "changed_cell_accuracy": 0.5764
+    },
+    {
+      "automaton": "crystal-growth",
+      "n": 8,
+      "t": 32,
+      "pairs": 300,
+      "cell_accuracy": 0.9982,
+      "grid_exact": 0.7833,
+      "changed_share": 0.0,
+      "changed_cell_accuracy": null
+    },
+    {
+      "automaton": "cyclic-4",
+      "n": 2,
+      "t": 0,
+      "pairs": 300,
+      "cell_accuracy": 0.8969,
+      "grid_exact": 0.0,
+      "changed_share": 0.7562,
+      "changed_cell_accuracy": 0.8982
+    },
+    {
+      "automaton": "cyclic-4",
+      "n": 2,
+      "t": 8,
+      "pairs": 300,
+      "cell_accuracy": 0.9836,
+      "grid_exact": 0.0,
+      "changed_share": 0.4814,
+      "changed_cell_accuracy": 0.9779
+    },
+    {
+      "automaton": "cyclic-4",
+      "n": 2,
+      "t": 16,
+      "pairs": 300,
+      "cell_accuracy": 0.99,
+      "grid_exact": 0.0,
+      "changed_share": 0.4747,
+      "changed_cell_accuracy": 0.9864
+    },
+    {
+      "automaton": "cyclic-4",
+      "n": 2,
+      "t": 32,
+      "pairs": 300,
+      "cell_accuracy": 0.9935,
+      "grid_exact": 0.0167,
+      "changed_share": 0.5775,
+      "changed_cell_accuracy": 0.9931
+    },
+    {
+      "automaton": "cyclic-4",
+      "n": 4,
+      "t": 0,
+      "pairs": 300,
+      "cell_accuracy": 0.5822,
+      "grid_exact": 0.0,
+      "changed_share": 0.7837,
+      "changed_cell_accuracy": 0.576
+    },
+    {
+      "automaton": "cyclic-4",
+      "n": 4,
+      "t": 8,
+      "pairs": 300,
+      "cell_accuracy": 0.8777,
+      "grid_exact": 0.0,
+      "changed_share": 0.7054,
+      "changed_cell_accuracy": 0.8666
+    },
+    {
+      "automaton": "cyclic-4",
+      "n": 4,
+      "t": 16,
+      "pairs": 300,
+      "cell_accuracy": 0.915,
+      "grid_exact": 0.0,
+      "changed_share": 0.6997,
+      "changed_cell_accuracy": 0.9088
+    },
+    {
+      "automaton": "cyclic-4",
+      "n": 4,
+      "t": 32,
+      "pairs": 300,
+      "cell_accuracy": 0.9447,
+      "grid_exact": 0.0,
+      "changed_share": 0.7684,
+      "changed_cell_accuracy": 0.9473
+    },
+    {
+      "automaton": "cyclic-4",
+      "n": 8,
+      "t": 0,
+      "pairs": 300,
+      "cell_accuracy": 0.4636,
+      "grid_exact": 0.0,
+      "changed_share": 0.7384,
+      "changed_cell_accuracy": 0.4353
+    },
+    {
+      "automaton": "cyclic-4",
+      "n": 8,
+      "t": 8,
+      "pairs": 300,
+      "cell_accuracy": 0.6427,
+      "grid_exact": 0.0,
+      "changed_share": 0.8022,
+      "changed_cell_accuracy": 0.653
+    },
+    {
+      "automaton": "cyclic-4",
+      "n": 8,
+      "t": 16,
+      "pairs": 300,
+      "cell_accuracy": 0.7106,
+      "grid_exact": 0.0,
+      "changed_share": 0.7674,
+      "changed_cell_accuracy": 0.7072
+    },
+    {
+      "automaton": "cyclic-4",
+      "n": 8,
+      "t": 32,
+      "pairs": 300,
+      "cell_accuracy": 0.8067,
+      "grid_exact": 0.0,
+      "changed_share": 0.6167,
+      "changed_cell_accuracy": 0.7567
+    },
+    {
+      "automaton": "game-of-life",
+      "n": 2,
+      "t": 0,
+      "pairs": 300,
+      "cell_accuracy": 1.0,
+      "grid_exact": 1.0,
+      "changed_share": 0.3818,
+      "changed_cell_accuracy": 1.0
+    },
+    {
+      "automaton": "game-of-life",
+      "n": 2,
+      "t": 8,
+      "pairs": 300,
+      "cell_accuracy": 1.0,
+      "grid_exact": 1.0,
+      "changed_share": 0.1974,
+      "changed_cell_accuracy": 1.0
+    },
+    {
+      "automaton": "game-of-life",
+      "n": 2,
+      "t": 16,
+      "pairs": 300,
+      "cell_accuracy": 1.0,
+      "grid_exact": 1.0,
+      "changed_share": 0.1608,
+      "changed_cell_accuracy": 1.0
+    },
+    {
+      "automaton": "game-of-life",
+      "n": 2,
+      "t": 32,
+      "pairs": 300,
+      "cell_accuracy": 1.0,
+      "grid_exact": 1.0,
+      "changed_share": 0.1224,
+      "changed_cell_accuracy": 1.0
+    },
+    {
+      "automaton": "game-of-life",
+      "n": 4,
+      "t": 0,
+      "pairs": 300,
+      "cell_accuracy": 0.8064,
+      "grid_exact": 0.03,
+      "changed_share": 0.3854,
+      "changed_cell_accuracy": 0.6887
+    },
+    {
+      "automaton": "game-of-life",
+      "n": 4,
+      "t": 8,
+      "pairs": 300,
+      "cell_accuracy": 0.851,
+      "grid_exact": 0.0767,
+      "changed_share": 0.2227,
+      "changed_cell_accuracy": 0.5591
+    },
+    {
+      "automaton": "game-of-life",
+      "n": 4,
+      "t": 16,
+      "pairs": 300,
+      "cell_accuracy": 0.8753,
+      "grid_exact": 0.09,
+      "changed_share": 0.1845,
+      "changed_cell_accuracy": 0.5578
+    },
+    {
+      "automaton": "game-of-life",
+      "n": 4,
+      "t": 32,
+      "pairs": 300,
+      "cell_accuracy": 0.9018,
+      "grid_exact": 0.09,
+      "changed_share": 0.144,
+      "changed_cell_accuracy": 0.5581
+    },
+    {
+      "automaton": "game-of-life",
+      "n": 8,
+      "t": 0,
+      "pairs": 300,
+      "cell_accuracy": 0.8276,
+      "grid_exact": 0.0233,
+      "changed_share": 0.3791,
+      "changed_cell_accuracy": 0.7184
+    },
+    {
+      "automaton": "game-of-life",
+      "n": 8,
+      "t": 8,
+      "pairs": 300,
+      "cell_accuracy": 0.8573,
+      "grid_exact": 0.0767,
+      "changed_share": 0.2335,
+      "changed_cell_accuracy": 0.5556
+    },
+    {
+      "automaton": "game-of-life",
+      "n": 8,
+      "t": 16,
+      "pairs": 300,
+      "cell_accuracy": 0.8751,
+      "grid_exact": 0.09,
+      "changed_share": 0.1989,
+      "changed_cell_accuracy": 0.5363
+    },
+    {
+      "automaton": "game-of-life",
+      "n": 8,
+      "t": 32,
+      "pairs": 300,
+      "cell_accuracy": 0.8987,
+      "grid_exact": 0.09,
+      "changed_share": 0.1573,
+      "changed_cell_accuracy": 0.5181
+    },
+    {
+      "automaton": "brians-brain",
+      "n": 2,
+      "t": 0,
+      "pairs": 300,
+      "cell_accuracy": 0.9632,
+      "grid_exact": 0.1933,
+      "changed_share": 0.4731,
+      "changed_cell_accuracy": 0.9473
+    },
+    {
+      "automaton": "brians-brain",
+      "n": 2,
+      "t": 8,
+      "pairs": 300,
+      "cell_accuracy": 0.9913,
+      "grid_exact": 0.1833,
+      "changed_share": 0.2451,
+      "changed_cell_accuracy": 0.9706
+    },
+    {
+      "automaton": "brians-brain",
+      "n": 2,
+      "t": 16,
+      "pairs": 300,
+      "cell_accuracy": 0.9944,
+      "grid_exact": 0.25,
+      "changed_share": 0.1815,
+      "changed_cell_accuracy": 0.9742
+    },
+    {
+      "automaton": "brians-brain",
+      "n": 2,
+      "t": 32,
+      "pairs": 300,
+      "cell_accuracy": 0.9969,
+      "grid_exact": 0.42,
+      "changed_share": 0.1326,
+      "changed_cell_accuracy": 0.9802
+    },
+    {
+      "automaton": "brians-brain",
+      "n": 4,
+      "t": 0,
+      "pairs": 300,
+      "cell_accuracy": 0.8362,
+      "grid_exact": 0.0367,
+      "changed_share": 0.3649,
+      "changed_cell_accuracy": 0.6231
+    },
+    {
+      "automaton": "brians-brain",
+      "n": 4,
+      "t": 8,
+      "pairs": 300,
+      "cell_accuracy": 0.9049,
+      "grid_exact": 0.11,
+      "changed_share": 0.2062,
+      "changed_cell_accuracy": 0.623
+    },
+    {
+      "automaton": "brians-brain",
+      "n": 4,
+      "t": 16,
+      "pairs": 300,
+      "cell_accuracy": 0.936,
+      "grid_exact": 0.1267,
+      "changed_share": 0.1573,
+      "changed_cell_accuracy": 0.6704
+    },
+    {
+      "automaton": "brians-brain",
+      "n": 4,
+      "t": 32,
+      "pairs": 300,
+      "cell_accuracy": 0.9601,
+      "grid_exact": 0.1567,
+      "changed_share": 0.1161,
+      "changed_cell_accuracy": 0.7265
+    },
+    {
+      "automaton": "brians-brain",
+      "n": 8,
+      "t": 0,
+      "pairs": 300,
+      "cell_accuracy": 0.8629,
+      "grid_exact": 0.05,
+      "changed_share": 0.3612,
+      "changed_cell_accuracy": 0.6753
+    },
+    {
+      "automaton": "brians-brain",
+      "n": 8,
+      "t": 8,
+      "pairs": 300,
+      "cell_accuracy": 0.9048,
+      "grid_exact": 0.1133,
+      "changed_share": 0.2066,
+      "changed_cell_accuracy": 0.5952
+    },
+    {
+      "automaton": "brians-brain",
+      "n": 8,
+      "t": 16,
+      "pairs": 300,
+      "cell_accuracy": 0.9243,
+      "grid_exact": 0.1067,
+      "changed_share": 0.1625,
+      "changed_cell_accuracy": 0.5923
+    },
+    {
+      "automaton": "brians-brain",
+      "n": 8,
+      "t": 32,
+      "pairs": 300,
+      "cell_accuracy": 0.9499,
+      "grid_exact": 0.15,
+      "changed_share": 0.1208,
+      "changed_cell_accuracy": 0.645
+    },
+    {
+      "automaton": "rule-30",
+      "n": 2,
+      "t": 0,
+      "pairs": 300,
+      "cell_accuracy": 1.0,
+      "grid_exact": 1.0,
+      "changed_share": 0.5392,
+      "changed_cell_accuracy": 1.0
+    },
+    {
+      "automaton": "rule-30",
+      "n": 2,
+      "t": 8,
+      "pairs": 300,
+      "cell_accuracy": 1.0,
+      "grid_exact": 1.0,
+      "changed_share": 0.5132,
+      "changed_cell_accuracy": 1.0
+    },
+    {
+      "automaton": "rule-30",
+      "n": 2,
+      "t": 16,
+      "pairs": 300,
+      "cell_accuracy": 1.0,
+      "grid_exact": 1.0,
+      "changed_share": 0.4996,
+      "changed_cell_accuracy": 1.0
+    },
+    {
+      "automaton": "rule-30",
+      "n": 2,
+      "t": 32,
+      "pairs": 300,
+      "cell_accuracy": 1.0,
+      "grid_exact": 1.0,
+      "changed_share": 0.4996,
+      "changed_cell_accuracy": 1.0
+    },
+    {
+      "automaton": "rule-30",
+      "n": 4,
+      "t": 0,
+      "pairs": 300,
+      "cell_accuracy": 1.0,
+      "grid_exact": 1.0,
+      "changed_share": 0.4439,
+      "changed_cell_accuracy": 1.0
+    },
+    {
+      "automaton": "rule-30",
+      "n": 4,
+      "t": 8,
+      "pairs": 300,
+      "cell_accuracy": 1.0,
+      "grid_exact": 1.0,
+      "changed_share": 0.5024,
+      "changed_cell_accuracy": 1.0
+    },
+    {
+      "automaton": "rule-30",
+      "n": 4,
+      "t": 16,
+      "pairs": 300,
+      "cell_accuracy": 1.0,
+      "grid_exact": 1.0,
+      "changed_share": 0.5011,
+      "changed_cell_accuracy": 1.0
+    },
+    {
+      "automaton": "rule-30",
+      "n": 4,
+      "t": 32,
+      "pairs": 300,
+      "cell_accuracy": 1.0,
+      "grid_exact": 1.0,
+      "changed_share": 0.5032,
+      "changed_cell_accuracy": 1.0
+    },
+    {
+      "automaton": "rule-30",
+      "n": 8,
+      "t": 0,
+      "pairs": 300,
+      "cell_accuracy": 0.8248,
+      "grid_exact": 0.0,
+      "changed_share": 0.4672,
+      "changed_cell_accuracy": 0.7941
+    },
+    {
+      "automaton": "rule-30",
+      "n": 8,
+      "t": 8,
+      "pairs": 300,
+      "cell_accuracy": 0.8335,
+      "grid_exact": 0.0,
+      "changed_share": 0.4962,
+      "changed_cell_accuracy": 0.8336
+    },
+    {
+      "automaton": "rule-30",
+      "n": 8,
+      "t": 16,
+      "pairs": 300,
+      "cell_accuracy": 0.8346,
+      "grid_exact": 0.0,
+      "changed_share": 0.5004,
+      "changed_cell_accuracy": 0.8325
+    },
+    {
+      "automaton": "rule-30",
+      "n": 8,
+      "t": 32,
+      "pairs": 300,
+      "cell_accuracy": 0.8382,
+      "grid_exact": 0.0,
+      "changed_share": 0.4989,
+      "changed_cell_accuracy": 0.8363
+    }
+  ]
+}

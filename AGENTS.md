@@ -25,8 +25,10 @@ Zavincu Sergiu-Constantin.
    Anthropic, Hugging Face `transformers`, Ollama, LangChain, spaCy models, or any online/offline
    language model. Natural-language parsing is done with regexes, templates, synonym tables and
    explicit rules only.
-2. The neural-network experiment (Deliverable 3) lives in `experiments/` and is **not** used by the
-   app or the parser. `src/cellab` must never import `torch`.
+2. The neural-network experiment (Deliverable 3) is trained in `experiments/`. The app may run its
+   committed weights (`experiments/nn/runs/*/weights/*.pt`) with NumPy only, through
+   `src/cellab/neural` (the *Experiment* page); the parser never uses it. `src/cellab` must never
+   import `torch`.
 3. **Every prompt to an AI assistant is logged in `PROMPTS.md`** (course requirement, see below).
 
 ## Prompt log (PROMPTS.md) - your responsibility at the end of every turn
@@ -75,6 +77,7 @@ src/cellab/engine/    simulator + initial-world generation
 src/cellab/analysis/  the 5 analysis questions
 src/cellab/storage/   save/load definitions, experiments, generation histories
 src/cellab/nlp/       deterministic natural-language parser
+src/cellab/neural/    runs the D3 models with NumPy (reads their .pt weights without torch)
 src/cellab/ui/        Streamlit app
 src/cellab/presets/   ready-made definitions of known automata (.json)
 experiments/          Deliverable 3: dataset generation + NN experiment
