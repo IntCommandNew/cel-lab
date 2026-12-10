@@ -183,6 +183,21 @@ def test_forest_fire_example_from_the_statement():
     assert text(forest, run(forest, start, 2)) == ("F F F F .\nF . . . F\n. . . . F\nF . . . F")
 
 
+def test_sir_example_from_the_statement():
+    # S -> I with at least 2 infected neighbours (Moore), I -> R
+    sir = preset("sir-epidemic", 5, 5)
+    start = world_from_text(sir, ". . . . .\n. . . . .\n. I I . .\n. . . . .\n. . . . .")
+    # only the cells touching both infected cells catch it; the infected recover
+    assert text(sir, step(sir, start)) == (". . . . .\n. I I . .\n. R R . .\n. I I . .\n. . . . .")
+
+
+def test_sir_single_infected_cell_does_not_spread_and_recovered_stay():
+    sir = preset("sir-epidemic", 5, 5)
+    start = world_from_text(sir, ". . . . .\n. . . . .\n. . I . .\n. . . . .\nR . . . .")
+    end = run(sir, start, 3)
+    assert text(sir, end) == ". . . . .\n. . . . .\n. . R . .\n. . . . .\nR . . . ."
+
+
 def rule_30_reference(row):
     left, right = np.roll(row, 1), np.roll(row, -1)
     left[0] = right[-1] = 0  # fixed dead boundary

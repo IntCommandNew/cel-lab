@@ -25,7 +25,7 @@ from cellab.ui.run_logic import (
     space_time,
 )
 
-EXAMPLES = Path(__file__).resolve().parents[2] / "examples" / "automata"
+PRESETS = Path(__file__).resolve().parents[2] / "src" / "cellab" / "presets"
 
 
 def preset(preset_id):
@@ -49,13 +49,13 @@ def test_the_definitions_suggested_world_is_the_default():
         "probabilities": {"tree": 0.55, "fire": 0.005},
         "seed": 1,
     }
-    crystal = load_definition(EXAMPLES / "crystal-growth.json").automaton
+    crystal = load_definition(PRESETS / "crystal-growth.json").automaton
     assert default_world(crystal) == {"kind": "centre", "state": "crystal"}
 
 
 def test_cyclic_example_starts_with_equal_shares_and_keeps_cycling():
     # with the old default (70% zero) it froze into a single state within 15 generations
-    cyclic = load_definition(EXAMPLES / "cyclic-4.json").automaton
+    cyclic = load_definition(PRESETS / "cyclic-4.json").automaton
     setting = default_world(cyclic)
     assert setting["probabilities"] == {"one": 0.25, "two": 0.25, "three": 0.25}
     run = simulate(cyclic, build_world(cyclic, setting), 200)

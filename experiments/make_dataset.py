@@ -61,7 +61,7 @@ AUTOMATA = [
     },
     {
         "id": "cyclic-4",
-        "source": "examples/automata/cyclic-4.json",
+        "source": "src/cellab/presets/cyclic-4.json",
         "size": (32, 32),
         # the four states need similar shares: a world dominated by one state freezes at once
         "density": (0.7, 0.8),
@@ -69,14 +69,14 @@ AUTOMATA = [
     },
     {
         "id": "voter",
-        "source": "examples/automata/voter.json",
+        "source": "src/cellab/presets/voter.json",
         "size": (32, 32),
         "density": (0.3, 0.7),
         "split": "equal",
     },
     {
         "id": "crystal-growth",
-        "source": "examples/automata/crystal-growth.json",
+        "source": "src/cellab/presets/crystal-growth.json",
         "size": (32, 32),
         "density": (0.005, 0.05),
         "split": "equal",

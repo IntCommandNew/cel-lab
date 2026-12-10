@@ -2864,3 +2864,30 @@ the teammate for GoL is Zavincu
 
 - **Result:** Named Zavincu Sergiu-Constantin as the author of the early Game of Life MLP in
   `docs/EXPERIMENTS.md` (sections 7, 8 and 10); pushed to #51.
+
+### 2026-12-10 23:25 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+no. with this out of the way, do we still have any thing left to do for D3 or can we move on?
+````
+
+- **Result:** Synced `main` after #51 (f6f16ee). D3 itself is complete. Sprint 3 still has open
+  planning items outside D3: stochastic example automata (the engine already supports
+  probabilities), SIR, presets for cyclic/voter/crystal, optional Q/A classifier. No files changed.
+
+### 2026-12-10 23:29 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+do 2 and clean 3
+````
+
+- **Result:** Branch `feature/more-automata`: Cyclic 4, Voter, Crystal growth moved from examples to
+  presets (dataset/`cellab.neural` paths updated); new `sir-epidemic` preset with the statement's
+  rule (>= 2 infected, Moore) + tests; Q/A classifier marked dropped in PLANNING and DATASET.md.
+  Committed locally, not pushed.

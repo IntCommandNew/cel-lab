@@ -71,7 +71,8 @@ from the range below.
 | `rule-30` | 0 dead, 1 alive | left, self, right (1D) | 1 x 128 | 10-90% alive | Elementary rule 30: famously chaotic, used as a random number generator |
 
 The exact rules are in each automaton's `<id>.json`. That file is a CelLab definition: open it in
-the app (*Automaton* -> *JSON* -> upload) to see the automaton run.
+the app (*Automaton* -> *JSON* -> upload) to see the automaton run. All six are also known automata
+in the app (on their own, larger grids), and the *Experiment* page runs the trained models.
 
 Roughly from easy to hard: crystal growth and voter (change little, freeze), cyclic (regular
 waves), Brian's Brain and Game of Life (local chaos), Rule 30 (chaos; there is no known shortcut
@@ -232,7 +233,8 @@ simulating up to 512 generations: *"Does the world become stable?"* (`cycle_peri
 Optional experiment: predict from generation 0 alone whether a run becomes stable, or whether
 it cycles within 512 generations (binary classification). Game of Life (18% stable, 71% cycling)
 and Brian's Brain (19% stable) are the useful ones; voter and crystal growth are always stable and
-Rule 30 never repeats within the limit (summary per automaton in `manifest.json`).
+Rule 30 never repeats within the limit (summary per automaton in `manifest.json`). This optional
+task was not done in CelLab's own experiment; the labels stay in the dataset.
 
 ## 8. What to give back
 
