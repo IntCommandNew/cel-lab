@@ -2002,3 +2002,29 @@ yes, commit and open the PR. also, close the app.
 
 - **Result:** Stopped the app. Committed the Shift+arrow painting fix and this session's prompt log
   on `fix/shift-paint`, pushed it and opened a PR into `main`.
+
+### 2026-12-10 21:15 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+merged. my teammate made some changes on his PRs and we also have a new one from him. I told him to change gitignore and put the pt files in the repo.
+````
+
+- **Result:** Synced `main` after #48. Reviewed #47: read its 42 `.pt` files without PyTorch and ran
+  them in NumPy; they reproduce the committed predictions (99.9-100% of cells). Found the 6 zips
+  duplicate the run folders and `.gitignore` unignores all `*.pt`; suggested fixes. #46 unchanged.
+
+### 2026-12-10 21:24 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+do the modifications for him in #47
+````
+
+- **Result:** Pushed a commit to #47 (`weights-and-zips`): removed the 6 duplicate
+  `*-cnn-results.zip` files and narrowed `.gitignore` (`*.pt` and zips stay ignored, only
+  `experiments/nn/runs/*/weights/*.pt` allowed). Also carries this session's prompt log entries.
