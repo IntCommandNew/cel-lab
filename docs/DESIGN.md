@@ -285,10 +285,12 @@ The full user-facing description is the dataset card, `experiments/DATASET.md`.
   seeds, cycle labels), its CelLab definition, `manifest.json`, `runs.csv`. Grids are stored in
   2D; the loader `experiments/cellab_dataset.py` (NumPy only, so it runs on Kaggle without CelLab)
   gives flat vectors, one-hot grids or per-cell windows.
-- **Experiment** (teammates, Kaggle notebooks): MLP on flat vectors versus CNN with circular
-  padding; metrics per-cell accuracy, whole-grid exact match, accuracy on changed cells; baselines
-  "copy" and "majority" (`experiments/baselines.py`). The light cone (`2n + 1` cells) bounds what
-  a model must see for horizon *n*.
+- **Experiment** (notebooks `experiments/nn/train_<automaton>.ipynb`, developed on Kaggle, trained
+  on a local GPU): one CNN with circular padding per automaton and horizon, its receptive field
+  grown with dilations; metrics per-cell accuracy, whole-grid exact match and (computed by
+  `experiments/evaluate_cnn.py`) accuracy on changed cells; baselines "copy" and "majority"
+  (`experiments/baselines.py`). An MLP was tried early and dropped. The light cone (`2n + 1`
+  cells) bounds what a model must see for horizon *n*. Report: `docs/EXPERIMENTS.md`.
 - **Integration:** results come back as files (`results.json`, `predictions.npz`, notebook,
   `weights/*.pt`). The app never imports PyTorch, but its *Experiment* page runs the committed
   weights: `cellab.neural` reads a `.pt` file as a zip with a pickle inside, through an unpickler
