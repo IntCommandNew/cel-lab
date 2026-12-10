@@ -2891,3 +2891,16 @@ do 2 and clean 3
   presets (dataset/`cellab.neural` paths updated); new `sir-epidemic` preset with the statement's
   rule (>= 2 infected, Moore) + tests; Q/A classifier marked dropped in PLANNING and DATASET.md.
   Committed locally, not pushed.
+
+### 2026-12-10 23:39 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+do the Cyclic automaton fix. also, what is with the demo runs in data?
+````
+
+- **Result:** Renamed the preset to "Cyclic (4 states)" (one line in the picker; also in the
+  committed sample dataset). Explained `data/demo-runs`: 6 git-ignored runs saved on 6 Dec by an
+  earlier session for README screenshots of the Saved runs shelf; local only.
