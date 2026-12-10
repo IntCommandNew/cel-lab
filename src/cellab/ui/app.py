@@ -25,6 +25,7 @@ page = st.navigation(
     [
         st.Page("app_pages/lab.py", title="Lab", icon=":material/biotech:", default=True),
         st.Page("app_pages/saved_runs.py", title="Saved runs", icon=":material/folder_open:"),
+        st.Page("app_pages/experiment.py", title="Experiment", icon=":material/model_training:"),
     ],
     position="top",
 )

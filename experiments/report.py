@@ -2,7 +2,7 @@
 results: experiments/nn/runs/<automaton>/results.json. NumPy-free, standard library only.
 
 Usage:  python experiments/report.py   -> writes docs/experiments/cell-accuracy.svg and prints
-the Markdown results table.
+the Markdown results table (and the changed-cells table, once experiments/evaluate_cnn.py ran).
 """
 
 from __future__ import annotations
@@ -170,11 +170,55 @@ def svg(table) -> str:
     return "\n".join(parts) + "\n"
 
 
+def changed_table() -> str | None:
+    """Accuracy on the cells that change, from experiments/evaluate_cnn.py (if it was run):
+    one row per automaton, CNN / majority baseline per horizon."""
+    path = RUNS / "changed-cells.json"
+    if not path.is_file():
+        return None
+    rows = json.loads(path.read_text(encoding="utf-8"))["results"]
+    by = {(r["automaton"], r["n"]): r for r in rows}
+    head = "| Automaton | " + " | ".join(f"n = {n}" for n in HORIZONS) + " |"
+    lines = [head, "| --- |" + " ---: |" * len(HORIZONS)]
+    for automaton in AUTOMATA:
+        cells = []
+        for n in HORIZONS:
+            r = by[(automaton, n)]
+            cnn, maj = r["changed_cell_accuracy"], r["majority_changed_cell_accuracy"]
+            cells.append("-" if cnn is None else f"{cnn:.2f} / {maj:.2f}")
+        lines.append(f"| {NAMES[automaton]} | " + " | ".join(cells) + " |")
+    return "\n".join(lines)
+
+
+def by_start_table() -> str | None:
+    """Cell accuracy by the generation the input comes from (evaluate_cnn.py --by-start)."""
+    path = RUNS / "by-start.json"
+    if not path.is_file():
+        return None
+    rows = json.loads(path.read_text(encoding="utf-8"))["results"]
+    starts = sorted({r["t"] for r in rows})
+    horizons = sorted({r["n"] for r in rows})
+    by = {(r["automaton"], r["n"], r["t"]): r["cell_accuracy"] for r in rows}
+    head = "| Automaton | n | " + " | ".join(f"from gen. {t}" for t in starts) + " |"
+    lines = [head, "| --- | ---: |" + " ---: |" * len(starts)]
+    for automaton in AUTOMATA:
+        for n in horizons:
+            cells = " | ".join(f"{by[(automaton, n, t)]:.3f}" for t in starts)
+            lines.append(f"| {NAMES[automaton]} | {n} | {cells} |")
+    return "\n".join(lines)
+
+
 def main() -> None:
     table = load()
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(svg(table), encoding="utf-8", newline="\n")
     print(markdown_table(table))
+    if changed := changed_table():
+        print("\nChanged cells right (CNN / majority baseline):\n")
+        print(changed)
+    if starts := by_start_table():
+        print("\nCell accuracy by start generation:\n")
+        print(starts)
     print(f"\nwrote {OUT.relative_to(ROOT)}")
 
 

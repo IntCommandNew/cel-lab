@@ -10,7 +10,8 @@ root - read and follow it. The essentials, repeated here for tools that only rea
 - **Never add AI/LLM/agent calls to the product.** Nothing under `src/` may import or call OpenAI,
   Anthropic, Hugging Face `transformers`, Ollama, LangChain, spaCy models or any language model.
   Natural-language parsing uses regexes, templates, synonym tables and explicit rules only.
-  `src/cellab` must never import `torch` (the NN experiment lives in `experiments/`).
+  `src/cellab` must never import `torch`: the NN experiment is trained in `experiments/`, and the
+  app runs its committed weights with NumPy only (`src/cellab/neural`).
 - Keep code simple: plain functions and `dataclasses`, type hints on public functions, pytest tests
   for every engine / analysis / parser feature, English everywhere.
 - **Characters and emojis:** in code, config and Markdown files use keyboard (printable ASCII)

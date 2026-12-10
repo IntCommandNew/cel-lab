@@ -840,3 +840,54 @@ def test_shelf_labels_are_unique():
     labels = list(shelf_labels(same).values())
     assert labels[0] == "Game of Life  \n50 generations  \n6 Dec 2026, 17:00"
     assert labels[1:] == [labels[0] + " (2)", labels[0] + " (3)"]
+
+
+# --- Experiment page ---------------------------------------------------------------------------
+
+
+def open_experiment(at):
+    at.switch_page("app_pages/experiment.py").run()
+    assert not at.exception
+    return at
+
+
+def test_experiment_compares_the_network_with_the_simulation(app):
+    at = open_experiment(app)
+    shown = texts(at)
+    assert "predicted in one step" in shown and "simulated: the right answer" in shown
+    assert [m.label for m in at.metric] == [
+        "Cells right",
+        "Changed cells right",
+        "If nothing changed",
+        "Whole world",
+    ]
+    assert at.metric[0].value == "100.0%"  # voter, n = 1: the one-step model is exact
+    assert "On the whole test split" in shown
+
+
+def test_experiment_choices_change_the_comparison(app):
+    at = open_experiment(app)
+    at.button_group(key="nn_automaton").set_value("game-of-life").run()
+    at.button_group(key="nn_horizon").set_value(8).run()
+    assert not at.exception
+    assert "Generation 8, simulated" in re.sub("<[^>]+>", "", texts(at))
+    seed = at.session_state["_saved_nn_seed"]
+    button(at, "New world").click().run()
+    assert at.session_state["_saved_nn_seed"] != seed
+    # the start generation is limited so that t + n stays within the 64 stored generations
+    assert at.number_input(key="nn_start").max == 64 - 8
+
+
+def test_experiment_choices_survive_switching_pages(app):
+    at = open_experiment(app)
+    at.button_group(key="nn_automaton").set_value("rule-30").run()
+    at.switch_page("app_pages/lab.py").run()
+    at = open_experiment(at)
+    assert at.button_group(key="nn_automaton").value == "rule-30"
+
+
+def test_experiment_without_models_says_where_they_belong(app, monkeypatch, tmp_path):
+    monkeypatch.setenv("CELLAB_NN_DIR", str(tmp_path))
+    at = open_experiment(app)
+    assert "No trained models found" in texts(at)
+    assert not at.metric
