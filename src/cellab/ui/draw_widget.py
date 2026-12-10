@@ -1,15 +1,17 @@
 """The drawing widget: paint states on the grid (initial world, Draw option). See DESIGN.md.
 
 A Streamlit custom component (st.components.v2, inline HTML/CSS/JS, no build step). It only
-shows the grid and reports strokes; what a stroke does is `run_logic.apply_stroke`, plain Python
-with its own tests, because AppTest cannot run the component's JavaScript.
+shows the grid and reports strokes; what a stroke does is `run_logic.apply_strokes`, plain
+Python with its own tests, because AppTest cannot run the component's JavaScript.
 
 Data down (every rerun): the grid as one string of symbols, row by row, the state colours and
 names, the brush, the cell size and `ack`, the number of the last stroke Python has applied.
 Up: state `brush` (the chosen state index) and trigger `stroke`
-({"seq": n, "state": i, "cells": [flat indices]}), sent when the pointer is released or a key
-paints. Strokes the browser has sent but Python has not applied yet are painted again over new
-data, so a quick second stroke does not flicker away.
+({"strokes": [{"seq": n, "state": i, "cells": [flat indices]}, ...]}), sent when the pointer is
+released or a key paints. It holds every stroke Python has not acknowledged yet, because
+Streamlit keeps only the latest trigger value: quick strokes (Shift + arrow keys, one stroke per
+key) would otherwise be lost. Strokes the browser has sent but Python has not applied yet are
+painted again over new data, so a quick second stroke does not flicker away.
 """
 
 from __future__ import annotations
@@ -265,7 +267,8 @@ export default function (component) {
       v.seq += 1;
       const sent = { seq: v.seq, state: s.state, cells: Array.from(s.cells) };
       v.pending.push(sent);
-      v.send("stroke", sent);
+      // every stroke not acknowledged yet: Streamlit keeps only the latest trigger value
+      v.send("stroke", { strokes: v.pending.slice() });
     }
     if (v.deferred) {
       const d = v.deferred;

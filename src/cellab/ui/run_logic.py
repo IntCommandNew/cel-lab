@@ -104,6 +104,18 @@ def apply_stroke(automaton: Automaton, text: str, stroke: dict) -> str:
     return drawing_text(automaton, world)
 
 
+def apply_strokes(automaton: Automaton, text: str, strokes: list, ack: int) -> tuple[str, int]:
+    """The drawing's text and the new `ack` after the strokes numbered above `ack`, in order.
+    The browser resends every stroke Python has not acknowledged: Streamlit keeps only the
+    latest trigger value, so quick strokes (Shift + arrow keys) would otherwise get lost."""
+    for stroke in sorted(strokes, key=lambda s: int(s.get("seq", 0))):
+        seq = int(stroke.get("seq", 0))
+        if seq > ack:
+            text = apply_stroke(automaton, text, stroke)
+            ack = seq
+    return text, ack
+
+
 def _rgb(color: str) -> tuple[int, int, int]:
     return tuple(int(color[i : i + 2], 16) for i in (1, 3, 5))
 
