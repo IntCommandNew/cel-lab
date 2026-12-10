@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="896" height="530" viewBox="0 0 896 530" font-family="Atkinson Hyperlegible Next, Atkinson Hyperlegible, Segoe UI, Arial, sans-serif" role="img" aria-labelledby="t d">
+<title id='t'>Cell accuracy on the test split by horizon n: CNN and the better baseline</title>
+<desc id='d'>Six small line charts, one per automaton, cell accuracy from 0.2 to 1.0 against the horizon n = 1, 2, 4, 8, 16, 32, 64. The full numbers are in the table of docs/EXPERIMENTS.md.</desc>
+<rect width="896" height="530" fill="#FFFFFF"/>
+<text x="16" y="28" font-size="17" font-weight="700" fill="#2E2A5C">Cell accuracy on the test split, by horizon n</text>
+<line x1="16" y1="50" x2="40" y2="50" stroke="#1F5FA6" stroke-width="2.5"/>
+<circle cx="28" cy="50" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"/>
+<text x="46" y="54" font-size="13" fill="#2E2A5C">CNN (direct t to t + n)</text>
+<line x1="216" y1="50" x2="240" y2="50" stroke="#7A8094" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="246" y="54" font-size="13" fill="#2E2A5C">better of copy / majority baseline</text>
+<text x="46" y="90" font-size="14" font-weight="700" fill="#2E2A5C">Voter</text>
+<line x1="46" y1="250.0" x2="296" y2="250.0" stroke="#E3E6EC" stroke-width="1"/>
+<text x="40" y="254.0" font-size="11" fill="#5C6178" text-anchor="end">0.2</text>
+<line x1="46" y1="212.5" x2="296" y2="212.5" stroke="#E3E6EC" stroke-width="1"/>
+<text x="40" y="216.5" font-size="11" fill="#5C6178" text-anchor="end">0.4</text>
+<line x1="46" y1="175.0" x2="296" y2="175.0" stroke="#E3E6EC" stroke-width="1"/>
+<text x="40" y="179.0" font-size="11" fill="#5C6178" text-anchor="end">0.6</text>
+<line x1="46" y1="137.5" x2="296" y2="137.5" stroke="#E3E6EC" stroke-width="1"/>
+<text x="40" y="141.5" font-size="11" fill="#5C6178" text-anchor="end">0.8</text>
+<line x1="46" y1="100.0" x2="296" y2="100.0" stroke="#E3E6EC" stroke-width="1"/>
+<text x="40" y="104.0" font-size="11" fill="#5C6178" text-anchor="end">1.0</text>
+<text x="46.0" y="266" font-size="11" fill="#5C6178" text-anchor="middle">1</text>
+<text x="87.7" y="266" font-size="11" fill="#5C6178" text-anchor="middle">2</text>
+<text x="129.3" y="266" font-size="11" fill="#5C6178" text-anchor="middle">4</text>
+<text x="171.0" y="266" font-size="11" fill="#5C6178" text-anchor="middle">8</text>
+<text x="212.7" y="266" font-size="11" fill="#5C6178" text-anchor="middle">16</text>
+<text x="254.3" y="266" font-size="11" fill="#5C6178" text-anchor="middle">32</text>
+<text x="296.0" y="266" font-size="11" fill="#5C6178" text-anchor="middle">64</text>
+<polyline points="46.0,101.7 87.7,101.8 129.3,102.3 171.0,102.8 212.7,103.4 254.3,105.1 296.0,167.3" fill="none" stroke="#7A8094" stroke-width="2" stroke-dasharray="5 4"/>
+<polyline points="46.0,100.0 87.7,100.2 129.3,100.3 171.0,100.5 212.7,100.7 254.3,101.1 296.0,109.9" fill="none" stroke="#1F5FA6" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="46.0" cy="100.0" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Voter, n = 1: CNN 1.000, baseline 0.991</title></circle>
+<circle cx="87.7" cy="100.2" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Voter, n = 2: CNN 0.999, baseline 0.990</title></circle>
+<circle cx="129.3" cy="100.3" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Voter, n = 4: CNN 0.998, baseline 0.988</title></circle>
+<circle cx="171.0" cy="100.5" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Voter, n = 8: CNN 0.998, baseline 0.985</title></circle>
+<circle cx="212.7" cy="100.7" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Voter, n = 16: CNN 0.997, baseline 0.982</title></circle>
+<circle cx="254.3" cy="101.1" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Voter, n = 32: CNN 0.994, baseline 0.973</title></circle>
+<circle cx="296.0" cy="109.9" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Voter, n = 64: CNN 0.947, baseline 0.641</title></circle>
+<text x="336" y="90" font-size="14" font-weight="700" fill="#2E2A5C">Crystal growth</text>
+<line x1="336" y1="250.0" x2="586" y2="250.0" stroke="#E3E6EC" stroke-width="1"/>
+<line x1="336" y1="212.5" x2="586" y2="212.5" stroke="#E3E6EC" stroke-width="1"/>
+<line x1="336" y1="175.0" x2="586" y2="175.0" stroke="#E3E6EC" stroke-width="1"/>
+<line x1="336" y1="137.5" x2="586" y2="137.5" stroke="#E3E6EC" stroke-width="1"/>
+<line x1="336" y1="100.0" x2="586" y2="100.0" stroke="#E3E6EC" stroke-width="1"/>
+<text x="336.0" y="266" font-size="11" fill="#5C6178" text-anchor="middle">1</text>
+<text x="377.7" y="266" font-size="11" fill="#5C6178" text-anchor="middle">2</text>
+<text x="419.3" y="266" font-size="11" fill="#5C6178" text-anchor="middle">4</text>
+<text x="461.0" y="266" font-size="11" fill="#5C6178" text-anchor="middle">8</text>
+<text x="502.7" y="266" font-size="11" fill="#5C6178" text-anchor="middle">16</text>
+<text x="544.3" y="266" font-size="11" fill="#5C6178" text-anchor="middle">32</text>
+<text x="586.0" y="266" font-size="11" fill="#5C6178" text-anchor="middle">64</text>
+<polyline points="336.0,101.8 377.7,103.4 419.3,105.7 461.0,108.2 502.7,110.4 544.3,115.4 586.0,167.4" fill="none" stroke="#7A8094" stroke-width="2" stroke-dasharray="5 4"/>
+<polyline points="336.0,100.0 377.7,100.1 419.3,100.6 461.0,101.9 502.7,101.9 544.3,103.1 586.0,144.2" fill="none" stroke="#1F5FA6" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="336.0" cy="100.0" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Crystal growth, n = 1: CNN 1.000, baseline 0.990</title></circle>
+<circle cx="377.7" cy="100.1" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Crystal growth, n = 2: CNN 0.999, baseline 0.982</title></circle>
+<circle cx="419.3" cy="100.6" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Crystal growth, n = 4: CNN 0.997, baseline 0.970</title></circle>
+<circle cx="461.0" cy="101.9" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Crystal growth, n = 8: CNN 0.990, baseline 0.956</title></circle>
+<circle cx="502.7" cy="101.9" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Crystal growth, n = 16: CNN 0.990, baseline 0.945</title></circle>
+<circle cx="544.3" cy="103.1" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Crystal growth, n = 32: CNN 0.984, baseline 0.918</title></circle>
+<circle cx="586.0" cy="144.2" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Crystal growth, n = 64: CNN 0.764, baseline 0.640</title></circle>
+<text x="626" y="90" font-size="14" font-weight="700" fill="#2E2A5C">Game of Life</text>
+<line x1="626" y1="250.0" x2="876" y2="250.0" stroke="#E3E6EC" stroke-width="1"/>
+<line x1="626" y1="212.5" x2="876" y2="212.5" stroke="#E3E6EC" stroke-width="1"/>
+<line x1="626" y1="175.0" x2="876" y2="175.0" stroke="#E3E6EC" stroke-width="1"/>
+<line x1="626" y1="137.5" x2="876" y2="137.5" stroke="#E3E6EC" stroke-width="1"/>
+<line x1="626" y1="100.0" x2="876" y2="100.0" stroke="#E3E6EC" stroke-width="1"/>
+<text x="626.0" y="266" font-size="11" fill="#5C6178" text-anchor="middle">1</text>
+<text x="667.7" y="266" font-size="11" fill="#5C6178" text-anchor="middle">2</text>
+<text x="709.3" y="266" font-size="11" fill="#5C6178" text-anchor="middle">4</text>
+<text x="751.0" y="266" font-size="11" fill="#5C6178" text-anchor="middle">8</text>
+<text x="792.7" y="266" font-size="11" fill="#5C6178" text-anchor="middle">16</text>
+<text x="834.3" y="266" font-size="11" fill="#5C6178" text-anchor="middle">32</text>
+<text x="876.0" y="266" font-size="11" fill="#5C6178" text-anchor="middle">64</text>
+<polyline points="626.0,121.1 667.7,123.8 709.3,123.3 751.0,122.5 792.7,121.3 834.3,119.8 876.0,117.9" fill="none" stroke="#7A8094" stroke-width="2" stroke-dasharray="5 4"/>
+<polyline points="626.0,100.0 667.7,100.0 709.3,120.8 751.0,121.2 792.7,120.6 834.3,119.5 876.0,117.9" fill="none" stroke="#1F5FA6" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="626.0" cy="100.0" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Game of Life, n = 1: CNN 1.000, baseline 0.887</title></circle>
+<circle cx="667.7" cy="100.0" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Game of Life, n = 2: CNN 1.000, baseline 0.873</title></circle>
+<circle cx="709.3" cy="120.8" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Game of Life, n = 4: CNN 0.889, baseline 0.876</title></circle>
+<circle cx="751.0" cy="121.2" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Game of Life, n = 8: CNN 0.887, baseline 0.880</title></circle>
+<circle cx="792.7" cy="120.6" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Game of Life, n = 16: CNN 0.890, baseline 0.886</title></circle>
+<circle cx="834.3" cy="119.5" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Game of Life, n = 32: CNN 0.896, baseline 0.895</title></circle>
+<circle cx="876.0" cy="117.9" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Game of Life, n = 64: CNN 0.905, baseline 0.905</title></circle>
+<text x="46" y="306" font-size="14" font-weight="700" fill="#2E2A5C">Brian's Brain</text>
+<line x1="46" y1="466.0" x2="296" y2="466.0" stroke="#E3E6EC" stroke-width="1"/>
+<text x="40" y="470.0" font-size="11" fill="#5C6178" text-anchor="end">0.2</text>
+<line x1="46" y1="428.5" x2="296" y2="428.5" stroke="#E3E6EC" stroke-width="1"/>
+<text x="40" y="432.5" font-size="11" fill="#5C6178" text-anchor="end">0.4</text>
+<line x1="46" y1="391.0" x2="296" y2="391.0" stroke="#E3E6EC" stroke-width="1"/>
+<text x="40" y="395.0" font-size="11" fill="#5C6178" text-anchor="end">0.6</text>
+<line x1="46" y1="353.5" x2="296" y2="353.5" stroke="#E3E6EC" stroke-width="1"/>
+<text x="40" y="357.5" font-size="11" fill="#5C6178" text-anchor="end">0.8</text>
+<line x1="46" y1="316.0" x2="296" y2="316.0" stroke="#E3E6EC" stroke-width="1"/>
+<text x="40" y="320.0" font-size="11" fill="#5C6178" text-anchor="end">1.0</text>
+<text x="46.0" y="482" font-size="11" fill="#5C6178" text-anchor="middle">1</text>
+<text x="87.7" y="482" font-size="11" fill="#5C6178" text-anchor="middle">2</text>
+<text x="129.3" y="482" font-size="11" fill="#5C6178" text-anchor="middle">4</text>
+<text x="171.0" y="482" font-size="11" fill="#5C6178" text-anchor="middle">8</text>
+<text x="212.7" y="482" font-size="11" fill="#5C6178" text-anchor="middle">16</text>
+<text x="254.3" y="482" font-size="11" fill="#5C6178" text-anchor="middle">32</text>
+<text x="296.0" y="482" font-size="11" fill="#5C6178" text-anchor="middle">64</text>
+<polyline points="46.0,331.7 87.7,331.2 129.3,330.5 171.0,329.5 212.7,328.1 254.3,326.3 296.0,324.2" fill="none" stroke="#7A8094" stroke-width="2" stroke-dasharray="5 4"/>
+<polyline points="46.0,316.0 87.7,316.9 129.3,326.2 171.0,327.9 212.7,328.1 254.3,326.2 296.0,324.2" fill="none" stroke="#1F5FA6" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="46.0" cy="316.0" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Brian's Brain, n = 1: CNN 1.000, baseline 0.916</title></circle>
+<circle cx="87.7" cy="316.9" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Brian's Brain, n = 2: CNN 0.995, baseline 0.919</title></circle>
+<circle cx="129.3" cy="326.2" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Brian's Brain, n = 4: CNN 0.946, baseline 0.923</title></circle>
+<circle cx="171.0" cy="327.9" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Brian's Brain, n = 8: CNN 0.937, baseline 0.928</title></circle>
+<circle cx="212.7" cy="328.1" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Brian's Brain, n = 16: CNN 0.936, baseline 0.935</title></circle>
+<circle cx="254.3" cy="326.2" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Brian's Brain, n = 32: CNN 0.946, baseline 0.945</title></circle>
+<circle cx="296.0" cy="324.2" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Brian's Brain, n = 64: CNN 0.956, baseline 0.957</title></circle>
+<text x="336" y="306" font-size="14" font-weight="700" fill="#2E2A5C">Cyclic 4</text>
+<line x1="336" y1="466.0" x2="586" y2="466.0" stroke="#E3E6EC" stroke-width="1"/>
+<line x1="336" y1="428.5" x2="586" y2="428.5" stroke="#E3E6EC" stroke-width="1"/>
+<line x1="336" y1="391.0" x2="586" y2="391.0" stroke="#E3E6EC" stroke-width="1"/>
+<line x1="336" y1="353.5" x2="586" y2="353.5" stroke="#E3E6EC" stroke-width="1"/>
+<line x1="336" y1="316.0" x2="586" y2="316.0" stroke="#E3E6EC" stroke-width="1"/>
+<text x="336.0" y="482" font-size="11" fill="#5C6178" text-anchor="middle">1</text>
+<text x="377.7" y="482" font-size="11" fill="#5C6178" text-anchor="middle">2</text>
+<text x="419.3" y="482" font-size="11" fill="#5C6178" text-anchor="middle">4</text>
+<text x="461.0" y="482" font-size="11" fill="#5C6178" text-anchor="middle">8</text>
+<text x="502.7" y="482" font-size="11" fill="#5C6178" text-anchor="middle">16</text>
+<text x="544.3" y="482" font-size="11" fill="#5C6178" text-anchor="middle">32</text>
+<text x="586.0" y="482" font-size="11" fill="#5C6178" text-anchor="middle">64</text>
+<polyline points="336.0,377.8 377.7,429.9 419.3,456.5 461.0,433.6 502.7,421.5 544.3,443.4 586.0,456.4" fill="none" stroke="#7A8094" stroke-width="2" stroke-dasharray="5 4"/>
+<polyline points="336.0,316.0 377.7,318.3 419.3,331.3 461.0,360.3 502.7,393.9 544.3,417.7 586.0,456.4" fill="none" stroke="#1F5FA6" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="336.0" cy="316.0" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Cyclic 4, n = 1: CNN 1.000, baseline 0.670</title></circle>
+<circle cx="377.7" cy="318.3" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Cyclic 4, n = 2: CNN 0.988, baseline 0.392</title></circle>
+<circle cx="419.3" cy="331.3" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Cyclic 4, n = 4: CNN 0.918, baseline 0.251</title></circle>
+<circle cx="461.0" cy="360.3" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Cyclic 4, n = 8: CNN 0.764, baseline 0.373</title></circle>
+<circle cx="502.7" cy="393.9" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Cyclic 4, n = 16: CNN 0.585, baseline 0.437</title></circle>
+<circle cx="544.3" cy="417.7" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Cyclic 4, n = 32: CNN 0.458, baseline 0.320</title></circle>
+<circle cx="586.0" cy="456.4" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Cyclic 4, n = 64: CNN 0.251, baseline 0.251</title></circle>
+<text x="626" y="306" font-size="14" font-weight="700" fill="#2E2A5C">Rule 30</text>
+<line x1="626" y1="466.0" x2="876" y2="466.0" stroke="#E3E6EC" stroke-width="1"/>
+<line x1="626" y1="428.5" x2="876" y2="428.5" stroke="#E3E6EC" stroke-width="1"/>
+<line x1="626" y1="391.0" x2="876" y2="391.0" stroke="#E3E6EC" stroke-width="1"/>
+<line x1="626" y1="353.5" x2="876" y2="353.5" stroke="#E3E6EC" stroke-width="1"/>
+<line x1="626" y1="316.0" x2="876" y2="316.0" stroke="#E3E6EC" stroke-width="1"/>
+<text x="626.0" y="482" font-size="11" fill="#5C6178" text-anchor="middle">1</text>
+<text x="667.7" y="482" font-size="11" fill="#5C6178" text-anchor="middle">2</text>
+<text x="709.3" y="482" font-size="11" fill="#5C6178" text-anchor="middle">4</text>
+<text x="751.0" y="482" font-size="11" fill="#5C6178" text-anchor="middle">8</text>
+<text x="792.7" y="482" font-size="11" fill="#5C6178" text-anchor="middle">16</text>
+<text x="834.3" y="482" font-size="11" fill="#5C6178" text-anchor="middle">32</text>
+<text x="876.0" y="482" font-size="11" fill="#5C6178" text-anchor="middle">64</text>
+<polyline points="626.0,408.9 667.7,409.2 709.3,409.3 751.0,409.3 792.7,409.6 834.3,409.6 876.0,410.2" fill="none" stroke="#7A8094" stroke-width="2" stroke-dasharray="5 4"/>
+<polyline points="626.0,316.0 667.7,316.0 709.3,316.0 751.0,347.1 792.7,403.8 834.3,409.9 876.0,409.3" fill="none" stroke="#1F5FA6" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="626.0" cy="316.0" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Rule 30, n = 1: CNN 1.000, baseline 0.505</title></circle>
+<circle cx="667.7" cy="316.0" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Rule 30, n = 2: CNN 1.000, baseline 0.503</title></circle>
+<circle cx="709.3" cy="316.0" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Rule 30, n = 4: CNN 1.000, baseline 0.502</title></circle>
+<circle cx="751.0" cy="347.1" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Rule 30, n = 8: CNN 0.834, baseline 0.502</title></circle>
+<circle cx="792.7" cy="403.8" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Rule 30, n = 16: CNN 0.532, baseline 0.501</title></circle>
+<circle cx="834.3" cy="409.9" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Rule 30, n = 32: CNN 0.499, baseline 0.501</title></circle>
+<circle cx="876.0" cy="409.3" r="4" fill="#1F5FA6" stroke="#FFFFFF" stroke-width="2"><title>Rule 30, n = 64: CNN 0.502, baseline 0.498</title></circle>
+<text x="461.0" y="502" font-size="12" fill="#5C6178" text-anchor="middle">horizon n (generations predicted in one step; log scale)</text>
+<text x="16" y="524" font-size="11" fill="#5C6178">Baseline = the better of copy and majority at each n. n = 64 has one pair per run (from generation 0), so its baselines differ.</text>
+</svg>
