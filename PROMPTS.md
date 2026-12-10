@@ -2068,3 +2068,15 @@ while we wait, implement what we can implement now from what reamains to be impl
   page (`src/cellab/neural`: safe `.pt` reader, NumPy CNN; `ui/experiment_page.py`; tests), and
   `experiments/evaluate_cnn.py` (changed cells; by start generation: random starts are hardest).
   AGENTS/DESIGN/README/PLANNING updated. Two local branches, committed, not pushed.
+
+### 2026-12-10 22:14 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yes
+````
+
+- **Result:** Pushed `docs/experiments-report` and `feature/nn-experiment-page` and opened two PRs:
+  the report into `main`, the Experiment page stacked on the report branch.
