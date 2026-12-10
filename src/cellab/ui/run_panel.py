@@ -35,7 +35,7 @@ from cellab.ui.recorder import recorder_html
 from cellab.ui.run_logic import (
     DEFAULT_PLAY_DELAY,
     PLAY_DELAYS,
-    apply_stroke,
+    apply_strokes,
     build_world,
     chart_colors,
     default_world,
@@ -192,11 +192,12 @@ def _set_drawing(automaton: Automaton, world: np.ndarray) -> None:
 
 def _on_stroke(automaton: Automaton) -> None:
     ss = st.session_state
-    stroke = ss[DRAW_KEY].stroke
-    if not stroke:
+    sent = ss[DRAW_KEY].stroke
+    if not sent:
         return
-    ss["_saved_w_text"] = apply_stroke(automaton, ss.get("_saved_w_text", ""), stroke)
-    ss["_draw_ack"] = max(ss.get("_draw_ack", 0), int(stroke.get("seq", 0)))
+    ss["_saved_w_text"], ss["_draw_ack"] = apply_strokes(
+        automaton, ss.get("_saved_w_text", ""), sent.get("strokes") or [], ss.get("_draw_ack", 0)
+    )
 
 
 def _start_drawing_from(automaton: Automaton, default: dict) -> None:
