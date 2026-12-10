@@ -116,7 +116,7 @@ cel-lab/
 |   |-- ui/            # Streamlit application
 |   `-- presets/       # ready-made definitions of known automata
 |-- experiments/       # Deliverable 3: dataset generation + neural-network experiment
-|-- examples/automata/ # example definitions and natural-language descriptions
+|-- examples/automata/ # natural-language descriptions of the presets (Sprint 4)
 |-- tests/             # pytest suite
 |-- data/              # generated runs and datasets (git-ignored)
 |-- docs/              # specification summary, design, sprint planning

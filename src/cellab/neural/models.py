@@ -38,18 +38,18 @@ class DatasetAutomaton:
 # Same as experiments/make_dataset.py AUTOMATA (tests/neural checks it), calm ones first.
 AUTOMATA = (
     DatasetAutomaton(
-        "voter", "Voter", "examples/automata/voter.json", (32, 32), (0.3, 0.7), "equal"
+        "voter", "Voter", "src/cellab/presets/voter.json", (32, 32), (0.3, 0.7), "equal"
     ),
     DatasetAutomaton(
         "crystal-growth",
         "Crystal growth",
-        "examples/automata/crystal-growth.json",
+        "src/cellab/presets/crystal-growth.json",
         (32, 32),
         (0.005, 0.05),
         "equal",
     ),
     DatasetAutomaton(
-        "cyclic-4", "Cyclic 4", "examples/automata/cyclic-4.json", (32, 32), (0.7, 0.8), "equal"
+        "cyclic-4", "Cyclic 4", "src/cellab/presets/cyclic-4.json", (32, 32), (0.7, 0.8), "equal"
     ),
     DatasetAutomaton(
         "game-of-life",

@@ -84,18 +84,20 @@ Built in chunks; each chunk ends with passing tests and is checked before the ne
         "Show generation g", earlier answers saved with the run; `AppTest` tests
   - [x] *Draw* initial world: paint states on the grid (drag or keyboard), stored as text
         symbols shared with *Text*; custom component `ui/draw_widget.py`
-- [ ] More automata: Cyclic CA, Forest Fire, Voter, Crystal growth, SIR (deterministic)
+- [x] More automata: Cyclic CA, Forest Fire, Voter, Crystal growth, SIR (deterministic) - all
+      known automata (presets) now, SIR with the statement's rule (>= 2 infected neighbours)
 
 *By L11 (11 Dec):*
 
 - [ ] Probabilistic rules with seeded RNG (stochastic Forest Fire / SIR)
 - [x] Dataset generator script (`experiments/`), seeded and documented; sample committed
       (`make_dataset.py`, loader `cellab_dataset.py`, `baselines.py`, card `DATASET.md`;
-      6 automata x 3000 runs x 64 steps, including Voter, added as an example)
+      6 automata x 3000 runs x 64 steps, including Voter)
 - [x] NN experiment: CNN learns transition rule; baselines; per-cell / per-grid / changed-cell
       metrics (rollout not done: the 1-step models are exact, see the report)
-- [ ] Optional Q/A dataset from the analysis engine (stabilises? period?) + classifier
-      (labels done: `cycle_start` / `cycle_period` per run in the dataset; classifier open)
+- [x] ~~Optional Q/A dataset from the analysis engine (stabilises? period?) + classifier~~
+      Dropped: the labels are in the dataset (`cycle_start` / `cycle_period` per run), the
+      optional classifier was not trained (decided 10 Dec 2026)
 - [x] Experiment report `docs/EXPERIMENTS.md` (setup, results, conclusions, the training
       author's notes in section 8)
 - [x] *Experiment* page: the committed weights run with NumPy (`cellab.neural`, no torch), the

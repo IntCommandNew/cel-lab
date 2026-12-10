@@ -81,7 +81,7 @@ src/cellab/neural/    runs the D3 models with NumPy (reads their .pt weights wit
 src/cellab/ui/        Streamlit app
 src/cellab/presets/   ready-made definitions of known automata (.json)
 experiments/          Deliverable 3: dataset generation + NN experiment
-examples/automata/    example definitions (.json) and NL descriptions (.txt)
+examples/automata/    natural-language descriptions (.txt) of the presets (Sprint 4)
 tests/                pytest suite (mirrors src/cellab)
 tools/                developer tooling (prompt-logging hook) - not part of the product
 data/                 runtime output (runs, datasets) - git-ignored

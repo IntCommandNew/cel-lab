@@ -1,5 +1,5 @@
 {
-  "name": "Cyclic automaton (4 states)",
+  "name": "Cyclic (4 states)",
   "description": "Each state is followed by the next one in a cycle 0, 1, 2, 3, 0. A cell moves on to the next state when at least 2 of its neighbours already have it. From a random start, rotating spirals emerge.",
   "grid": { "width": 60, "height": 45, "boundary": "wrap" },
   "states": [

@@ -2864,3 +2864,55 @@ the teammate for GoL is Zavincu
 
 - **Result:** Named Zavincu Sergiu-Constantin as the author of the early Game of Life MLP in
   `docs/EXPERIMENTS.md` (sections 7, 8 and 10); pushed to #51.
+
+### 2026-12-10 23:25 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+no. with this out of the way, do we still have any thing left to do for D3 or can we move on?
+````
+
+- **Result:** Synced `main` after #51 (f6f16ee). D3 itself is complete. Sprint 3 still has open
+  planning items outside D3: stochastic example automata (the engine already supports
+  probabilities), SIR, presets for cyclic/voter/crystal, optional Q/A classifier. No files changed.
+
+### 2026-12-10 23:29 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+do 2 and clean 3
+````
+
+- **Result:** Branch `feature/more-automata`: Cyclic 4, Voter, Crystal growth moved from examples to
+  presets (dataset/`cellab.neural` paths updated); new `sir-epidemic` preset with the statement's
+  rule (>= 2 infected, Moore) + tests; Q/A classifier marked dropped in PLANNING and DATASET.md.
+  Committed locally, not pushed.
+
+### 2026-12-10 23:39 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+do the Cyclic automaton fix. also, what is with the demo runs in data?
+````
+
+- **Result:** Renamed the preset to "Cyclic (4 states)" (one line in the picker; also in the
+  committed sample dataset). Explained `data/demo-runs`: 6 git-ignored runs saved on 6 Dec by an
+  earlier session for README screenshots of the Saved runs shelf; local only.
+
+### 2026-12-10 23:51 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yes. delete them and get this new code to GitHub.
+````
+
+- **Result:** Deleted the git-ignored `data/demo-runs/` (6 runs). Pushed `feature/more-automata` and
+  opened a PR into `main` (new presets, SIR, Cyclic name, Q/A classifier dropped).

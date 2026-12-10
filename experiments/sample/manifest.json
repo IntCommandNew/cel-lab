@@ -129,7 +129,7 @@
     },
     {
       "id": "cyclic-4",
-      "name": "Cyclic automaton (4 states)",
+      "name": "Cyclic (4 states)",
       "file": "cyclic-4.npz",
       "definition_file": "cyclic-4.json",
       "states": [

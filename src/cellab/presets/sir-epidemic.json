@@ -1,0 +1,17 @@
+{
+  "name": "SIR epidemic",
+  "description": "Deterministic SIR model: a susceptible cell is infected when at least two of its eight neighbours are infected; an infected cell recovers after one generation and stays immune. The outbreak spreads from clusters of infected cells and burns out, leaving pockets that were never infected; cells that start as recovered are vaccinated and slow it down.",
+  "grid": { "width": 60, "height": 45, "boundary": "wrap" },
+  "states": [
+    { "name": "susceptible", "symbol": ".", "color": "#F3F5F8" },
+    { "name": "infected", "symbol": "I", "color": "#D9467A" },
+    { "name": "recovered", "symbol": "R", "color": "#4F9D69" }
+  ],
+  "default_state": "susceptible",
+  "neighborhood": { "type": "moore", "radius": 1 },
+  "rules": [
+    { "from": "susceptible", "to": "infected", "when": { "count": "infected", "ge": 2 } },
+    { "from": "infected", "to": "recovered" }
+  ],
+  "initial_world": { "kind": "random", "probabilities": { "infected": 0.05, "recovered": 0.05 }, "seed": 2 }
+}
