@@ -17,6 +17,8 @@ htmlcov/
 data/*
 !data/.gitkeep
 *.pt
+# ...except the trained NN weights of the D3 experiment, kept so the app can show live predictions
+!experiments/nn/runs/*/weights/*.pt
 # NN notebooks zip their run folder (weights included) for download; the folder itself is committed
 experiments/nn/runs/*.zip
 
