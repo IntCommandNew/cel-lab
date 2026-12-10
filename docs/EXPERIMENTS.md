@@ -267,8 +267,8 @@ where it does no better than predicting the most common state.
 ## 7. Limitations and what is not done
 
 - **No MLP comparison.** The dataset card suggested an MLP on flat vectors to show whether knowing
-  the grid structure helps; a teammate's early Game of Life MLP was not developed further or
-  committed, so only the CNN is reported.
+  the grid structure helps; Zavincu Sergiu-Constantin's early Game of Life MLP was not developed
+  further or committed, so only the CNN is reported.
 - **Changed cells and start generations are measured on our side** (section 5.1-5.2, NumPy
   forward pass of the committed weights, on a sample for 5.1), not in the training notebooks.
 - **No rollout comparison.** Applying the *n* = 1 model *n* times would be exact here, since it is
@@ -288,13 +288,13 @@ Condensed from Georgic&abreve; D&abreve;nu&#x21B;-Liviu's write-up (PR #51) and 
 `PROMPTS.md`. Two statements of the original are corrected against the numbers of section 5; the
 corrections are marked.
 
-**How the model was chosen.** A teammate's first attempt was an MLP on Game of Life; its raw
-accuracy looked good only because most cells are dead, which is why every result here is compared
-with the copy and majority baselines. The CNN replaced it: circular padding for the torus, one
-network per horizon whose receptive field grows with *n* (dilations), cross-entropy per cell. A
-short benchmark of configurations on Kaggle's CPU picked 16 channels and batch 256 as the
-practical size; 10 epochs with early stopping was the runtime compromise. Development ran on
-Kaggle, the final training on a local GPU (section 3).
+**How the model was chosen.** The first attempt, by Zavincu Sergiu-Constantin, was an MLP on Game of
+Life; its raw accuracy looked good only because most cells are dead, which is why every result here
+is compared with the copy and majority baselines. The CNN replaced it: circular padding for the
+torus, one network per horizon whose receptive field grows with *n* (dilations), cross-entropy per
+cell. A short benchmark of configurations on Kaggle's CPU picked 16 channels and batch 256 as the
+practical size; 10 epochs with early stopping was the runtime compromise. Development ran on Kaggle,
+the final training on a local GPU (section 3).
 
 **Per automaton** (test split):
 
@@ -354,7 +354,8 @@ the rare differences are near-ties between two states.
 - Model design, training notebooks, results and weights, notes in section 8:
   Georgic&abreve; D&abreve;nu&#x21B;-Liviu (with ChatGPT and GitHub Copilot; prompts in
   `PROMPTS.md`).
-- Neural-network guidance for the model and its training: Zavincu Sergiu-Constantin, who had
-  experience with neural networks and helped Georgic&abreve; D&abreve;nu&#x21B;-Liviu.
+- The first model (an MLP on Game of Life) and neural-network guidance for the model and its
+  training: Zavincu Sergiu-Constantin, who had experience with neural networks and helped
+  Georgic&abreve; D&abreve;nu&#x21B;-Liviu.
 - Changed-cell and start-generation evaluation, the app's *Experiment* page: Iacob David-Gabriel
   (with Claude Code).

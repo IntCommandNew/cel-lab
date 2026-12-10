@@ -2852,3 +2852,15 @@ Zavincu Sergiu-Constantin helped Georgica since Georgica wasn't used to NN, but 
 
 - **Result:** Added Zavincu Sergiu-Constantin's part (neural-network guidance for D. Georgic&abreve;)
   to section 10 of `docs/EXPERIMENTS.md`; pushed to #51.
+
+### 2026-12-10 23:18 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+the teammate for GoL is Zavincu
+````
+
+- **Result:** Named Zavincu Sergiu-Constantin as the author of the early Game of Life MLP in
+  `docs/EXPERIMENTS.md` (sections 7, 8 and 10); pushed to #51.
