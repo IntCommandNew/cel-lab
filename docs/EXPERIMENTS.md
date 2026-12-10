@@ -354,5 +354,7 @@ the rare differences are near-ties between two states.
 - Model design, training notebooks, results and weights, notes in section 8:
   Georgic&abreve; D&abreve;nu&#x21B;-Liviu (with ChatGPT and GitHub Copilot; prompts in
   `PROMPTS.md`).
+- Neural-network guidance for the model and its training: Zavincu Sergiu-Constantin, who had
+  experience with neural networks and helped Georgic&abreve; D&abreve;nu&#x21B;-Liviu.
 - Changed-cell and start-generation evaluation, the app's *Experiment* page: Iacob David-Gabriel
   (with Claude Code).

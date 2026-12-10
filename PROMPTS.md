@@ -2840,3 +2840,15 @@ lets do it
   for all six automata and seven horizons. Added CNN metrics, baseline comparisons, per-automaton
   conclusions, setup details, limitations, and result-file locations. Character check passed for
   the updated document.
+
+### 2026-12-10 23:14 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+Zavincu Sergiu-Constantin helped Georgica since Georgica wasn't used to NN, but Zavincu was.
+````
+
+- **Result:** Added Zavincu Sergiu-Constantin's part (neural-network guidance for D. Georgic&abreve;)
+  to section 10 of `docs/EXPERIMENTS.md`; pushed to #51.
