@@ -2904,3 +2904,15 @@ do the Cyclic automaton fix. also, what is with the demo runs in data?
 - **Result:** Renamed the preset to "Cyclic (4 states)" (one line in the picker; also in the
   committed sample dataset). Explained `data/demo-runs`: 6 git-ignored runs saved on 6 Dec by an
   earlier session for README screenshots of the Saved runs shelf; local only.
+
+### 2026-12-10 23:51 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yes. delete them and get this new code to GitHub.
+````
+
+- **Result:** Deleted the git-ignored `data/demo-runs/` (6 runs). Pushed `feature/more-automata` and
+  opened a PR into `main` (new presets, SIR, Cyclic name, Q/A classifier dropped).
