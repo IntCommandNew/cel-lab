@@ -16,9 +16,9 @@ htmlcov/
 # Generated data (runs, datasets, trained models) - keep the folder only
 data/*
 !data/.gitkeep
-*.pt
+# *.pt
 # NN notebooks zip their run folder (weights included) for download; the folder itself is committed
-experiments/nn/runs/*.zip
+# experiments/nn/runs/*.zip
 
 # Streamlit secrets
 .streamlit/secrets.toml
