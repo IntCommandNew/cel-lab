@@ -2,8 +2,8 @@
 
 CelLab, Artificial Intelligence course, FII Ia&#x219;i, group 3B4. Due L11, Fri 11 Dec 2026.
 
-> **Draft.** Sections 1-7 are built from the committed results. Section 8 waits for the training
-> author's notes; the items marked *pending* are not done yet.
+> **Draft.** Sections 1-7 are built from the committed results and weights. Section 8 waits for
+> the training author's notes.
 
 Contents:
 
@@ -71,7 +71,8 @@ One **CNN per automaton and per horizon** *n* (6 x 7 = 42 models), trained in th
   states. All convolutions use **circular padding**, because the grids wrap around. 16 hidden
   channels. Rule 30 uses the same design with 1D convolutions.
 - **Size:** 338 parameters for *n* = 1 up to about 9,600-9,900 (2D) and 4,850 (Rule 30) for the
-  largest receptive field. The weights are committed in `experiments/nn/runs/<automaton>/weights/`.
+  largest receptive field. The weights are committed in `experiments/nn/runs/<automaton>/weights/`;
+  the app's *Experiment* page runs them (with NumPy, see [section 9](#9-reproduce)).
 - **Training:** all train pairs of the horizon, AdamW (learning rate 0.001, weight decay 1e-5),
   batch 256, at most 10 epochs, learning rate halved when the validation loss stalls, the epoch
   with the best validation loss is kept. Seed 42.
@@ -150,7 +151,51 @@ The chart and the table are generated from `experiments/nn/runs/<automaton>/resu
 `python experiments/report.py`. *n* = 64 has only one pair per run, from generation 0 (the random
 start), so its baselines differ from the other rows.
 
-**In short:**
+### 5.1 Changed cells
+
+Cell accuracy counts every cell, and in most worlds most cells do not change. The table below
+counts only the cells whose state at *t + n* differs from *t*: **CNN / majority baseline** (the
+copy baseline is wrong on all of them by definition). Computed with `experiments/evaluate_cnn.py`
+on 1200 test pairs per horizon (all 300 for *n* = 64); on the same sample the overall cell
+accuracy is within 0.007 of the full-split value in the table above.
+
+| Automaton | n = 1 | n = 2 | n = 4 | n = 8 | n = 16 | n = 32 | n = 64 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Voter | 1.00 / 0.43 | 0.94 / 0.48 | 0.92 / 0.50 | 0.91 / 0.48 | 0.87 / 0.48 | 0.85 / 0.52 | 0.92 / 0.50 |
+| Crystal growth | 1.00 / 1.00 | 0.97 / 1.00 | 0.96 / 1.00 | 0.92 / 1.00 | 0.92 / 1.00 | 0.95 / 1.00 | 0.88 / 1.00 |
+| Game of Life | 1.00 / 0.52 | 1.00 / 0.52 | 0.56 / 0.53 | 0.54 / 0.54 | 0.57 / 0.57 | 0.62 / 0.62 | 0.84 / 0.84 |
+| Brian's Brain | 1.00 / 0.35 | 0.97 / 0.49 | 0.68 / 0.50 | 0.63 / 0.55 | 0.60 / 0.60 | 0.68 / 0.68 | 0.88 / 0.88 |
+| Cyclic 4 | 1.00 / 0.25 | 0.99 / 0.25 | 0.92 / 0.25 | 0.71 / 0.25 | 0.45 / 0.24 | 0.40 / 0.25 | 0.24 / 0.25 |
+| Rule 30 | 1.00 / 0.50 | 1.00 / 0.50 | 1.00 / 0.50 | 0.83 / 0.50 | 0.54 / 0.50 | 0.48 / 0.51 | 0.64 / 0.51 |
+
+### 5.2 Where in a run the input comes from
+
+The test split mixes input worlds from every generation *t* of a run. Fresh random worlds
+(*t* = 0) turn out to be the hardest and settled worlds the easiest; cell accuracy on all 300 test
+runs, one input per run from generation *t* (`evaluate_cnn.py --by-start`):
+
+| Automaton | n | from gen. 0 | from gen. 8 | from gen. 16 | from gen. 32 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Voter | 2 | 0.969 | 1.000 | 1.000 | 1.000 |
+| Voter | 4 | 0.960 | 0.999 | 1.000 | 1.000 |
+| Voter | 8 | 0.952 | 0.998 | 0.999 | 1.000 |
+| Crystal growth | 2 | 1.000 | 0.999 | 1.000 | 1.000 |
+| Crystal growth | 4 | 0.985 | 0.994 | 0.999 | 1.000 |
+| Crystal growth | 8 | 0.892 | 0.983 | 0.998 | 0.998 |
+| Game of Life | 2 | 1.000 | 1.000 | 1.000 | 1.000 |
+| Game of Life | 4 | 0.806 | 0.851 | 0.875 | 0.902 |
+| Game of Life | 8 | 0.828 | 0.857 | 0.875 | 0.899 |
+| Brian's Brain | 2 | 0.963 | 0.991 | 0.994 | 0.997 |
+| Brian's Brain | 4 | 0.836 | 0.905 | 0.936 | 0.960 |
+| Brian's Brain | 8 | 0.863 | 0.905 | 0.924 | 0.950 |
+| Cyclic 4 | 2 | 0.897 | 0.984 | 0.990 | 0.994 |
+| Cyclic 4 | 4 | 0.582 | 0.878 | 0.915 | 0.945 |
+| Cyclic 4 | 8 | 0.464 | 0.643 | 0.711 | 0.807 |
+| Rule 30 | 2 | 1.000 | 1.000 | 1.000 | 1.000 |
+| Rule 30 | 4 | 1.000 | 1.000 | 1.000 | 1.000 |
+| Rule 30 | 8 | 0.825 | 0.834 | 0.835 | 0.838 |
+
+### 5.3 In short
 
 | Automaton | Perfect (grid exact &ge; 0.99) up to | Clearly better than the baselines up to |
 | --- | ---: | ---: |
@@ -196,6 +241,24 @@ long time (0.92 at *n* = 4, 0.76 at *n* = 8, 0.46 at *n* = 32) without ever gett
 right after *n* = 2, and reaches the baseline at *n* = 64. The copy baseline zigzags because the
 states cycle with period 4.
 
+**On the cells that change, the collapse is plain.** From *n* = 4 Game of Life's CNN gets the
+changed cells right exactly as often as the majority baseline (0.56 / 0.53, then equal): it
+predicts "dead" and is right only where cells died. Brian's Brain reaches the baseline at
+*n* = 16, cyclic 4 at *n* = 64. Voter's CNN, in contrast, gets 85-94% of the changed cells right at
+every *n*, against about 50% for the baseline. Crystal growth is the exception that shows the
+metric's limit: every change there is "empty becomes crystal", so "always crystal" (the majority
+state) is right on all changed cells, and the CNN misses 3-12% of them; it wins overall because it
+also leaves the right cells empty. (Rule 30's 0.64 at *n* = 64 sits next to an overall 0.50: at
+chance level, as said above.)
+
+**Random starts are the hard case.** Every automaton is predicted better from later generations
+than from the random start: cyclic 4 at *n* = 4 goes from 0.58 (generation 0) to 0.95
+(generation 32), Brian's Brain from 0.84 to 0.96, Game of Life from 0.81 to 0.90. Later worlds
+have settled into fewer, more regular structures (frozen regions, waves, still lifes), and those
+make up most of the training pairs. Rule 30 is the exception: it never settles, and its accuracy is
+the same from every generation. The whole-split averages in the table above therefore flatter
+the models for fresh worlds, which is what the app's *Experiment* page shows by default.
+
 **Answer to the question:** a direct *t* &rarr; *t + n* network works for every automaton at
 *n* = 1-2, for the calm ones (voter, crystal growth) and the regular one (cyclic) far beyond, and
 fails for the chaotic ones (Game of Life, Brian's Brain, Rule 30) after a handful of generations,
@@ -205,11 +268,10 @@ where it does no better than predicting the most common state.
 
 - **No MLP comparison.** The dataset card suggested an MLP on flat vectors to show whether knowing
   the grid structure helps; only the CNN was trained.
-- **No changed-cell accuracy.** Cell accuracy is dominated by cells that do not change (90% of a
-  Life world is dead). The accuracy on cells that differ between *t* and *t + n* would show this
-  directly; it is not reported yet (*pending*).
+- **Changed cells and start generations are measured on our side** (section 5.1-5.2, NumPy
+  forward pass of the committed weights, on a sample for 5.1), not in the training notebooks.
 - **No rollout comparison.** Applying the *n* = 1 model *n* times would be exact here, since it is
-  perfect; the experiment compares only direct *n*-step models (*pending*, optional).
+  perfect; the experiment compares only direct *n*-step models (optional, not done).
 - **Short training, one seed.** At most 10 epochs per model and one seed (42). For 32 of the 42
   models the best validation loss came in the last epoch, so longer training might still help,
   mostly for mid-range *n*. No error bars.
@@ -232,8 +294,17 @@ python experiments/make_dataset.py         # dataset -> data/datasets/cellab-d3 
 python experiments/baselines.py            # baseline scores -> baselines.json
 # train: run experiments/nn/train_<automaton>.ipynb (Restart & Run All); writes
 # experiments/nn/runs/<automaton>/ (results.json, predictions.npz, weights/, loss curves)
-python experiments/report.py               # the chart and the table of this report
+python experiments/evaluate_cnn.py         # changed-cell accuracy, NumPy, no GPU (~10 min)
+python experiments/evaluate_cnn.py --by-start   # accuracy by start generation (~5 min)
+python experiments/report.py               # the chart and the tables of this report
+streamlit run src/cellab/ui/app.py         # Experiment page: one model against the simulation
 ```
+
+The app and `evaluate_cnn.py` run the committed weights without PyTorch: `cellab.neural` reads
+each `.pt` file (a zip with a pickle inside) with an unpickler that only rebuilds tensors as NumPy
+arrays and refuses anything else, then computes the CNN in NumPy. On the saved test predictions it
+agrees with the PyTorch model on at least 99.8% of cells for every model (a test checks this);
+the rare differences are near-ties between two states.
 
 ## 10. Who did what
 

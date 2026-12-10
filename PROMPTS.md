@@ -2028,3 +2028,55 @@ do the modifications for him in #47
 - **Result:** Pushed a commit to #47 (`weights-and-zips`): removed the 6 duplicate
   `*-cnn-results.zip` files and narrowed `.gitignore` (`*.pt` and zips stay ignored, only
   `experiments/nn/runs/*/weights/*.pt` allowed). Also carries this session's prompt log entries.
+
+### 2026-12-10 21:28 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+merged. only #46 remains. in a short message, what are the remaining things we need from him?
+````
+
+- **Result:** Synced `main` after #47 (04ebf33), deleted the local branch. Wrote a short message for
+  D. Georgica: fix #46 (verbatim prompts, all notebooks, full name, wrapped Result) and send the
+  per-automaton summary for `docs/EXPERIMENTS.md`.
+
+### 2026-12-10 21:39 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+while we wait, implement what we can implement now from what reamains to be implemented.
+````
+
+- **Result:** Asked the scope; the user chose both, report first, and approved rewording AGENTS.md
+  hard constraint 2 (the app may run the D3 weights with NumPy). Work continued in the next entry
+  (the same prompt, sent again while it ran).
+
+### 2026-12-10 21:45 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+while we wait, implement what we can implement now from what reamains to be implemented.
+````
+
+- **Result:** Drafted `docs/EXPERIMENTS.md` + chart (`experiments/report.py`). Built the Experiment
+  page (`src/cellab/neural`: safe `.pt` reader, NumPy CNN; `ui/experiment_page.py`; tests), and
+  `experiments/evaluate_cnn.py` (changed cells; by start generation: random starts are hardest).
+  AGENTS/DESIGN/README/PLANNING updated. Two local branches, committed, not pushed.
+
+### 2026-12-10 22:14 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yes
+````
+
+- **Result:** Pushed `docs/experiments-report` and `feature/nn-experiment-page` and opened two PRs:
+  the report into `main`, the Experiment page stacked on the report branch.

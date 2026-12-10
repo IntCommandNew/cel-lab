@@ -18,7 +18,8 @@ lab. The world is seen through a **microscope eyepiece** (playback knobs on its 
 recorder** under it), known automata and saved runs are **petri dishes** with their own cultures,
 analysis answers are written in a **lab notebook**, a definition is a **specimen slide** with its
 **catalogue card**, new automata are written on a **protocol** on a clipboard, and the JSON is a
-**printout**. The design system is [DESIGN.md](DESIGN.md).
+**printout**. The *Experiment* page sets the Deliverable 3 network's one-step prediction next to
+the simulation, with its mistakes marked. The design system is [DESIGN.md](DESIGN.md).
 
 ![The Lab: Game of Life in the eyepiece, the playback knobs and the chart recorder](docs/screenshots/lab-world.png)
 
@@ -28,6 +29,9 @@ analysis answers are written in a **lab notebook**, a definition is a **specimen
 | *Analysis*: answers in the lab notebook | *Definition*: the specimen slide and catalogue card |
 | ![The Build form as a protocol on a clipboard](docs/screenshots/build-protocol.png) | ![Saved runs on a shelf of petri dishes](docs/screenshots/saved-runs-shelf.png) |
 | *Build*: the protocol on its clipboard | *Saved runs*: the shelf of dishes |
+
+![The Experiment page: Game of Life, 4 generations ahead; the network predicts an empty world and
+its mistakes are marked in red](docs/screenshots/experiment-prediction.png)
 
 ## Team
 
@@ -108,6 +112,7 @@ cel-lab/
 |   |-- analysis/      # the five analysis questions
 |   |-- storage/       # saving / loading definitions, experiments and histories
 |   |-- nlp/           # deterministic natural-language parser
+|   |-- neural/        # runs the Deliverable 3 network with NumPy (Experiment page)
 |   |-- ui/            # Streamlit application
 |   `-- presets/       # ready-made definitions of known automata
 |-- experiments/       # Deliverable 3: dataset generation + neural-network experiment
@@ -160,6 +165,8 @@ pip install -e ".[dev,ml]"     # ... plus PyTorch for the NN experiment
 streamlit run src/cellab/ui/app.py   # start the graphical interface
 python experiments/make_dataset.py   # build the Deliverable 3 dataset (experiments/DATASET.md)
 python experiments/baselines.py      # score the trivial baselines on it
+python experiments/evaluate_cnn.py   # accuracy of the trained models on the cells that change
+python experiments/report.py         # chart and tables of docs/EXPERIMENTS.md
 python -m pytest                     # run the test suite
 ruff check . && ruff format .        # lint and format
 python tools/check_chars.py          # character rules (keyboard characters only in code/Markdown)
@@ -233,6 +240,7 @@ After merging, GitHub deletes the branch automatically; locally run `git checkou
 - [docs/DESIGN.md](docs/DESIGN.md) - formal model, validation, analysis, parser and experiment
   design
 - [docs/PLANNING.md](docs/PLANNING.md) - sprints, dates and task checklists
+- [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) - Deliverable 3 report: the neural-network experiment
 
 ## Use of AI tools
 
@@ -252,8 +260,9 @@ added manually using the same template.
 
 This assistance is limited to the **development process**. The delivered system **does not call any
 online or offline AI agent or language model** - its natural-language parser is entirely rule-based
-and deterministic. The only neural network in the repository is the Deliverable 3 experiment in
-`experiments/`, which is trained by us and is not used by the application.
+and deterministic. The only neural network in the repository is the Deliverable 3 experiment,
+trained by us in `experiments/`; the application's *Experiment* page runs its saved weights with
+NumPy to compare its predictions with the simulation. It is not used by the parser.
 
 ## License
 

@@ -496,6 +496,14 @@ Streamlit's own.
   carry the meaning; the colour only helps scanning.
 - **Messages**: errors name the field (`rules[0].to`) and the fix; warnings never block; empty
   states say what to do next ("Run an automaton on the Lab page and press Save run").
+- **Prediction comparison** (Experiment page, `ui/experiment_page.py`): four plain slides in a
+  row (two per row below 900px), white, a `{colors.hairline}` edge, cells sharp
+  (`image-rendering: pixelated`), each with a caption saying what it is: the start, the simulated
+  answer, the network's prediction, the mistakes. The mistakes slide is a map, not states: wrong
+  cells in `{colors.signal-error}` (a wrong prediction is an error), cells that changed and were
+  predicted right in a pale accent `#B9CBE3`, the rest `{colors.chart-grid}`; its caption counts
+  both with swatches. Under the slides, four bordered metrics, then one muted sentence with the
+  model's whole-test-split scores. No primary button: *New world* is secondary.
 
 ## Do's and don'ts
 

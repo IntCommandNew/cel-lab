@@ -95,7 +95,11 @@ Built in chunks; each chunk ends with passing tests and is checked before the ne
 - [ ] NN experiment: CNN learns transition rule; baselines; per-cell / per-grid / rollout metrics
 - [ ] Optional Q/A dataset from the analysis engine (stabilises? period?) + classifier
       (labels done: `cycle_start` / `cycle_period` per run in the dataset; classifier open)
-- [ ] Experiment report `docs/EXPERIMENTS.md` (setup, results, conclusions)
+- [ ] Experiment report `docs/EXPERIMENTS.md` (setup, results, conclusions) - draft done, waits for
+      the training author's notes
+- [x] *Experiment* page: the committed weights run with NumPy (`cellab.neural`, no torch), the
+      prediction next to the simulation; changed-cell accuracy of all 42 models
+      (`experiments/evaluate_cnn.py`)
 
 ## GUI distinction track (Dec 2026 - Jan 2027, alongside Sprints 3 and 4)
 

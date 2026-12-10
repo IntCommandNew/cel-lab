@@ -289,9 +289,13 @@ The full user-facing description is the dataset card, `experiments/DATASET.md`.
   padding; metrics per-cell accuracy, whole-grid exact match, accuracy on changed cells; baselines
   "copy" and "majority" (`experiments/baselines.py`). The light cone (`2n + 1` cells) bounds what
   a model must see for horizon *n*.
-- **Integration:** results come back as files (`results.json`, `predictions.npz`, notebook) and the
-  app only displays them. The app never imports PyTorch or runs a trained model.
-- Lives in `experiments/`; the app does not depend on it.
+- **Integration:** results come back as files (`results.json`, `predictions.npz`, notebook,
+  `weights/*.pt`). The app never imports PyTorch, but its *Experiment* page runs the committed
+  weights: `cellab.neural` reads a `.pt` file as a zip with a pickle inside, through an unpickler
+  that only rebuilds tensors as NumPy arrays and refuses any other global (so a checkpoint cannot
+  run code), and computes the CNN's forward pass in NumPy. A test checks that it reproduces the
+  saved `predictions.npz` (the PyTorch model's own outputs). The report is `docs/EXPERIMENTS.md`.
+- Training lives in `experiments/`; the app reads only its result files and weights.
 
 ## 11. Graphical interface
 
@@ -370,8 +374,16 @@ an upright, unjoined print handwriting, so it stays easy to read.
   glider in it, and the wordmark, `static/logo.svg`, made by `tools/make_logo.py`) and one page
   per area. *Lab* is the default page; *Saved runs* lists stored runs. Later areas get their
   place without another restructure: natural-language input becomes a *Describe* source in
-  step 1 and the neural-network results an *Experiment* page. The analysis questions are the
-  *Analysis* tab after *World* (Sprint 3).
+  step 1. The analysis questions are the *Analysis* tab after *World* (Sprint 3).
+- **Experiment page** (D3): the trained network against the simulation. Choose one of the six
+  dataset automata and *n* (one model per *n* = 1, 2, 4 ... 64); a random world drawn like the
+  training data (or the same world *t* generations later) is shown in four pictures in a row:
+  generation *t* (what the network sees), generation *t + n* simulated, generation *t + n*
+  predicted in one step, and the mistakes (wrong cells in the error colour, changed-and-right
+  cells in a pale accent, the rest quiet). Under them four metrics (cells right, changed cells
+  right, the copy baseline on this world, exact or not) and the model's scores on the whole test
+  split from its `results.json`. Rule 30 shows the four rows as stacked strips. *New world* draws
+  another start.
 - **Moving between pages** keeps the Lab as it was: Streamlit forgets the widgets of a page that
   is not shown, so the choices live in plain session keys and are put back when the Lab opens
   again (the form is reloaded from its saved values).
