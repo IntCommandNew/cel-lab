@@ -11,6 +11,7 @@ from cellab.ui.run_logic import (
     CHART_FALLBACK,
     GRID_LINE,
     apply_stroke,
+    apply_strokes,
     build_world,
     cell_size,
     chart_colors,
@@ -230,6 +231,24 @@ def test_apply_stroke_paints_and_erases():
     # a centred text pattern becomes the whole grid on the first stroke
     text = apply_stroke(life, "###", {"seq": 3, "state": 1, "cells": [0]})
     assert build_world(life, {"kind": "draw", "text": text}).sum() == 4
+
+
+def test_apply_strokes_skips_acknowledged_and_keeps_order():
+    life = preset("game-of-life")
+    # strokes 1-2 were applied already; 3-5 arrive together (out of order) after lost triggers
+    strokes = [
+        {"seq": 5, "state": 0, "cells": [2]},
+        {"seq": 1, "state": 1, "cells": [7]},
+        {"seq": 3, "state": 1, "cells": [1]},
+        {"seq": 4, "state": 1, "cells": [2]},
+        {"seq": 2, "state": 1, "cells": [8]},
+    ]
+    text, ack = apply_strokes(life, "", strokes, ack=2)
+    world = build_world(life, {"kind": "draw", "text": text})
+    assert ack == 5
+    assert world.ravel().nonzero()[0].tolist() == [1]  # 7 and 8 skipped, 2 painted then erased
+    # the same message again changes nothing
+    assert apply_strokes(life, text, strokes, ack=5) == (text, 5)
 
 
 def test_apply_stroke_ignores_unknown_states():

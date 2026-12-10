@@ -416,9 +416,11 @@ an upright, unjoined print handwriting, so it stays easy to read.
   an arrow paints while moving, 1-9 choose the state). *Clear* sets every cell to the default
   state; *Start from* copies the Random or Centre cell world (with their current settings) into
   the drawing. A stroke reaches Python when the pointer is released; what it does is
-  `run_logic.apply_stroke`, plain Python with tests (AppTest cannot run the component's
-  JavaScript). Cells are whole pixels sized to fit the column, so hairlines stay crisp. After
-  *Run* the stage shows the run; *Edit the drawing* under it brings the drawing back.
+  `run_logic.apply_strokes`, plain Python with tests (AppTest cannot run the component's
+  JavaScript). Each message carries every stroke not yet acknowledged, because Streamlit keeps
+  only the latest trigger value and quick key strokes (one per Shift + arrow) would be lost.
+  Cells are whole pixels sized to fit the column, so hairlines stay crisp. After *Run* the stage
+  shows the run; *Edit the drawing* under it brings the drawing back.
 - **Run toolbar** (the incubator's control panel, polish round 2): generations (up to 10,000 in
   the GUI; a larger number is explained and blocks *Run* instead of being silently replaced);
   *Run N generations* (the page's one primary button), *Continue* (extends the same run by the

@@ -1888,3 +1888,117 @@ I merged #44. fix #45 and leave #46 for him.
 - **Result:** Fixed PR #45 on its branch `rule-30-training`: ruff format of
   `experiments/nn/train_rule30.ipynb` and the 123-char f-string split via a `conv_kind` variable
   (same description text; outputs untouched). `ruff check .` passes. #46 left for its author.
+
+### 2026-12-10 10:55 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+give me a report message I can give to my teammate regarding the dataset experiment we have to finish implementing: what is done, what is missing, wha is good, what is bad.
+````
+
+- **Result:** Wrote a status message for D. Georgica on the D3 NN experiment (done / missing / good
+  / bad, results table, deadlines). Pulled `main` (#45 merged), deleted `rule-30-training`, repaired
+  this entry after a stash/union-merge mix-up. No other repository files changed.
+
+### 2026-12-10 18:54 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+read the handoff
+````
+
+- **Result:** Read the handoff memory and checked the repository: `main` = origin (3852e12), only
+  PROMPTS.md uncommitted, #46 still the only open PR. Summarised the state and next options.
+
+### 2026-12-10 19:06 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+well, we do have the experiment results, but do we have the information to actually use the NN model to predict the state of an automata in our app (like we set an automate in app and see how the NN predicts the life of that automata and we can compare its result with the actual state of that automata), or do we just have the results and that's it.
+````
+
+- **Result:** Answered from the repository: only results are committed (no weights, the model class
+  lives only in the notebooks, DESIGN.md sec. 10 keeps PyTorch out of the app). Proposed exporting
+  the ~10k-parameter weights to `.npz` and a NumPy forward pass for a live comparison page.
+
+### 2026-12-10 19:15 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yes
+````
+
+- **Result:** Found that the notebooks already save every model to
+  `experiments/nn/runs/<automaton>/weights/<automaton>_cnn_n<N>.pt` (with config). Wrote the user a
+  message asking D. Georgica to send those 42 files from the final runs. No other files changed.
+
+### 2026-12-10 19:21 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+can't we just use the pt files instead of creating new files from them?
+````
+
+- **Result:** Explained why the app should not read `.pt` directly (needs PyTorch, or an unpickler
+  tied to PyTorch's internal format) and recommended a one-time conversion to `.npz` by a small
+  script in `experiments/`. No other files changed.
+
+### 2026-12-10 19:45 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+while things are cooking, start the application so I can see the new FE
+````
+
+- **Result:** Started the Streamlit app (`src/cellab/ui/app.py`) from `main` on
+  <http://localhost:8501> as a background task. No files changed.
+
+### 2026-12-10 21:03 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+I tested it. the only problem I found is, while it is true that the painting with SHIFT draws a solid line, after a short time, the page refreshes and the line now has missing painted cels. this does not accur while using the mouse to paint and holding click.
+````
+
+- **Result:** Cause: one trigger per Shift+arrow cell; Streamlit keeps only the latest, and the ack
+  dropped the lost strokes. Fix on `fix/shift-paint`: the widget resends all unacknowledged
+  strokes, new `run_logic.apply_strokes` applies those above `ack` (test added); docstring and
+  docs/DESIGN.md sec. 11 updated. pytest, ruff, chars, markdownlint pass; app restarted.
+
+### 2026-12-10 21:11 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+it works
+````
+
+- **Result:** User confirmed the Shift+arrow painting fix in the browser. Asked whether to commit
+  `fix/shift-paint` and open the PR. No files changed.
+
+### 2026-12-10 21:12 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yes, commit and open the PR. also, close the app.
+````
+
+- **Result:** Stopped the app. Committed the Shift+arrow painting fix and this session's prompt log
+  on `fix/shift-paint`, pushed it and opened a PR into `main`.
