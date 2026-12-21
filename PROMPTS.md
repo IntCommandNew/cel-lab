@@ -2970,3 +2970,15 @@ commit the plan and start the corpus on feature/nl-parser.
   format and comparison rules, 3-5 descriptions per preset, 13 unsupported cases) and
   `tests/nlp/test_corpus.py` (compares by behaviour; parse tests skip until `nlp.parse` exists).
   Committed locally, not pushed.
+
+### 2026-12-21 17:00 (UTC+0200) - DanutGeorgica
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+hmm lets first off commit and merge. theres instructions in the readme on how to exactly do it. makes it easier for keeping track of dev history.
+````
+
+- **Result:** Followed the README workflow: pushed `feature/nl-parser` (plan + corpus) and opened a
+  PR into `main`. Not merged: `main` needs an approval from the code owner (Iacob) first.
