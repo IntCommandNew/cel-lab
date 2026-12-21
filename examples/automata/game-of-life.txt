@@ -1,0 +1,30 @@
+# Game of Life (preset game-of-life): 40 x 30, wrap, Moore.
+# Rules: alive -> dead unless 2 or 3 alive neighbours; dead -> alive with exactly 3.
+
+The world is a 40 by 30 grid whose edges wrap around.
+Cells can be dead or alive.
+Each cell looks at its eight surrounding cells.
+A dead cell becomes alive if it has exactly 3 alive neighbours.
+An alive cell stays alive if it has 2 or 3 alive neighbours; otherwise it dies.
+
+---
+# The Wikipedia wording.
+Cells are dead or alive.
+Any live cell with fewer than two live neighbours dies.
+Any live cell with two or three live neighbours lives on to the next generation.
+Any live cell with more than three live neighbours dies.
+Any dead cell with exactly three live neighbours becomes a live cell.
+
+---
+# Survival / birth as two short rules plus "all other ...".
+Two states: dead and alive. Neighbours are the 8 cells around a cell.
+Any live cell with two or three live neighbours survives.
+Any dead cell with three live neighbours becomes alive.
+All other live cells die in the next generation. Similarly, all other dead cells stay dead.
+
+---
+Conway's Game of Life.
+
+---
+# needs: shorthand
+Life-like automaton B3/S23.

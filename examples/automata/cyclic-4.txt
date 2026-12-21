@@ -1,0 +1,31 @@
+# Cyclic (4 states) (preset cyclic-4): 60 x 45, wrap, Moore.
+# Rules: zero -> one, one -> two, two -> three, three -> zero, each when at least 2 neighbours
+# already have the next state.
+
+A 60 by 45 grid that wraps around at the edges.
+There are four states: zero, one, two and three.
+Neighbours are the 8 surrounding cells.
+A zero cell becomes one if at least 2 neighbours are one.
+A one cell becomes two if at least 2 neighbours are two.
+A two cell becomes three if at least 2 neighbours are three.
+A three cell becomes zero if at least 2 neighbours are zero.
+
+---
+The world is 60 x 45 with wrapping edges. Cells are zero, one, two or three.
+Zero turns into one when two or more of its neighbours are one.
+One turns into two when two or more of its neighbours are two.
+Two turns into three when two or more of its neighbours are three.
+Three turns into zero when two or more of its neighbours are zero.
+
+---
+The cyclic automaton with 4 states.
+
+---
+# needs: shorthand
+Cyclic automaton with 4 states and threshold 2 on a 60 x 45 grid.
+
+---
+# needs: shorthand
+A 60 by 45 grid; the states are zero, one, two and three.
+Each cell advances to the next state in the cycle zero, one, two, three, zero when at least
+two of its neighbours already have that next state.

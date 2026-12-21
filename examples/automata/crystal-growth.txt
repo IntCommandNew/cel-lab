@@ -1,0 +1,22 @@
+# Crystal growth (preset crystal-growth): 63 x 63, cells outside are empty, von Neumann.
+# Rule: empty -> crystal with exactly 1 crystal neighbour. Starts from one crystal in the centre.
+
+The grid is 63 by 63 and cells outside it are empty.
+A cell is either empty or crystal.
+Only the four orthogonal neighbours count.
+An empty cell becomes crystal if exactly one of its neighbours is crystal.
+
+---
+States: empty and crystal. The world is 63 x 63 and does not wrap; beyond the edges
+everything is empty. Use the von Neumann neighbourhood.
+An empty cell turns into crystal when exactly 1 neighbour is crystal.
+
+---
+Crystal growth.
+
+---
+# needs: initial-world
+A 63 by 63 grid with empty cells outside its edges.
+Cells are empty or crystal, and each cell sees the cells above, below, left and right of it.
+An empty cell with exactly one crystal neighbour becomes crystal.
+Start with a single crystal cell in the centre.

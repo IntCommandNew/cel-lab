@@ -1,0 +1,64 @@
+# Descriptions the parser must not accept silently: each must give at least one issue
+# (error, warning or question). "expect" says which one we want.
+
+# expect: error - no sentence understood; suggest the closest template
+Make something cool with lots of colours.
+
+---
+# expect: warning - no rules, nothing will ever change (never invent rules)
+Cells are dead or alive.
+
+---
+# expect: error - "burning" is not a declared state
+Cells are dead or alive.
+A dead cell becomes burning if it has 3 alive neighbours.
+
+---
+# expect: error - unknown word "alvie"; did you mean "alive"?
+Cells are dead or alive.
+A dead cell becomes alvie if exactly 3 neighbours are alive.
+
+---
+# expect: error - the second sentence is not understood (out of scope: moving agents)
+Cells are white or black.
+An ant walks forward, turns right on a white cell and left on a black cell.
+
+---
+# expect: error - movement is out of scope
+Cells are empty or sand.
+A sand cell falls one cell down if the cell below it is empty.
+
+---
+# expect: error - grid larger than 1000 x 1000
+The grid is 5000 by 5000. Cells are dead or alive.
+A dead cell becomes alive if it has exactly 3 alive neighbours.
+
+---
+# expect: error - two different grid sizes
+The grid is 40 by 30. Cells are dead or alive.
+A dead cell becomes alive if it has exactly 3 alive neighbours.
+The grid is 50 by 50.
+
+---
+# expect: warning - 9 neighbours is impossible with the 8 surrounding cells
+Cells are dead or alive.
+A dead cell becomes alive if it has exactly 9 alive neighbours.
+
+---
+# expect: error - empty range (4 is more than 2)
+Cells are dead or alive.
+A dead cell becomes alive if it has between 4 and 2 alive neighbours.
+
+---
+# expect: error - probability above 1
+Cells are empty, tree or fire.
+An empty cell becomes tree with probability 1.5.
+
+---
+# expect: error - elementary rules go from 0 to 255
+Elementary rule 300 on a row of 81 cells.
+
+---
+# expect: question or error - which neighbours (8 around or 4 orthogonal)?
+Cells are dead or alive. Only adjacent cells count as neighbours.
+A dead cell becomes alive if it has exactly 2 alive neighbours.

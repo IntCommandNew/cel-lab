@@ -1,0 +1,22 @@
+# Voter model (preset voter): 60 x 45, wrap, Moore, states a and b.
+# Rules: a -> b with at least 5 b neighbours; b -> a with at least 5 a neighbours (ties keep).
+# Starts random: 50% b.
+
+A 60 by 45 grid with wrapping edges.
+Each cell holds opinion A or B. Neighbours are the eight surrounding cells.
+An A cell becomes B if at least 5 neighbours are B.
+A B cell becomes A if at least 5 neighbours are A.
+
+---
+States: A, B. The world is 60 x 45 and wraps around.
+A cell with opinion A switches to B when 5 or more of its 8 neighbours hold B,
+and a cell with opinion B switches to A when 5 or more of its neighbours hold A.
+
+---
+Voter model.
+
+---
+# needs: shorthand
+Cells vote: each one is A or B, on a 60 x 45 grid that wraps.
+A cell takes the opinion held by the majority of its 8 neighbours;
+on a 4 to 4 tie it keeps its own.

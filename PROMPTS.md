@@ -2966,4 +2966,7 @@ sure go for it. implementation-wise how exactly would we go about doing these?
 commit the plan and start the corpus on feature/nl-parser.
 ````
 
-- **Result:** *pending - the assistant fills this in at the end of the turn*
+- **Result:** Branch `feature/nl-parser`: committed the plan; added `examples/automata/` (README with
+  format and comparison rules, 3-5 descriptions per preset, 13 unsupported cases) and
+  `tests/nlp/test_corpus.py` (compares by behaviour; parse tests skip until `nlp.parse` exists).
+  Committed locally, not pushed.

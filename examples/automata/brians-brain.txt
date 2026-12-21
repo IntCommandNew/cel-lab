@@ -1,0 +1,25 @@
+# Brian's Brain (preset brians-brain): 40 x 30, wrap, Moore.
+# Rules: firing -> dying; dying -> off; off -> firing with exactly 2 firing neighbours.
+
+Cells have three states: off, firing and dying.
+Neighbours are the eight surrounding cells and the edges wrap around.
+A firing cell always becomes dying.
+A dying cell becomes off.
+An off cell becomes firing if exactly 2 of its neighbours are firing.
+
+---
+There are three cell types: off, firing and dying.
+Every firing cell turns into a dying cell in the next generation, and every dying cell turns off.
+An off cell starts firing when exactly two of its 8 neighbours are firing.
+
+---
+# As a list.
+States: off, firing, dying.
+Neighbourhood: Moore.
+Rules:
+- firing becomes dying
+- dying becomes off
+- off becomes firing when exactly 2 neighbours are firing
+
+---
+Brian's Brain.
