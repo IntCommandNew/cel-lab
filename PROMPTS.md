@@ -2916,3 +2916,54 @@ yes. delete them and get this new code to GitHub.
 
 - **Result:** Deleted the git-ignored `data/demo-runs/` (6 runs). Pushed `feature/more-automata` and
   opened a PR into `main` (new presets, SIR, Cyclic name, Q/A classifier dropped).
+
+### 2026-12-21 16:40 (UTC+0200) - DanutGeorgica
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yo sup. check out the project. what do you think
+````
+
+- **Result:** Reviewed the project: tests, ruff and character checks all pass (dev extras installed
+  into `.venv`). Main gap: Sprint 4 NL parser (due 8 Jan) not started, `src/cellab/nlp` is empty;
+  also open: stochastic presets, `run_panel.py` size. No source files changed.
+
+### 2026-12-21 16:44 (UTC+0200) - DanutGeorgica
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+dont worry about those things, they we're all specifically planned for this sprint. first off, lets clarify what we must meet by the end of the sprint, and what could we upgrade
+````
+
+- **Result:** Listed what Sprint 4 must meet (course: NL description parsed and validated, text entry
+  in the GUI, no AI calls, prompts logged; team plan: the PLANNING items) and possible upgrades
+  (rulestrings, live match highlighting, clarifying questions, NL questions, patterns, typos).
+  No files changed.
+
+### 2026-12-21 16:48 (UTC+0200) - DanutGeorgica
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+sure go for it. implementation-wise how exactly would we go about doing these?
+````
+
+- **Result:** `docs/PLANNING.md` Sprint 4 split into must / should / upgrades for L13 (shorthands,
+  highlighting) / release week; stochastic presets moved there from Sprint 3. Explained the parser
+  design (modules, data flow, spans, tests, GUI wiring). Uncommitted, on `main`.
+
+### 2026-12-21 16:52 (UTC+0200) - DanutGeorgica
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+commit the plan and start the corpus on feature/nl-parser.
+````
+
+- **Result:** *pending - the assistant fills this in at the end of the turn*
