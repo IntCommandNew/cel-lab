@@ -2,8 +2,9 @@
 
 Turns untrusted JSON (pasted, uploaded, built in the GUI or produced by the parser) into an
 `Automaton`, or explains what is wrong. Every issue has a level ("error" blocks simulation,
-"warning" is shown but allowed), a path to the field (e.g. "rules[1].when") and a message written
-for the person fixing the definition. Rules are numbered from 1 in messages.
+"warning" is shown but allowed, "info" only informs: nothing is wrong), a path to the field (e.g.
+"rules[1].when") and a message written for the person fixing the definition. Rules are numbered
+from 1 in messages.
 """
 
 from __future__ import annotations
@@ -48,7 +49,7 @@ NEIGHBORHOOD_NAMES = {
 
 @dataclass(frozen=True)
 class Issue:
-    level: str  # "error" | "warning"
+    level: str  # "error" | "warning" | "info"
     path: str
     message: str
 
@@ -68,6 +69,11 @@ class ValidationResult:
     @property
     def warnings(self) -> list[Issue]:
         return [i for i in self.issues if i.level == "warning"]
+
+    @property
+    def notices(self) -> list[Issue]:
+        """Information, not problems: for example a default the parser applied."""
+        return [i for i in self.issues if i.level == "info"]
 
     @property
     def ok(self) -> bool:

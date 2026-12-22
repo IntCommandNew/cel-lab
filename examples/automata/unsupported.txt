@@ -40,7 +40,7 @@ A dead cell becomes alive if it has exactly 3 alive neighbours.
 The grid is 50 by 50.
 
 ---
-# expect: warning - 9 neighbours is impossible with the 8 surrounding cells
+# expect: error - 9 neighbours is impossible with the 8 surrounding cells
 Cells are dead or alive.
 A dead cell becomes alive if it has exactly 9 alive neighbours.
 

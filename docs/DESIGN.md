@@ -120,7 +120,8 @@ Implemented in `cellab.model` (dataclasses in `definition.py`, checks in `valida
 
 Parsing and validation are separate: a sentence that matches a template can still yield an invalid
 automaton. The validator returns a list of **errors** (block simulation) and **warnings** (shown to
-user).
+user). The parser adds a third level, **info**: nothing is wrong, but the user should know (an
+applied default).
 
 1. **Structural** - required fields present, types correct, grid size within limits.
 2. **Reference** - rules only use declared states; the neighbourhood type is supported.
@@ -239,15 +240,22 @@ their grids are recomputed, not saved); folders saved before that load with no a
 `delete_run` removes a run's folder, but only one that holds a run and nothing else (its three
 files): any other content makes it refuse, so a wrong path never deletes other data.
 
-## 9. Natural-language parser (Deliverable 4, draft)
+## 9. Natural-language parser (Deliverable 4)
 
 Users write ordinary English sentences from a documented, growing set of supported patterns.
 
-1. **Normalise** - lowercase, unify punctuation, number words -> digits ("three" -> 3),
-   British/American spellings, verb synonyms ("turns into", "changes to", "will be" -> *becomes*),
-   state-name synonyms ("live", "living" -> *alive*) derived from the declared states.
-2. **Split** into sentences/clauses.
-3. **Match templates** - an ordered list of regexes with named groups, grouped by family:
+1. **Split** into sentences, clauses after ";" and list items (`nlp/normalize.py`). A new line that
+   starts with a capital is a new sentence; otherwise it is the wrapped rest of the previous one.
+2. **Normalise** each one - lowercase, unify punctuation, British/American spellings, verb synonyms
+   ("turns into", "changes to" -> *becomes*). Every character remembers its place in the original
+   text. The vocabulary is in `nlp/words.py`: number words ("three" = 3) are read by the templates,
+   not replaced, because they can be state names; state synonyms ("live", "living" = *alive*) are
+   derived from the declared states, and a word that could mean two of them means neither.
+3. **Match templates** - an ordered list of regexes with named groups, grouped by family. States and
+   known automata are read first, because the other phrases use the state names. Everything but the
+   rules is read by `nlp/world.py`: it finds known phrases in a sentence and accepts the sentence
+   only when nothing but filler words ("the", "grid", "with") is left over, so an unknown word is
+   never skipped silently. Saying something twice is fine, contradicting it is an error. Families:
    - *world:* "the grid is 40 by 30", "edges wrap around", "cells outside the grid are dead"
    - *states:* "cells can be dead or alive", "there are three cell types: off, firing and dying"
    - *neighbourhood:* "the eight surrounding cells", "only the four orthogonal neighbours"
@@ -258,11 +266,33 @@ Users write ordinary English sentences from a documented, growing set of support
      / no / any
    - *presets:* "Conway's Game of Life", "elementary rule 30", "Brian's Brain" -> known definitions
    - *initial world:* "start with 20% alive cells at random", "one alive cell in the centre"
-4. **Assemble** a definition. Only documented settings get defaults (grid size, boundary,
-   neighbourhood), and every applied default is reported. **Rules are never invented.**
-5. **Report** unmatched sentences with the closest supported template (`difflib`) instead of
-   guessing.
+4. **Assemble** a definition (`nlp/assemble.py`). A known automaton supplies whatever was not said,
+   and rules given with it replace its own. Only documented settings get defaults (grid size,
+   boundary, neighbourhood), and every applied default is reported at level `info`, never as a
+   warning. **Rules are never invented.** A state called *dead*, *empty* or *off* is the default
+   state; otherwise the first one named is.
+5. **Report** unmatched sentences instead of guessing (`nlp/suggest.py`). An unmatched sentence is
+   an **error**: nothing runs on a half-understood description. A "did you mean" correction
+   (`difflib`) is shown only after trying it: the corrected sentence must be readable. The same
+   trial finds words used as a cell type that are not one. Otherwise the message says why the idea
+   is out of scope (movement, directions, memory, chances) or gives the closest example sentence.
+   Validator messages quote the user's sentence instead of "Rule 1".
 6. **Validate** (section 4) and show the canonical re-generated English for confirmation.
+
+**Result** (`cellab.nlp.parse(text)` returns a `ParseResult`): a `ValidationResult` (automaton,
+issues) plus the text and its **spans** - which characters of the original text were read as what
+(and which were not read), for highlighting. With any error there is no automaton.
+
+**Rules** (`nlp/rules.py`, `nlp/conditions.py`): every clause says that cells of some states change
+or stay, under some condition. "Otherwise" and "all other live cells" are worked out last, as the
+opposite of what was said to stay, so "2 or 3 survive, otherwise it dies" becomes one rule (`not_in
+[2, 3]`). Survival alone creates no death rule, only a warning. When two clauses disagree about a
+count, the first one counts and a warning names the count. "And" and "or" are not mixed in one
+condition, because that has two meanings. A rule sentence has at most 500 characters.
+
+**Decided readings:** a bare number is exact ("3 live neighbours" = exactly 3); a known automaton's
+name can be combined with changes ("Game of Life on a 100 by 100 grid" keeps the rules, changes the
+size).
 
 Testing: a corpus of description -> expected-definition pairs, plus a round-trip property
 (definition -> canonical English -> parse -> same definition).

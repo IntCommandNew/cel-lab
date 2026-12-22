@@ -1,0 +1,81 @@
+"""From a description to an automaton: sentences -> world -> rules -> definition -> validation."""
+
+from __future__ import annotations
+
+import re
+
+from cellab.model import Issue, validate
+from cellab.nlp.assemble import build_definition
+from cellab.nlp.normalize import Sentence, sentences
+from cellab.nlp.result import UNREAD, ParseResult, Span
+from cellab.nlp.rules import read_rules
+from cellab.nlp.suggest import Explainer, out_of_scope
+from cellab.nlp.world import World, read_world
+
+MAX_EXPLAINED_LENGTH = 200  # characters; every trial reads the sentence again
+MAX_EXPLAINED = 10  # unread sentences that get a tried-out suggestion; the rest are only quoted
+
+
+def _explain(world: World, found: list[Sentence], unread: list[Sentence]) -> None:
+    """Report the sentences nothing could read."""
+    names = world.state_names
+    known_types = f"States: {', '.join(names)}.\n" if len(names) > 1 else ""
+
+    for number, sentence in enumerate(unread):
+        world.spans.append(Span(sentence.start, sentence.end, UNREAD))
+        words = world.quote(sentence.start, sentence.end)
+        if len(sentence.text) > MAX_EXPLAINED_LENGTH:
+            world.problem(f'Not understood: "{words[:80]}...". Try splitting it into sentences.')
+            continue
+        if number >= MAX_EXPLAINED:
+            world.problem(f'Not understood: "{words}".')
+            continue
+        # "Otherwise it dies" is only readable after the sentence it continues.
+        at = found.index(sentence)
+        before = world.quote(found[at - 1].start, found[at - 1].end) + ".\n" if at else ""
+
+        def readable(text: str, context: str = known_types + before) -> bool:
+            tried = context + text
+            left = read_rules(read_world(tried, sentences(tried)))[1]
+            return all(s.end <= len(context) for s in left)
+
+        explainer = Explainer(world.text, names, readable)
+        if names:
+            world.problem(explainer.explain(sentence))
+        elif fixed := explainer.correction(sentence):
+            world.problem(f'Not understood: "{words}". Did you mean "{fixed}"?')
+        elif reason := out_of_scope(sentence):
+            world.problem(f'Not understood: "{words}". {reason}.')
+        # Without cell types no rule can be read: that is the problem to report, once.
+
+
+def _in_the_users_words(issues: list[Issue], sources: list[str]) -> list[Issue]:
+    """The validator speaks of "Rule 1" and JSON fields; the user wrote sentences."""
+    result = []
+    for issue in issues:
+        message = issue.message
+        if match := re.match(r"rules\[(\d+)\]", issue.path):
+            index = int(match[1])
+            if index < len(sources):
+                message = re.sub(r"^Rule \d+", lambda _, i=index: f'"{sources[i]}"', message)
+        result.append(Issue(issue.level, "", message))
+    return result
+
+
+def parse(text: str) -> ParseResult:
+    found = sentences(text)
+    world = read_world(text, found)
+    rules, unread = read_rules(world)
+    _explain(world, found, unread)
+    definition, notices = build_definition(world, [rule for rule, _ in rules])
+    issues = world.issues + notices
+    automaton = None
+    if definition is not None:
+        checked = validate(definition)
+        automaton = checked.automaton
+        found_wrong = [
+            i for i in checked.issues if not (unread and not rules and i.path == "rules")
+        ]  # "there are no rules" is no news when the rules could not be read
+        issues += _in_the_users_words(found_wrong, [words for _, words in rules])
+    spans = sorted(world.spans, key=lambda s: (s.start, -s.end))
+    return ParseResult(automaton, issues, text, spans)

@@ -1,0 +1,134 @@
+"""Explains a sentence the parser could not read, with something the user can do about it.
+
+A correction is only suggested after trying it: the corrected sentence must be readable. Nothing is
+corrected silently.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Callable
+from difflib import SequenceMatcher, get_close_matches
+
+from cellab.nlp.normalize import Sentence, sentences
+from cellab.nlp.words import NUMBER, state_words
+
+# Sentences the parser reads, for hints; {a} and {b} are two of the user's cell types.
+EXAMPLES = (
+    "{a} cells become {b} if they have exactly 3 {b} neighbours",
+    "{b} cells survive with 2 or 3 {b} neighbours, otherwise they become {a}",
+    "{b} cells always become {a}",
+    "Cells are {a} or {b}",
+    "The grid is 40 by 30",
+    "The edges wrap around",
+    "Cells outside the grid are {a}",
+    "Neighbours are the 8 surrounding cells",
+    "Only the 4 orthogonal neighbours count",
+)
+# Words worth correcting a typo to, besides the state names and the words of the examples.
+_MORE_WORDS = """
+    a all an any at automaton becomes between born by cell comes dies die each eight every
+    fewer four game
+    generation has if is its least less life more most moore neighbour neighbourhood neumann next
+    no of one other row rule same states stay stays survives than the three turns two types unless
+    von when world wraps zero five six seven nine ten twelve twenty
+"""
+_VOCABULARY = frozenset(re.findall(r"[a-z]+", _MORE_WORDS + " ".join(EXAMPLES).lower()))
+
+# What a model of cells that only count neighbours can not do: words -> why.
+_OUT_OF_SCOPE = (
+    (
+        r"moves?|moving|walks?|falls?|falling|jumps?|swaps?|forward|backwards?"
+        r"|turns? (?:left|right)|below|above|downwards?|upwards?",
+        "Cells can not move or tell directions apart: rules can only count the neighbours in "
+        "each state",
+    ),
+    (
+        r"energy|age|ages|hungry|hunger|eats?|reproduces?|remembers?|memory",
+        "A cell has nothing but its state: rules can only count the neighbours in each state",
+    ),
+    (r"probability|chance|randomly|%", "Chances in rules are not supported"),
+)
+
+
+def out_of_scope(sentence: Sentence) -> str | None:
+    """Why the sentence asks for something that is not supported, if it does."""
+    if match := re.search(r"\brule (\d+)\b", sentence.text):
+        if int(match[1]) > 255:
+            return "Elementary rules go from 0 to 255"
+        return "Rule 30 is the only elementary rule supported"
+    for pattern, reason in _OUT_OF_SCOPE:
+        if re.search(rf"(?<![a-z])(?:{pattern})(?![a-z])", sentence.text):
+            return reason
+    return None
+
+
+def _examples(names: list[str]) -> list[str]:
+    a, b = (*names, "dead", "alive")[:2] if len(names) != 1 else (names[0], names[0])
+    filled = (e.format(a=a, b=b) for e in EXAMPLES)
+    return [e[0].upper() + e[1:] for e in filled]
+
+
+def closest_example(text: str, names: list[str]) -> str:
+    """The example sentence that shares the most words, in order, with a normalised sentence."""
+    words = text.split()
+
+    def likeness(example: str) -> float:
+        return SequenceMatcher(None, words, sentences(example)[0].text.split()).ratio()
+
+    return max(_examples(names), key=likeness)
+
+
+class Explainer:
+    """`readable(text)` tells whether a sentence would be understood in this description."""
+
+    def __init__(self, text: str, names: list[str], readable: Callable[[str], bool]) -> None:
+        self.text, self.names, self.readable = text, names, readable
+        self.states = state_words(names)
+        self.vocabulary = sorted({*self.states, *_VOCABULARY})
+
+    def _replaced(self, sentence: Sentence, changes: list[tuple[int, int, str]]) -> str:
+        """The user's sentence with some words (positions in the normalised text) replaced."""
+        result, at = "", sentence.start
+        for start, end, new in changes:
+            a, b = sentence.source(start, end)
+            result += self.text[at:a] + (new.capitalize() if self.text[a].isupper() else new)
+            at = b
+        return " ".join((result + self.text[at : sentence.end]).split())
+
+    def correction(self, sentence: Sentence) -> str | None:
+        """The sentence without its typos, if that makes it readable."""
+        changes = []
+        for match in re.finditer(r"[a-z]{3,}", sentence.text):
+            if match[0] in self.vocabulary:
+                continue
+            if close := get_close_matches(match[0], self.vocabulary, n=1, cutoff=0.7):
+                changes.append((*match.span(), close[0]))
+        attempts = [changes] if len(changes) < 2 else [changes, *([c] for c in changes)]
+        for attempt in attempts:
+            if attempt and self.readable(fixed := self._replaced(sentence, attempt)):
+                return fixed
+        return None
+
+    def unknown_state(self, sentence: Sentence) -> str | None:
+        """A word used as a cell type that is not one: with a real one, the sentence is readable."""
+        if not self.names:
+            return None
+        for match in re.finditer(r"[a-z][a-z0-9_-]*", sentence.text):
+            if match[0] in self.states or re.fullmatch(NUMBER, match[0]):
+                continue
+            if self.readable(self._replaced(sentence, [(*match.span(), self.names[0])])):
+                start, end = sentence.source(*match.span())
+                return self.text[start:end]
+        return None
+
+    def explain(self, sentence: Sentence) -> str:
+        words = " ".join(self.text[sentence.start : sentence.end].split())
+        if fixed := self.correction(sentence):
+            return f'Not understood: "{words}". Did you mean "{fixed}"?'
+        if word := self.unknown_state(sentence):
+            return f'"{word}" in "{words}" is not one of the cell types: {", ".join(self.names)}.'
+        if reason := out_of_scope(sentence):
+            return f'Not understood: "{words}". {reason}.'
+        example = closest_example(sentence.text, self.names)
+        return f'Not understood: "{words}". Try a sentence like "{example}".'

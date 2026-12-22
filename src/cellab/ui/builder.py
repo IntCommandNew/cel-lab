@@ -21,6 +21,7 @@ import re
 
 from cellab.model import Issue
 from cellab.model.definition import ANY_STATE
+from cellab.model.looks import STATE_COLORS, fill_looks
 
 # Wording used in the rules table, in the order offered to the user.
 COMPARISONS = {
@@ -36,9 +37,6 @@ COMPARISONS = {
     "between": "between",
 }
 OP_TO_COMPARISON = {op: label for label, op in COMPARISONS.items() if op}
-# Colours given to new states, in order (stain palette, see docs/DESIGN.md section 11).
-STATE_COLORS = ["#F3F5F8", "#2E2A5C", "#D9467A", "#E8A33A", "#4F9D69", "#8E86C9", "#7A8094"]
-SYMBOLS = ".#*o+x@%&=~^"
 
 STATE_COLUMNS = ("name", "symbol", "color")
 RULE_COLUMNS = ("from", "to", "comparison", "value", "count", "probability")
@@ -168,16 +166,7 @@ def _fill_states(rows: list[dict]) -> list[dict]:
         if all(_blank(row.get(k)) for k in STATE_COLUMNS):
             continue
         states.append({k: _text(row.get(k)) for k in STATE_COLUMNS})
-    used = {s["symbol"] for s in states if s["symbol"]}
-    for i, state in enumerate(states):
-        if not state["symbol"]:
-            candidates = [state["name"][:1]] + list(SYMBOLS)
-            free = next((c for c in candidates if c and c not in used and "!" <= c <= "~"), "")
-            state["symbol"] = free
-            used.add(free)
-        if not state["color"]:
-            state["color"] = STATE_COLORS[i % len(STATE_COLORS)]
-    return states
+    return fill_looks(states)
 
 
 def _rule_from_row(row: dict, number: int) -> tuple[dict, list[Issue]]:
