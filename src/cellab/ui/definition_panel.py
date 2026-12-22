@@ -1,6 +1,6 @@
 """Step 1 of the Lab page (where the automaton comes from) and the Definition / JSON tabs.
 
-Every way of getting a definition (known automaton, form, JSON; later natural language) ends in
+Every way of getting a definition (English text, known automaton, form, JSON) ends in
 the same JSON and the same validator.
 """
 
@@ -11,7 +11,13 @@ import re
 
 import streamlit as st
 
-from cellab.model import Automaton, ValidationResult, to_json, validate_json
+from cellab.model import (
+    Automaton,
+    ValidationResult,
+    automaton_to_dict,
+    to_json,
+    validate_json,
+)
 from cellab.presets import preset_ids, preset_path
 from cellab.ui.build_form import (
     builder_section,
@@ -21,10 +27,11 @@ from cellab.ui.build_form import (
 )
 from cellab.ui.builder import definition_from_form, form_from_definition
 from cellab.ui.components import empty_bench, render_issues
+from cellab.ui.order_slip import order_slip
 from cellab.ui.run_logic import culture_png
 from cellab.ui.specimen import specimen_html
 
-SOURCES = {"preset": "Known automata", "build": "Build", "json": "JSON"}
+SOURCES = {"describe": "Describe", "preset": "Known automata", "build": "Build", "json": "JSON"}
 DEFAULT_PRESET = "game-of-life"
 JSON_PLACEHOLDER = """{
   "name": "My automaton",
@@ -72,6 +79,7 @@ def init_state() -> None:
     ss.setdefault("source_choice", "preset")
     ss.setdefault("preset_choice", DEFAULT_PRESET)
     ss.setdefault("json_draft", "")
+    ss.setdefault("describe_draft", "")
     init_form_state()
 
 
@@ -121,6 +129,11 @@ def _edit_json_in_form() -> None:
     _edit_in_form(json.loads(st.session_state.json_draft))
 
 
+def _edit_as_json(text: str) -> None:
+    _set_json(text)
+    _set_source("json")
+
+
 def _edit_form_as_json() -> None:
     data, _ = definition_from_form(st.session_state.form)
     _set_json(json.dumps(data, indent=2) + "\n")
@@ -168,6 +181,27 @@ def automaton_section() -> ValidationResult | None:
         if source == "build":
             st.space("stretch")
             clear_form_control()
+
+    if source == "describe":
+        result = order_slip()
+        if result is not None and result.ok:
+            definition = automaton_to_dict(result.automaton)
+            _, reason = form_from_definition(definition)
+            with st.container(horizontal=True):
+                st.button(
+                    "Edit in the form",
+                    on_click=_edit_in_form,
+                    args=(definition,),
+                    disabled=reason is not None,
+                    help=reason or "Copy what was read to the form builder to change it.",
+                )
+                st.button(
+                    "Edit as JSON",
+                    on_click=_edit_as_json,
+                    args=(to_json(result.automaton),),
+                    help="Copy what was read to the JSON editor to change it.",
+                )
+        return result
 
     if source == "preset":
         restore("preset_id", "preset_choice")
@@ -245,11 +279,14 @@ def definition_tab(result: ValidationResult | None) -> None:
     if result is None:
         empty_bench(
             "slide",
-            "No definition yet. Pick a known automaton, build one with the form, or paste or "
-            "upload a JSON definition on the left.",
+            "No definition yet. Describe an automaton in English, pick a known one, build one with "
+            "the form, or paste or upload a JSON definition in step 1.",
         )
         return
-    render_issues(result)
+    if current_source() != "describe":  # the order slip shows them, next to the text
+        render_issues(result)
+    elif not result.ok:
+        empty_bench("slide", "Fix the description in step 1, as the messages under it say.")
     if result.ok:
         st.html(_specimen(result.automaton))
 

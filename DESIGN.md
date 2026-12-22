@@ -268,7 +268,7 @@ whose ink arc sweeps round (it stands still with reduced motion).
 - Pages are scripts in `src/cellab/ui/app_pages/`; `app.py` is only the entry point.
 - **Where new features go** (decided now so the layout does not have to change again):
   - Natural-language input (Deliverable 4): a fourth source, **Describe**, first in the
-    Automaton step's source control.
+    Automaton step's source control (done in Sprint 4; Known automata stays the default).
   - Analysis questions: the **Analysis** tab after World in the result tabs, working on the run
     that is shown (done in Sprint 3).
   - Neural-network results (Deliverable 3): an **Experiment** page in the top navigation.
@@ -278,7 +278,7 @@ whose ink arc sweeps round (it stands still with reduced motion).
 ```text
 1 Automaton                           o Grown to generation 50, not saved      [Options]
                                       Generations [#50#] [Run 50 generations] [Continue] [Save run]
-  [Known automata | Build | JSON]     World | Analysis | Definition | JSON
+  [Describe|Known automata|Build|JSON]  World | Analysis | Definition | JSON
   (o)  (o)  ((O))  (o)                +-------------------------------------------+
   Brian's  Forest  Life  Rule 30      | Game of Life  .-----.  Generation 12 of 50|
   ^ petri dishes, Life selected       |               /  +----+ \                 |
@@ -382,6 +382,15 @@ Streamlit's own.
   automata show their space-time triangle. The radio's circle is hidden; the selected dish has an
   accent ring and a bold name; keyboard focus is a 2px accent outline. Being a real radio group,
   it keeps arrow-key navigation, screen-reader names and `AppTest` support.
+- **Order slip** (*Describe*, `ui/order_slip.py`): a lab order form with a tear-off copy, on
+  paper `#FFFEFB` with 2px corners. The user writes on the ruled top half: the text area's lines
+  (`#D5DFEC`) are exactly one line of text apart (1.8rem) and scroll with it; its outline is
+  `#7A8094` (3.9:1). The typed text stays in Atkinson Hyperlegible, because it is a control. Under
+  a dashed perforation (`#9AA6BC`) with a notch at each edge is the lab's copy, tinted like carbon
+  paper (`#EDF2F9`): *How it was read* (cell types with their stain swatches, world, neighbours,
+  rules as a numbered list) and, below a hairline, *Filled in for you*. Muted text on the tint is
+  5.4:1. Errors and warnings are the usual message tags, on the copy. While nothing is written
+  there is no copy, only the examples to start from.
 - **Shelf of dishes** (Saved runs page): the same dish radio, one dish per saved run (newest
   first), showing the run's last generation as a centred square (1D runs: the generations leading
   up to it, time downwards). Under each dish three lines: the automaton's name (body size, bold

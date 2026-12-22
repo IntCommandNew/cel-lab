@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import re
 from collections.abc import Callable
 
 import streamlit as st
@@ -112,6 +113,38 @@ CSS = """
   [data-testid="stNumberInputContainer"], .react-aria-ComboBox > [role="group"]):focus-within {
   border-color: #1F5FA6 !important; border-bottom-width: 2px !important;
   background: rgba(31, 95, 166, 0.04) !important; }
+/* Describe: a lab order slip. The user writes on the ruled sheet; under the perforation (with the
+   notches of a tear-off form) is the lab's copy, tinted like carbon paper: how it was read. */
+.st-key-slip { margin-top: 0.75rem; padding: 1rem 1.1rem 1.1rem; background: #FFFEFB;
+  border-radius: 2px;
+  box-shadow: 0 1px 2px rgba(46, 42, 92, 0.25), 0 0 0 1px rgba(46, 42, 92, 0.08),
+    0 0.8rem 1.4rem -1rem rgba(46, 42, 92, 0.45); }
+textarea[aria-label="Describe the automaton in English"] { padding: 0 0.75rem; font-size: 1rem;
+  line-height: 1.8rem;
+  background: #FFFEFB repeating-linear-gradient(transparent 0 calc(1.8rem - 1px),
+    #D5DFEC calc(1.8rem - 1px) 1.8rem) local; }
+.st-key-slip [data-testid="stTextAreaRootElement"]:not(:focus-within) {
+  border-color: #7A8094 !important; }
+.cl-slip-hint { margin: 0; color: #5C6178; font-size: 0.9rem; }
+.st-key-slip_copy { position: relative; margin: 0.4rem -1.1rem -1.1rem; padding: 1.2rem 1.1rem;
+  width: calc(100% + 2.2rem) !important; max-width: none;
+  background: #EDF2F9; border-top: 2px dashed #9AA6BC;
+  border-radius: 0 0 2px 2px; }
+.st-key-slip_copy::before, .st-key-slip_copy::after { content: ""; position: absolute;
+  top: calc(-0.45rem - 1px); width: 0.45rem; height: 0.9rem; background: #F3F5F8; }
+.st-key-slip_copy::before { left: -1px; border-radius: 0 0.45rem 0.45rem 0; }
+.st-key-slip_copy::after { right: -1px; border-radius: 0.45rem 0 0 0.45rem; }
+.cl-slip-reading h4 { margin: 0 0 0.6rem; padding: 0; font-size: 1.05rem; font-weight: 700; }
+.cl-slip-reading dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1rem;
+  margin: 0; padding: 0; }
+.cl-slip-reading dt { margin: 0; padding: 0; color: #5C6178; font-weight: 400; }
+.cl-slip-reading dd { margin: 0; padding: 0; min-width: 0; overflow-wrap: anywhere; }
+.cl-slip-reading :is(ul, ol) { margin: 0; padding-left: 1.2rem; }
+.cl-slip-reading li { margin: 0 0 0.25rem; padding: 0; font-size: 1rem; }
+.cl-slip-reading .cl-slip-states { display: flex; flex-wrap: wrap; gap: 0.1rem 1rem; padding: 0;
+  list-style: none; }
+.cl-slip-filled { margin-top: 0.9rem; padding-top: 0.8rem; border-top: 1px solid #C9D3E2; }
+.cl-slip-filled h4 { margin-bottom: 0.3rem; }
 /* Saved runs: the automaton chips are typed paper labels, like those on a lab shelf; the
    button that deletes a run from the disk is the error colour, not the accent. */
 .st-key-shelf_kinds button { border-radius: 2px; background: #FFFEFB; border-color: #CFC9B8;
@@ -679,12 +712,21 @@ def swatch(color: str) -> str:
     return f'<span class="cl-swatch" style="background:{html.escape(color)}"></span>'
 
 
+def _plain(text: str) -> str:
+    """Text for a Markdown message: what the user typed is shown, never formatted."""
+    return re.sub(r"([\\`*_\[\]~$<>:#|])", r"\\\1", text)
+
+
 def _issue_lines(issues) -> str:
-    return "\n".join(f"- `{i.path}` {i.message}" if i.path else f"- {i.message}" for i in issues)
+    return "\n".join(
+        f"- `{i.path}` {_plain(i.message)}" if i.path else f"- {_plain(i.message)}" for i in issues
+    )
 
 
-def render_issues(result: ValidationResult) -> None:
+def render_issues(
+    result: ValidationResult, error_title: str = "This definition can't be used yet"
+) -> None:
     if result.errors:
-        st.error(_issue_lines(result.errors), title="This definition can't be used yet")
+        st.error(_issue_lines(result.errors), title=error_title)
     if result.warnings:
         st.warning(_issue_lines(result.warnings), title="Worth checking")
