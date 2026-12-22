@@ -3228,3 +3228,41 @@ yep, do step 6, then push and open the PR
 - **Result:** Step 6: `cellab.nlp.parse` is public, the corpus tests run (39 pass, 8 wait for
   optional features), 4 Sprint 4 items ticked in `docs/PLANNING.md`. Pushed
   `feature/nl-parser-core` and opened a PR into `main`.
+
+### 2026-12-22 20:13 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+merged, check it before doing anything else
+````
+
+- **Result:** Checked the merge of PR #55: `main` (75f78ad) equals the pushed branch, all tests and
+  checks pass on it. Local `main` updated, merged local branch deleted. No code changed.
+
+### 2026-12-22 20:17 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yep, start on the describe screen in a new branch
+````
+
+- **Result:** Branch `feature/describe-source`: the *Describe* source in step 1 of the Lab, drawn as
+  a lab order slip (`ui/order_slip.py`): text, examples, how it was read, what was filled in,
+  errors with suggestions, edit in the form or as JSON. 9 GUI tests; `DESIGN.md`,
+  `docs/DESIGN.md`, `docs/PLANNING.md` and `README.md` updated. Not pushed yet.
+
+### 2026-12-22 20:35 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yep, commit, push and open the pr
+````
+
+- **Result:** Committed the *Describe* source, pushed `feature/describe-source` and opened a pull
+  request into `main`.

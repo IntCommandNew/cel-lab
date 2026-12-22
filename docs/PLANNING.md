@@ -188,7 +188,7 @@ the quality of the parser is what counts.
 - [x] Error reporting with "did you mean" suggestions; reported defaults; no invented rules
 - [x] Test corpus: >= 3 phrasings for each supported automaton + ambiguous/unsupported cases
       (`examples/automata/*.txt`)
-- [ ] GUI: *Describe* source in step 1 - text -> interpretation -> errors/warnings -> confirm/edit
+- [x] GUI: *Describe* source in step 1 - text -> interpretation -> errors/warnings -> confirm/edit
       -> simulate
 
 *Should have by L13 (may slip to the release week):*

@@ -390,8 +390,8 @@ an upright, unjoined print handwriting, so it stays easy to read.
 
 1 Automaton                        o Grown to generation 50, not saved              [Options]
                                    Generations [#50#] [Run 50 generations] [Continue] [Save run]
-  [Known automata | Build | JSON]  [ World | Analysis | Definition | JSON ]
-  petri dishes / form / JSON       +--------------------------------------+
+  [Describe|Known|Build|JSON]      [ World | Analysis | Definition | JSON ]
+  slip / dishes / form / JSON      +--------------------------------------+
 2 Initial world                    | Game of Life    Generation 12 of 50  |
   [Random|Centre cell|Text|Draw]   |   EYEPIECE: dark body, round lit     |
   shares and seed / state / text   |   field, THE GRID inside as a slide  |
@@ -405,8 +405,8 @@ an upright, unjoined print handwriting, so it stays easy to read.
 - **Shell** (UI restructure, Sprint 3): a top navigation with the logo (a petri dish with a
   glider in it, and the wordmark, `static/logo.svg`, made by `tools/make_logo.py`) and one page
   per area. *Lab* is the default page; *Saved runs* lists stored runs. Later areas get their
-  place without another restructure: natural-language input becomes a *Describe* source in
-  step 1. The analysis questions are the *Analysis* tab after *World* (Sprint 3).
+  place without another restructure: natural-language input is the *Describe* source in
+  step 1 (Sprint 4). The analysis questions are the *Analysis* tab after *World* (Sprint 3).
 - **Experiment page** (D3): the trained network against the simulation. Choose one of the six
   dataset automata and *n* (one model per *n* = 1, 2, 4 ... 64); a random world drawn like the
   training data (or the same world *t* generations later) is shown in four pictures in a row:
@@ -428,6 +428,17 @@ an upright, unjoined print handwriting, so it stays easy to read.
   sits next to its result and above the fold, then shows the result; the grid is its hero and is
   limited to the window height so the playback controls, counts and chart stay in view at
   1440 x 900.
+- **Describe** (`ui/order_slip.py`) reads an automaton from English text (section 9;
+  `cellab.nlp.parse`). The text is read when the user leaves the field, presses Ctrl+Enter or
+  *Read the description*; while it is blank, three examples can be put in it with one click. Under
+  the text, *How it was read* says what was understood in the program's own words (the same
+  sentences as the Definition tab, not the user's), so a misreading is visible before anything
+  runs, and *Filled in for you* lists every value the text did not give. A sentence that was not
+  understood is an error, shown there with a suggestion, and the description is not used until it
+  is fixed. The user's words in messages are shown as typed, never as Markdown. A valid
+  description runs like any other automaton; *Edit in the form* and *Edit as JSON* copy what was
+  read (the text itself is kept and does not follow those edits). The text survives switching the
+  source or the page.
 - **Known automata** are picked from a row of **petri dishes** (a `st.radio` styled with CSS, so
   arrow keys, screen readers and `AppTest` work as for any radio group). Each dish shows the
   automaton's own culture: it is run from its default world and a square patch of the generation
@@ -530,9 +541,9 @@ an upright, unjoined print handwriting, so it stays easy to read.
   Before a run, or when the settings no
   longer match the run, the tab says what to do instead of showing old answers. Errors (an empty
   pattern, an unknown symbol, a limit too high) appear next to the inputs and add nothing.
-- Every source of a definition (known automaton, form, JSON, later natural language) produces the
-  same JSON and goes through the same validator. Errors and warnings name the field and say how to
-  fix it; warnings never block.
+- Every source of a definition (English text, known automaton, form, JSON) produces the same JSON
+  and goes through the same validator. Errors and warnings name the field and say how to fix it;
+  warnings never block.
 - **Form builder** (*Build*): name, grid size, a states table (name, one-character symbol, colour),
   default state, edges, neighbourhood and a rules table that reads like a sentence: *cell in
   state* / *becomes* / *when it has* (always, exactly, at least, one of, between, ...) /

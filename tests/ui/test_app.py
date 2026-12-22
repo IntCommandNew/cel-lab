@@ -9,7 +9,9 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
+from cellab.nlp import parse
 from cellab.presets import preset_ids, preset_path
+from cellab.ui.order_slip import EXAMPLES
 
 APP = Path(__file__).resolve().parents[2] / "src" / "cellab" / "ui" / "app.py"
 
@@ -212,6 +214,91 @@ def test_chosen_known_automaton_survives_switching_away(app):
     source(app).set_value("preset").run()
     assert app.radio(key="preset_id").value == "forest-fire"
     assert "Forest Fire" in specimen_names(app)
+
+
+# --- describe -------------------------------------------------------------------------------
+
+
+def describe(at, text):
+    source(at).set_value("describe").run()
+    at.text_area(key="describe_text").input(text).run()
+    assert not at.exception
+    return at
+
+
+def slip_reading(at) -> str:
+    """The lab's copy on the order slip, or "" when nothing could be read."""
+    return next((h.value for h in at.get("html") if 'class="cl-slip-reading"' in h.value), "")
+
+
+def test_describe_is_offered_first_and_starts_blank(app):
+    assert source(app).options[0] == "Describe"
+    source(app).set_value("describe").run()
+    assert not app.exception and not app.error
+    assert "start from one of these" in texts(app)
+    assert "No definition yet. Describe an automaton in English" in texts(app)
+    assert slip_reading(app) == ""
+
+
+@pytest.mark.parametrize("name", EXAMPLES)
+def test_describe_examples_are_read_without_messages(app, name):
+    result = parse(EXAMPLES[name])
+    assert result.ok and not result.warnings
+    source(app).set_value("describe").run()
+    button(app, name).click().run()
+    assert app.text_area(key="describe_text").value == EXAMPLES[name]
+    assert not app.exception and not app.error and not app.warning
+    assert "How it was read" in slip_reading(app)
+    assert not run_button(app).disabled
+
+
+def test_describe_says_how_the_text_was_read_and_what_was_filled_in(app):
+    describe(app, "Cells are dead or alive.\nDead cells with 3 alive neighbours become alive.")
+    reading, filled = slip_reading(app).split("Filled in for you")
+    assert "A dead cell becomes alive if it has exactly 3 alive neighbours." in reading
+    assert "surrounding cells" in filled
+
+
+def test_describe_errors_are_on_the_slip_once_and_block_running(app):
+    describe(app, "Cells are dead or alive.\nA dead cell becomes *burning* somehow.")
+    assert len(app.error) == 1
+    assert r"becomes \*burning\* somehow" in app.error[0].value  # shown as typed, not formatted
+    assert slip_reading(app) == ""
+    assert "Fix the description in step 1" in texts(app)
+    assert not [b for b in app.button if b.label.startswith("Run ") and not b.disabled]
+
+
+def test_described_automaton_runs(app):
+    describe(app, EXAMPLES["Forest fire"])
+    run_button(app).click().run()
+    assert not app.exception
+    assert app.session_state["run"].last_generation == 50
+
+
+def test_description_survives_switching_source_and_page(app, streamlit_warnings):
+    text = EXAMPLES["Forest fire"]
+    describe(app, text)
+    source(app).set_value("preset").run()
+    source(app).set_value("describe").run()
+    assert app.text_area(key="describe_text").value == text
+    app.switch_page("app_pages/saved_runs.py").run()
+    app.switch_page("app_pages/lab.py").run()
+    assert not app.exception
+    assert app.text_area(key="describe_text").value == text
+    assert streamlit_warnings == []
+
+
+def test_description_can_be_edited_in_the_form_or_as_json(app, streamlit_warnings):
+    describe(app, EXAMPLES["Rock, paper, scissors"])
+    button(app, "Edit in the form").click().run()
+    assert source(app).value == "build"
+    assert app.number_input(key="f_width").value == 60
+    source(app).set_value("describe").run()
+    button(app, "Edit as JSON").click().run()
+    assert source(app).value == "json"
+    states = json.loads(app.text_area(key="json_text").value)["states"]
+    assert [s["name"] for s in states] == ["rock", "paper", "scissors"]
+    assert not app.exception and streamlit_warnings == []
 
 
 # --- form builder ---------------------------------------------------------------------------

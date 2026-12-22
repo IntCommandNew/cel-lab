@@ -17,9 +17,10 @@ The GUI is a small laboratory: each part of it is a lab object used for what it 
 lab. The world is seen through a **microscope eyepiece** (playback knobs on its base, a **chart
 recorder** under it), known automata and saved runs are **petri dishes** with their own cultures,
 analysis answers are written in a **lab notebook**, a definition is a **specimen slide** with its
-**catalogue card**, new automata are written on a **protocol** on a clipboard, and the JSON is a
-**printout**. The *Experiment* page sets the Deliverable 3 network's one-step prediction next to
-the simulation, with its mistakes marked. The design system is [DESIGN.md](DESIGN.md).
+**catalogue card**, new automata are described in English on an **order slip** or filled in on a
+**protocol** on a clipboard, and the JSON is a **printout**. The *Experiment* page sets the
+Deliverable 3 network's one-step prediction next to the simulation, with its mistakes marked. The
+design system is [DESIGN.md](DESIGN.md).
 
 ![The Lab: Game of Life in the eyepiece, the playback knobs and the chart recorder](docs/screenshots/lab-world.png)
 
