@@ -8,29 +8,31 @@ on in `rest`, for the rule templates or to be reported as unread.
 
 from __future__ import annotations
 
-import json
 import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 
 from cellab.model import Issue, Neighborhood
+from cellab.nlp.families import (
+    SHORTHANDS,
+    Facts,
+    Known,
+    known_definition,
+    known_family,
+    member,
+)
 from cellab.nlp.normalize import Sentence
-from cellab.nlp.result import Span
+from cellab.nlp.result import PROBLEM, Span
 from cellab.nlp.words import NUMBER, read_number, state_words
-from cellab.presets import preset_path
 
 # --- Pieces of patterns ---------------------------------------------------------------------
 
 N = NUMBER
-# Names of known automata -> preset id.
+# Names of known automata -> preset id; shorthands for families of them are in families.py.
 KNOWN = {
     r"(?:conway's )?game of life": "game-of-life",
     r"brian's brain": "brians-brain",
-    r"(?:wolfram's |elementary )?(?:cellular automaton )?rule 30\b": "rule-30",
     r"crystal growth": "crystal-growth",
-    r"cyclic (?:cellular )?automaton with (?:4|four) states": "cyclic-4",
-    r"(?:4|four)[- ]state cyclic (?:cellular )?automaton": "cyclic-4",
-    r"cyclic \((?:4|four) states\)": "cyclic-4",
     r"forest fire": "forest-fire",
     r"sir (?:epidemic|model)": "sir-epidemic",
     r"voter model": "voter",
@@ -89,20 +91,28 @@ _FILLER_WORDS = """
     every all cell cells cell's grid world board map matrix lattice row universe forest there use
     uses using look looks see sees consider considers neighbour neighbours neighbourhood count
     counts as only just automaton automata cellular elementary simulate run model size by both
-    edge edges border borders boundary following called named
+    edge edges end ends border borders boundary following called named vote votes
 """
 _FILLER = frozenset(_FILLER_WORDS.split())
 _HEADINGS = {"rules", "the rules", "the rules are", "rules are", "transition rules"}
-
-
-Facts = dict[str, object]  # World field -> value
+# Giving the automaton a name; what it is called keeps the user's capitals.
+_NAMING = re.compile(
+    r"(?:(?:please )?(?:call|name) (?:(?:the|this) automaton|it|this)"
+    r"|(?:(?:the|this) automaton|it|this) is (?:called|named)"
+    r"|(?:(?:the|its) )?name(?: is|:)) (?P<name>.+)"
+)
+MAX_NAME = 60  # characters
 
 
 @dataclass
 class World:
     """What a description says about the world; None = not said."""
 
-    known: str | None = None  # preset id
+    name: str | None = None
+    known: Known | None = None
+    shorthand: bool | None = None  # `known` comes from a rule notation: the states may be renamed
+    cyclic: bool | None = None  # a cyclic automaton, its number of states not said with it
+    threshold: int | None = None  # of a cyclic automaton
     states: list[str] | None = None
     width: int | None = None
     height: int | None = None
@@ -112,6 +122,7 @@ class World:
     radius: int | None = None
     issues: list[Issue] = field(default_factory=list)
     spans: list[Span] = field(default_factory=list)
+    refused: bool = False  # a known automaton was asked for that does not exist
     rest: list[Sentence] = field(default_factory=list)  # sentences that say something else
     text: str = ""
     said: dict[str, str] = field(default_factory=dict)  # field above -> the words that set it
@@ -122,6 +133,7 @@ class World:
         clash = [k for k, value in facts.items() if getattr(self, k) not in (None, value)]
         if clash:
             self.problem(f'"{words}" contradicts "{self.said[clash[0]]}".')
+            self.spans.append(Span(start, end, PROBLEM))
             return
         for name, value in facts.items():
             setattr(self, name, value)
@@ -149,10 +161,6 @@ class World:
         if self.states is None and self.known:
             return [s["name"] for s in known_definition(self.known)["states"]]
         return self.states or []
-
-
-def known_definition(preset_id: str) -> dict:
-    return json.loads(preset_path(preset_id).read_text(encoding="utf-8"))
 
 
 # --- Phrases --------------------------------------------------------------------------------
@@ -199,6 +207,13 @@ def _phrases(words: dict[str, str]) -> list[_Phrase]:
     found: list[_Phrase] = []
     for pattern, preset_id in KNOWN.items():
         add("known", rf"\b{pattern}", {"known": preset_id})
+    for pattern, read in SHORTHANDS:
+        add("known", pattern, read)
+    add(
+        "threshold",
+        rf"\bthreshold(?: of| is|:)? (?P<n>{N})",
+        lambda m: {"threshold": read_number(m["n"])},
+    )
     if words:
         names = "|".join(re.escape(w) for w in sorted(words, key=len, reverse=True))
         state = rf"(?P<state>{names})(?![\w-])"
@@ -288,9 +303,19 @@ class _Reader:
 
     def declarations(self, sentence: Sentence) -> None:
         """States and known automata come first: the other phrases depend on the state names."""
+        left = sentence.text
         for pattern, preset_id in KNOWN.items():
-            if match := re.search(rf"\b{pattern}", sentence.text):
+            if match := re.search(rf"\b{pattern}", left):
+                left = left[: match.start()] + "|" * len(match[0]) + left[match.end() :]
                 self.world.tell({"known": preset_id}, *sentence.source(*match.span()))
+        for pattern, read in SHORTHANDS:
+            if match := re.search(pattern, left):
+                facts = read(match)
+                if isinstance(facts, str):  # reported when the sentence is read
+                    self.world.refused = True
+                else:
+                    self.world.tell(facts, *sentence.source(*match.span()))
+                break
         for pattern in STATES:
             match = pattern.search(sentence.text)
             if match is None:
@@ -307,6 +332,34 @@ class _Reader:
                 names = self.world.states  # the same ones in another order
             self.world.tell({"states": names}, *where)
             return
+
+    def name(self, sentence: Sentence) -> bool:
+        """Read "Call it Night sky"; the words of the name mean nothing else."""
+        match = _NAMING.fullmatch(sentence.text)
+        if match is None or len(match["name"]) > MAX_NAME:
+            return False
+        start, end = sentence.source(*match.span("name"))
+        name = self.world.quote(start, end).strip("\"'\u201c\u201d\u2018\u2019 ")
+        if not name:
+            return False
+        self.world.tell({"name": name}, *sentence.source(0, len(sentence.text)))
+        self.world.spans.append(Span(start, end, "name", name))
+        return True
+
+    def finish_declarations(self) -> None:
+        """A cyclic automaton without a number has the states that are declared."""
+        world = self.world
+        if not world.cyclic or world.known or world.refused:
+            return
+        if world.states:
+            world.known, world.shorthand = member("cyclic", len(world.states)), True
+            world.said["known"] = world.said["cyclic"]
+        else:
+            world.refused = True
+            world.problem(
+                f'"{world.said["cyclic"]}": how many states? Write, for example, "cyclic automaton '
+                'with 4 states".'
+            )
 
     def read(self, sentence: Sentence, phrases: Iterable[_Phrase]) -> None:
         left = sentence.text
@@ -328,6 +381,7 @@ class _Reader:
             facts = phrase.read(match)
             if isinstance(facts, str):
                 self.world.problem(f'"{self.world.quote(start, end)}": {facts}.')
+                self.world.spans.append(Span(start, end, PROBLEM))
                 continue
             self.world.tell(facts, start, end)
             self.world.spans.append(Span(start, end, phrase.kind))
@@ -336,8 +390,10 @@ class _Reader:
 def read_world(text: str, found: list[Sentence]) -> World:
     """Read what the sentences of `text` say about the world."""
     reader = _Reader(text)
+    found = [sentence for sentence in found if not reader.name(sentence)]
     for sentence in found:
         reader.declarations(sentence)
+    reader.finish_declarations()
     phrases = _phrases(state_words(reader.world.state_names))
     for sentence in found:
         reader.read(sentence, phrases)
@@ -347,5 +403,9 @@ def read_world(text: str, found: list[Sentence]) -> World:
             f'"{world.said["outside"]}" contradicts "{world.said["wrap"]}": a grid that wraps '
             "has no outside."
         )
+    family = known_family(world.known) if world.known else None
+    is_cyclic = family is not None and family.kind == "cyclic"
+    if world.threshold is not None and not world.refused and not is_cyclic:
+        world.problem(f'"{world.said["threshold"]}": only cyclic automata have a threshold.')
     world.spans.sort(key=lambda s: s.start)
     return world

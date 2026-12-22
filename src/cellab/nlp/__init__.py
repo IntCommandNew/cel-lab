@@ -5,10 +5,10 @@ there is none. What it must understand is in examples/automata (tests/nlp/test_c
 """
 
 from cellab.nlp.parser import parse
-from cellab.nlp.result import UNREAD, ParseResult, Span
+from cellab.nlp.result import PROBLEM, UNREAD, ParseResult, Span
 
 # Optional features that work; corpus descriptions marked "needs: ..." are tested once theirs is
 # listed (see examples/automata/README.md for the names).
-FEATURES: frozenset[str] = frozenset()
+FEATURES: frozenset[str] = frozenset({"shorthand"})
 
-__all__ = ["FEATURES", "UNREAD", "ParseResult", "Span", "parse"]
+__all__ = ["FEATURES", "PROBLEM", "UNREAD", "ParseResult", "Span", "parse"]

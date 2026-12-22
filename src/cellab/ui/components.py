@@ -134,7 +134,27 @@ textarea[aria-label="Describe the automaton in English"] { padding: 0 0.75rem; f
   top: calc(-0.45rem - 1px); width: 0.45rem; height: 0.9rem; background: #F3F5F8; }
 .st-key-slip_copy::before { left: -1px; border-radius: 0 0.45rem 0.45rem 0; }
 .st-key-slip_copy::after { right: -1px; border-radius: 0.45rem 0 0 0.45rem; }
-.cl-slip-reading h4 { margin: 0 0 0.6rem; padding: 0; font-size: 1.05rem; font-weight: 700; }
+/* The text as the lab marked it: a tint and an underline style per kind, never colour alone. */
+.cl-slip-marked p { margin: 0; max-height: 15rem; overflow-y: auto; white-space: pre-wrap;
+  overflow-wrap: anywhere; line-height: 1.75; font-size: 1rem; }
+.cl-slip-marked p:focus-visible { outline: 2px solid #1F5FA6; outline-offset: 3px; }
+.cl-slip-marked mark { padding: 0.05em 0.1em; color: inherit; border-radius: 1px;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  text-decoration: underline 2px; text-underline-offset: 0.25em; text-decoration-skip-ink: none; }
+.cl-slip-marked .cl-mark-fix { background: #FBDDE1; text-decoration: underline wavy #B3263A 1.5px; }
+.cl-slip-marked .cl-mark-known { background: #FFFFFF; text-decoration: underline double #2E2A5C; }
+.cl-slip-marked .cl-mark-states { background: #F8DEE8; text-decoration-color: #B23A63; }
+.cl-slip-marked .cl-mark-world { background: #D9EBDD;
+  text-decoration: underline dotted #3F7F55 2px; }
+.cl-slip-marked .cl-mark-rule { background: #DAD8EF; text-decoration: underline #6A63AE 1px; }
+.cl-slip-marked .cl-mark-when { background: #F9E5BE;
+  text-decoration: underline dashed #96660C 1.5px; }
+.cl-slip-marked ul { display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; margin: 0.7rem 0 0;
+  padding: 0; list-style: none; }
+.cl-slip-marked li { margin: 0; padding: 0; font-size: 0.875rem; }
+.cl-slip-marked li:last-child { color: #5C6178; }
+:is(.cl-slip-marked, .cl-slip-reading) h4 { margin: 0 0 0.6rem; padding: 0;
+  font-size: 1.05rem; font-weight: 700; }
 .cl-slip-reading dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1rem;
   margin: 0; padding: 0; }
 .cl-slip-reading dt { margin: 0; padding: 0; color: #5C6178; font-weight: 400; }

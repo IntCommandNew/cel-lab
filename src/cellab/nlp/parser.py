@@ -76,6 +76,10 @@ def parse(text: str) -> ParseResult:
         found_wrong = [
             i for i in checked.issues if not (unread and not rules and i.path == "rules")
         ]  # "there are no rules" is no news when the rules could not be read
-        issues += _in_the_users_words(found_wrong, [words for _, words in rules])
+        sources = [words for _, words in rules]
+        if world.known and not rules:  # its rules come from the words that named it
+            source = world.said.get("threshold", world.said["known"])
+            sources = [source] * len(definition["rules"])
+        issues += _in_the_users_words(found_wrong, sources)
     spans = sorted(world.spans, key=lambda s: (s.start, -s.end))
     return ParseResult(automaton, issues, text, spans)

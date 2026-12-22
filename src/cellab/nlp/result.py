@@ -18,6 +18,7 @@ class Span:
 
 
 UNREAD = "unread"  # kind of a span no template matched
+PROBLEM = "problem"  # kind of a span that was matched but makes no sense or contradicts another
 
 
 @dataclass

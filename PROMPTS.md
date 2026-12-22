@@ -3266,3 +3266,42 @@ yep, commit, push and open the pr
 
 - **Result:** Committed the *Describe* source, pushed `feature/describe-source` and opened a pull
   request into `main`.
+
+### 2026-12-22 20:36 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+merged, check main and start on the shorthands branch
+````
+
+- **Result:** `main` (2855ee4) equals the merged branch and passes all checks. On
+  `feature/rule-shorthands`: rule strings, elementary rules 0-255, cyclic automata, "majority",
+  "the next state" and "Call it ..." (`nlp/families.py`, `nlp/every_state.py`), with tests and docs.
+  Highlighting is still to do.
+
+### 2026-12-22 21:00 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yep, commit it and start on the highlighting
+````
+
+- **Result:** Committed the shorthands. Highlighting: the slip repeats the text with every phrase
+  marked by what it was read as, contradictions and unread sentences as "to fix"
+  (`ui/order_slip.py`, `PROBLEM` spans in the parser), with a legend, tests and docs.
+
+### 2026-12-22 21:02 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yep, commit, push and open the pr
+````
+
+- **Result:** Committed the highlighting, pushed `feature/rule-shorthands` and opened a pull request
+  into `main`.
