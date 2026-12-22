@@ -2916,3 +2916,89 @@ yes. delete them and get this new code to GitHub.
 
 - **Result:** Deleted the git-ignored `data/demo-runs/` (6 runs). Pushed `feature/more-automata` and
   opened a PR into `main` (new presets, SIR, Cyclic name, Q/A classifier dropped).
+
+### 2026-12-10 23:53 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+merged. close the app and update the handoff
+````
+
+- **Result:** Confirmed #52 merged, synced `main` (7e38ab1), deleted the local branch, stopped the
+  app, rewrote the handoff memory (D3 done; next: presentation, NL parser, probabilistic rules).
+  No repository files changed except this log.
+
+### 2026-12-11 10:08 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+read the handoff and start the application.
+````
+
+- **Result:** Read the handoff memory; `main` is in sync with origin (7e38ab1). Started the app
+  (`streamlit run src/cellab/ui/app.py`) at <http://localhost:8501>. No repository files changed.
+
+### 2026-12-11 10:18 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+c:\Main\LinesOfCode\cel-lab\experiments\nn\train_game_of_life.ipynb analyze the overall template of the training ipynb, and explain in detail what is happening cell by cell
+````
+
+- **Result:** Explained `train_game_of_life.ipynb` cell by cell (config, dataset checks, dilated
+  residual CNN, training/eval loop, per-horizon experiment + saving, output checks). The 6
+  notebooks share this template. Noted: every n ran all 10 epochs. No files changed.
+
+### 2026-12-11 10:25 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+explain to me the overall dataset generation and usage
+````
+
+- **Result:** Explained the D3 dataset pipeline: `make_dataset.py` (seeded runs, per-run splits,
+  cycle labels, files), `cellab_dataset.py` (load/pairs/one_hot/patches), `baselines.py`, the
+  training notebooks, `evaluate_cnn.py`/`report.py` and the app's Experiment page. No files changed.
+
+### 2026-12-11 10:58 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+stop the application
+````
+
+- **Result:** Stopped the Streamlit app (port 8501). No files changed.
+
+### 2026-12-22 17:37 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+remove the protection on GitHub so that every teammate can self merge their own PRs again, but keep all the other rules for protection.
+````
+
+- **Result:** Ruleset "Protect main": required approvals 1 -> 0, code-owner review, last-push
+  approval and extra approval for unattributed changes turned off; PR-only, no force push/deletion,
+  resolved conversations and admin bypass kept. Updated AGENTS.md and CODEOWNERS (uncommitted).
+
+### 2026-12-22 17:40 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yes, commit it on a docs branch and open the PR
+````
+
+- **Result:** *pending - the assistant fills this in at the end of the turn*
