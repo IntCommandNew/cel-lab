@@ -3160,3 +3160,16 @@ all 3 sound good. continue with step 1
 - **Result:** Step 1 of the parser core on `feature/nl-parser-core`: `info` issue level and
   `notices`, `nlp/result.py` (`ParseResult`, `Span`; any error means no automaton), tests, the
   three agreed readings in `docs/DESIGN.md`. `parse` not exported yet. Committed, not pushed.
+
+### 2026-12-22 18:38 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yep, go ahead with the normaliser
+````
+
+- **Result:** Step 2 of the parser core: `nlp/normalize.py` (sentences, unified wording, positions
+  in the original text) and `nlp/words.py` (number words, state synonyms), with tests; section 9 of
+  `docs/DESIGN.md` updated. Number words stay words, templates read them. Committed, not pushed.

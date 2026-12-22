@@ -244,10 +244,13 @@ files): any other content makes it refuse, so a wrong path never deletes other d
 
 Users write ordinary English sentences from a documented, growing set of supported patterns.
 
-1. **Normalise** - lowercase, unify punctuation, number words -> digits ("three" -> 3),
-   British/American spellings, verb synonyms ("turns into", "changes to", "will be" -> *becomes*),
-   state-name synonyms ("live", "living" -> *alive*) derived from the declared states.
-2. **Split** into sentences/clauses.
+1. **Split** into sentences, clauses after ";" and list items (`nlp/normalize.py`). A new line that
+   starts with a capital is a new sentence; otherwise it is the wrapped rest of the previous one.
+2. **Normalise** each one - lowercase, unify punctuation, British/American spellings, verb synonyms
+   ("turns into", "changes to" -> *becomes*). Every character remembers its place in the original
+   text. The vocabulary is in `nlp/words.py`: number words ("three" = 3) are read by the templates,
+   not replaced, because they can be state names; state synonyms ("live", "living" = *alive*) are
+   derived from the declared states, and a word that could mean two of them means neither.
 3. **Match templates** - an ordered list of regexes with named groups, grouped by family:
    - *world:* "the grid is 40 by 30", "edges wrap around", "cells outside the grid are dead"
    - *states:* "cells can be dead or alive", "there are three cell types: off, firing and dying"
