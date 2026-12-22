@@ -271,8 +271,12 @@ Users write ordinary English sentences from a documented, growing set of support
    boundary, neighbourhood), and every applied default is reported at level `info`, never as a
    warning. **Rules are never invented.** A state called *dead*, *empty* or *off* is the default
    state; otherwise the first one named is.
-5. **Report** unmatched sentences with the closest supported template (`difflib`) instead of
-   guessing. An unmatched sentence is an **error**: nothing runs on a half-understood description.
+5. **Report** unmatched sentences instead of guessing (`nlp/suggest.py`). An unmatched sentence is
+   an **error**: nothing runs on a half-understood description. A "did you mean" correction
+   (`difflib`) is shown only after trying it: the corrected sentence must be readable. The same
+   trial finds words used as a cell type that are not one. Otherwise the message says why the idea
+   is out of scope (movement, directions, memory, chances) or gives the closest example sentence.
+   Validator messages quote the user's sentence instead of "Rule 1".
 6. **Validate** (section 4) and show the canonical re-generated English for confirmation.
 
 **Result** (`cellab.nlp.ParseResult`): a `ValidationResult` (automaton, issues) plus the text and its

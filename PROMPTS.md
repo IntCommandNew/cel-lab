@@ -3201,3 +3201,17 @@ yep, both sound good, go ahead with the rules
   `nlp/parser.py` (`parse`, not exported yet), with tests. All 26 corpus descriptions that need no
   optional feature match their preset. *dead* / *empty* / *off* is now the default state; own rules
   replace those of a known automaton. Committed, not pushed.
+
+### 2026-12-22 19:08 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yep, go ahead with step 5 and the lives warning
+````
+
+- **Result:** Step 5 of the parser core: `nlp/suggest.py` (tried-out "did you mean", unknown cell
+  types, out-of-scope reasons, closest example), a question for "adjacent cells", validator messages
+  quoting the user, the "lives" warning; tests; one wrong comment in `unsupported.txt` fixed.
+  Committed, not pushed.

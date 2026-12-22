@@ -263,6 +263,11 @@ def _phrases(words: dict[str, str]) -> list[_Phrase]:
     add("neighbours", r"\ball surrounding cells\b", {"neighbourhood": "moore"})
     add(
         "neighbours",
+        r"\b(?:adjacent|neighbouring|nearby|touching) (?:cells?|ones?)\b",
+        lambda m: 'is that "the 8 surrounding cells" or "the 4 orthogonal cells"? Write one',
+    )
+    add(
+        "neighbours",
         rf"\bradius (?:of )?(?P<n>{N})|\bwithin (?:a )?distance (?:of )?(?P<m>{N})",
         lambda m: {"radius": read_number(m["n"] or m["m"])},
     )

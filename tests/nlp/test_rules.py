@@ -183,6 +183,15 @@ def test_clear_rules_give_no_warnings(text):
     assert result.ok and len(result.automaton.rules) == 1 and result.warnings == []
 
 
+def test_lives_can_mean_survives():
+    result = parse(LIFE + "A cell lives if it has 2 or 3 live neighbours, otherwise it dies.")
+    assert result.ok and len(result.warnings) == 1
+    assert "also brings dead cells to life" in str(result.warnings[0])
+    for clear in ("A live cell lives", "A cell survives", "A dead cell comes to life"):
+        text = LIFE + clear + " with 2 or 3 live neighbours, otherwise it dies."
+        assert not any("brings" in str(i) for i in parse(text).warnings)
+
+
 def test_two_different_otherwise():
     text = "A firing cell with 1 firing neighbour stays firing. All other firing cells become off. "
     result = parse(BRAIN + text + "All other firing cells become dying.")

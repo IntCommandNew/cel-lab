@@ -193,6 +193,13 @@ class RuleReader:
             if target is None:
                 self.world.problem(f'"{words}" needs a cell type called {word}.')
                 return spans
+            others = [s for s in states if s != target]
+            if general and others and match["verb"] in ("live", "lives") and not other:
+                self.world.problem(
+                    f'"{words}" also brings {" and ".join(others)} cells to life. If only {target} '
+                    f'cells should stay {target}, write "survives".',
+                    "warning",
+                )
         elif general and match["keep"].startswith(("surviv", "live")) and "alive" in self.words:
             states = [self.words["alive"]]
         explicit = not (general and (match["to"] or match["verb"]))
@@ -202,9 +209,10 @@ class RuleReader:
 
     # --- From events to rules ---------------------------------------------------------------
 
-    def rules(self) -> list[dict]:
-        """The ordered rules; the first one that applies to a cell decides."""
-        rules: list[dict] = []
+    def rules(self, complete: bool = True) -> list[tuple[dict, str]]:
+        """The ordered rules, each with the words it comes from; the first one that applies to a
+        cell decides. Nothing is called missing when some sentence was not read (`complete`)."""
+        rules: list[tuple[dict, str]] = []
         for event in [e for e in self.events if not e.other]:
             self._add(rules, event, self._stays_before(event))
         for state in self.names:
@@ -215,7 +223,9 @@ class RuleReader:
             stays = [e for e in of_state if not e.other and e.to == state and e.when != "always"]
             if others:
                 self._add(rules, others[0], [e.when for e in stays])
-            elif any(e.explicit for e in stays) and all(e.to == state for e in of_state):
+            elif (
+                complete and any(e.explicit for e in stays) and all(e.to == state for e in of_state)
+            ):
                 self.world.problem(
                     f'"{stays[0].words}": nothing says what happens to other {state} cells, so '
                     f'they stay {state} too. You can add "otherwise it ...".',
@@ -253,7 +263,7 @@ class RuleReader:
                 stays.append(earlier.when)
         return stays
 
-    def _add(self, rules: list[dict], event: _Event, stays: list[Condition]) -> None:
+    def _add(self, rules: list[tuple[dict, str]], event: _Event, stays: list[Condition]) -> None:
         if event.to == event.state:
             return
         when = event.when
@@ -263,27 +273,28 @@ class RuleReader:
         rule: dict = {"from": event.state, "to": event.to}
         if when != "always":
             rule["when"] = when
-        if rule not in rules:
-            rules.append(rule)
+        if all(rule != other for other, _ in rules):
+            rules.append((rule, event.words))
 
-    def _merged(self, rules: list[dict]) -> list[dict]:
+    def _merged(self, rules: list[tuple[dict, str]]) -> list[tuple[dict, str]]:
         """Neighbouring rules that differ only in their starting state become one."""
-        result: list[dict] = []
-        for rule in rules:
-            last = result[-1] if result else None
+        result: list[tuple[dict, str]] = []
+        for rule, words in rules:
+            last = result[-1][0] if result else None
             if last and last["to"] == rule["to"] and last.get("when") == rule.get("when"):
                 states = [last["from"]] if isinstance(last["from"], str) else last["from"]
                 if rule["from"] not in states:
                     last["from"] = [*states, rule["from"]]
                 continue
-            result.append(dict(rule))
+            result.append((dict(rule), words))
         return result
 
 
-def read_rules(world: World) -> tuple[list[dict], list[Sentence]]:
-    """The rules in the sentences `world` left over, and the sentences nothing could read."""
+def read_rules(world: World) -> tuple[list[tuple[dict, str]], list[Sentence]]:
+    """The rules in the sentences `world` left over, each with the user's words for it, and the
+    sentences nothing could read."""
     if not world.state_names:
         return [], world.rest
     reader = RuleReader(world)
     unread = [sentence for sentence in world.rest if not reader.read(sentence)]
-    return reader.rules(), unread
+    return reader.rules(complete=not unread), unread

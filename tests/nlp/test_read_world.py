@@ -183,7 +183,6 @@ def test_repeating_a_fact_is_fine():
         "The grid is not 40 by 30.",
         "The grid is 40 by 30 and very pretty.",
         "The grid is about 40.",
-        "Only adjacent cells count as neighbours.",
         "Cells outside the grid are purple.",
         "A dead cell becomes alive if exactly 3 of its 8 neighbours are alive.",
         "The world.",
