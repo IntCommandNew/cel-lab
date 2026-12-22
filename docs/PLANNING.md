@@ -89,7 +89,8 @@ Built in chunks; each chunk ends with passing tests and is checked before the ne
 
 *By L11 (11 Dec):*
 
-- [ ] Probabilistic rules with seeded RNG (stochastic Forest Fire / SIR)
+- [ ] Probabilistic rules with seeded RNG (stochastic Forest Fire / SIR) - engine done, presets
+      moved to Sprint 4
 - [x] Dataset generator script (`experiments/`), seeded and documented; sample committed
       (`make_dataset.py`, loader `cellab_dataset.py`, `baselines.py`, card `DATASET.md`;
       6 automata x 3000 runs x 64 steps, including Voter)
@@ -175,16 +176,45 @@ step that feeds it; the frame around everything last, so it matches.
 
 **Deliverable:** parsing the natural-language description of an automaton.
 
+**What the course requires** (`docs/SPECIFICATION.md`): the description is given in English, parsed
+and validated; the GUI lets the user enter it (checked at L14, shown at L13); no AI/LLM calls in
+the product; every prompt logged. Everything beyond that is ours, and the grade compares teams, so
+the quality of the parser is what counts.
+
+*Must have by L13 (8 Jan):*
+
 - [ ] Normaliser: case, punctuation, number words, spelling variants, verb & state synonyms
 - [ ] Templates: world size, boundary, states, neighbourhood, transition rules, conditions, presets
-- [ ] Initial-world sentences (random density, centre cell, named patterns)
 - [ ] Error reporting with "did you mean" suggestions; reported defaults; no invented rules
-- [ ] Canonical English generator (definition -> text) for confirmation & round-trip tests
 - [ ] Test corpus: >= 3 phrasings for each supported automaton + ambiguous/unsupported cases
-- [ ] GUI: "Describe" tab - text -> interpretation -> errors/warnings -> confirm/edit -> simulate
+      (`examples/automata/*.txt`)
+- [ ] GUI: *Describe* source in step 1 - text -> interpretation -> errors/warnings -> confirm/edit
+      -> simulate
+
+*Should have by L13 (may slip to the release week):*
+
+- [ ] Initial-world sentences (random density, centre cell, text pattern)
+- [ ] Canonical English (definition -> text, from `cellab.model.describe`) for confirmation &
+      round-trip tests
 - [ ] Supported-language guide `docs/LANGUAGE.md` for users
-- [ ] *Stretch:* analysis questions asked in natural language ("how many alive cells after 50
-      steps?")
+- [ ] Probabilistic rules in the parser ("with probability p") + stochastic Forest Fire / SIR
+      presets (carried over from Sprint 3; the engine already supports them)
+
+*Upgrades, planned for L13:*
+
+- [ ] **Rule shorthands:** Life-like rule strings (`B3/S23`, `B36/S23`), any elementary rule
+      ("rule 110"), parameterised families ("cyclic automaton with 5 states and threshold 2")
+- [ ] **Live match highlighting:** in the *Describe* source, each recognised phrase marked with
+      what it was read as (state, number, condition...), unread sentences underlined
+
+*Upgrades for the release week, if time allows:*
+
+- [ ] **Two-way sync:** a definition built or loaded elsewhere shows up as editable English text
+- [ ] **Clarifying questions** instead of errors for known ambiguities ("neighbours: the 8
+      surrounding cells or the 4 orthogonal ones?"), answered with buttons
+- [ ] Analysis questions asked in natural language ("how many alive cells after 50 steps?")
+- [ ] Named patterns in the initial world ("a glider at row 5, column 5")
+- [ ] Typo tolerance: fuzzy matching of keywords and state names ("neighbors", "alvie")
 
 ## Release - Final presentation (L14, 15 Jan 2027)
 

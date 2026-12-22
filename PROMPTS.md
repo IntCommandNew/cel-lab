@@ -2979,6 +2979,72 @@ stop the application
 
 - **Result:** Stopped the Streamlit app (port 8501). No files changed.
 
+### 2026-12-21 16:40 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yo sup. check out the project. what do you think
+````
+
+- **Result:** Reviewed the project: tests, ruff and character checks all pass (dev extras installed
+  into `.venv`). Main gap: Sprint 4 NL parser (due 8 Jan) not started, `src/cellab/nlp` is empty;
+  also open: stochastic presets, `run_panel.py` size. No source files changed.
+
+### 2026-12-21 16:44 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+dont worry about those things, they we're all specifically planned for this sprint. first off, lets clarify what we must meet by the end of the sprint, and what could we upgrade
+````
+
+- **Result:** Listed what Sprint 4 must meet (course: NL description parsed and validated, text entry
+  in the GUI, no AI calls, prompts logged; team plan: the PLANNING items) and possible upgrades
+  (rulestrings, live match highlighting, clarifying questions, NL questions, patterns, typos).
+  No files changed.
+
+### 2026-12-21 16:48 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+sure go for it. implementation-wise how exactly would we go about doing these?
+````
+
+- **Result:** `docs/PLANNING.md` Sprint 4 split into must / should / upgrades for L13 (shorthands,
+  highlighting) / release week; stochastic presets moved there from Sprint 3. Explained the parser
+  design (modules, data flow, spans, tests, GUI wiring). Uncommitted, on `main`.
+
+### 2026-12-21 16:52 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+commit the plan and start the corpus on feature/nl-parser.
+````
+
+- **Result:** Branch `feature/nl-parser`: committed the plan; added `examples/automata/` (README with
+  format and comparison rules, 3-5 descriptions per preset, 13 unsupported cases) and
+  `tests/nlp/test_corpus.py` (compares by behaviour; parse tests skip until `nlp.parse` exists).
+  Committed locally, not pushed.
+
+### 2026-12-21 17:00 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+hmm lets first off commit and merge. theres instructions in the readme on how to exactly do it. makes it easier for keeping track of dev history.
+````
+
+- **Result:** Followed the README workflow: pushed `feature/nl-parser` (plan + corpus) and opened a
+  PR into `main`. Not merged: `main` needs an approval from the code owner (Iacob) first.
+
 ### 2026-12-22 17:37 (UTC+0200) - Iacob David-Gabriel
 
 - **Assistant:** Claude Code
@@ -3003,3 +3069,29 @@ yes, commit it on a docs branch and open the PR
 
 - **Result:** Committed AGENTS.md, CODEOWNERS and PROMPTS.md on `docs/self-merge`, pushed it and
   opened PR #54 into `main`.
+
+### 2026-12-22 17:43 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+merged. we have an open PR from my teammate. review it so we can merge it.
+````
+
+- **Result:** Confirmed #54 merged, synced `main`. Reviewed PR #53 (Sprint 4 plan + NL corpus):
+  checks pass, corpus matches the presets; conflict in PROMPTS.md only; suggested fixes (issue
+  levels in the unsupported test, rule-30 tag, author name). Nothing posted, no files changed.
+
+### 2026-12-22 17:53 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yes
+````
+
+- **Result:** On `feature/nl-parser` (PR #53): merged `main` (log entries put in date order), full
+  author name in 5 entries, unsupported test counts only errors/warnings/questions, new corpus
+  feature tag `rule-table` for the spelled-out Rule 30. Pushed to the PR.

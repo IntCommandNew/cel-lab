@@ -1,0 +1,24 @@
+# SIR epidemic (preset sir-epidemic): 60 x 45, wrap, Moore.
+# Rules: susceptible -> infected with at least 2 infected neighbours; infected -> recovered.
+# Starts random: 5% infected, 5% recovered.
+
+The grid is 60 by 45 and wraps around.
+Cells are susceptible, infected or recovered.
+Neighbours are the eight surrounding cells.
+A susceptible cell becomes infected if at least 2 neighbours are infected.
+An infected cell becomes recovered.
+
+---
+Three states: susceptible, infected, recovered. Edges wrap; the world is 60 x 45.
+A susceptible cell gets infected when two or more of its 8 neighbours are infected.
+Infected cells recover after one generation, and recovered cells stay recovered.
+
+---
+SIR epidemic.
+
+---
+# needs: initial-world
+A 60 x 45 torus of susceptible, infected and recovered cells.
+Susceptible becomes infected with at least two infected neighbours.
+Infected becomes recovered.
+Start with 5% infected and 5% recovered cells, placed at random.

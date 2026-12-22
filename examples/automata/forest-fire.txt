@@ -1,0 +1,24 @@
+# Forest Fire (preset forest-fire): 40 x 30, cells outside are empty, Moore.
+# Rules: fire -> empty; tree -> fire with at least 1 fire neighbour.
+# Starts random: 55% tree, 0.5% fire.
+
+A 40 by 30 forest; cells beyond the border are empty.
+Cells are empty, tree or fire. Neighbours are the 8 cells around.
+A fire cell always becomes empty.
+A tree becomes fire if at least one neighbour is fire.
+
+---
+Three cell types: empty, tree and fire.
+The grid is 40 x 30 and does not wrap: everything outside it is empty.
+Burning cells burn out and become empty.
+A tree cell catches fire when any of its eight neighbours is burning.
+
+---
+Forest fire.
+
+---
+# needs: initial-world
+The world is a 40 x 30 grid. Outside the grid all cells are empty.
+States: empty, tree, fire.
+Fire becomes empty. A tree with at least 1 fire neighbour becomes fire.
+Start with 55% trees and 0.5% fire at random.
