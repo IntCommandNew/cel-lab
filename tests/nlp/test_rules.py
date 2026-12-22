@@ -4,8 +4,7 @@ import pytest
 from test_corpus import behaviour, preset
 
 from cellab.model import describe_rule, validate
-from cellab.nlp import UNREAD
-from cellab.nlp.parser import parse
+from cellab.nlp import UNREAD, parse
 from cellab.nlp.rules import MAX_LENGTH
 from cellab.presets import preset_ids
 

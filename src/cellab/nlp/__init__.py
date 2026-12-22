@@ -1,9 +1,14 @@
 """Deterministic natural-language parser (rules, regexes, templates). No AI/LLM calls.
 
-Under construction: `parse` is exported here once it reads the whole corpus in examples/automata
-(exporting it switches on the parsing tests in tests/nlp/test_corpus.py).
+`parse(text)` turns an English description into a `ParseResult`: the automaton, or the reasons
+there is none. What it must understand is in examples/automata (tests/nlp/test_corpus.py).
 """
 
+from cellab.nlp.parser import parse
 from cellab.nlp.result import UNREAD, ParseResult, Span
 
-__all__ = ["UNREAD", "ParseResult", "Span"]
+# Optional features that work; corpus descriptions marked "needs: ..." are tested once theirs is
+# listed (see examples/automata/README.md for the names).
+FEATURES: frozenset[str] = frozenset()
+
+__all__ = ["FEATURES", "UNREAD", "ParseResult", "Span", "parse"]

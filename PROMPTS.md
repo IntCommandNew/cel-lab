@@ -3215,3 +3215,16 @@ yep, go ahead with step 5 and the lives warning
   types, out-of-scope reasons, closest example), a question for "adjacent cells", validator messages
   quoting the user, the "lives" warning; tests; one wrong comment in `unsupported.txt` fixed.
   Committed, not pushed.
+
+### 2026-12-22 19:15 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yep, do step 6, then push and open the PR
+````
+
+- **Result:** Step 6: `cellab.nlp.parse` is public, the corpus tests run (39 pass, 8 wait for
+  optional features), 4 Sprint 4 items ticked in `docs/PLANNING.md`. Pushed
+  `feature/nl-parser-core` and opened a PR into `main`.

@@ -1,8 +1,7 @@
 """The natural-language corpus in examples/automata (format: examples/automata/README.md).
 
-The structure tests run now. The parsing tests switch on by themselves once `cellab.nlp` has
-`parse(text) -> ParseResult` (with `.automaton: Automaton | None` and `.issues`, like
-`ValidationResult`); blocks marked `# needs: <feature>` wait until `cellab.nlp.FEATURES` lists it.
+Every description must parse into an automaton that behaves like its preset. Blocks marked
+`# needs: <feature>` are skipped until `cellab.nlp.FEATURES` lists the feature.
 """
 
 from __future__ import annotations
@@ -246,17 +245,14 @@ def test_unsupported_cases_exist():
     assert len(all_blocks(True)) >= 10
 
 
-# --- Parsing (switches on when the parser exists) -------------------------------------------
+# --- Parsing --------------------------------------------------------------------------------
 
 
 def _parse_or_skip(block: Block):
-    parse = getattr(nlp, "parse", None)
-    if parse is None:
-        pytest.skip("cellab.nlp.parse does not exist yet")
-    missing = block.needs - set(getattr(nlp, "FEATURES", ()))
+    missing = block.needs - nlp.FEATURES
     if missing:
         pytest.skip(f"needs {', '.join(sorted(missing))}")
-    return parse(block.text)
+    return nlp.parse(block.text)
 
 
 def _block_id(block: Block) -> str:

@@ -240,7 +240,7 @@ their grids are recomputed, not saved); folders saved before that load with no a
 `delete_run` removes a run's folder, but only one that holds a run and nothing else (its three
 files): any other content makes it refuse, so a wrong path never deletes other data.
 
-## 9. Natural-language parser (Deliverable 4, draft)
+## 9. Natural-language parser (Deliverable 4)
 
 Users write ordinary English sentences from a documented, growing set of supported patterns.
 
@@ -279,9 +279,9 @@ Users write ordinary English sentences from a documented, growing set of support
    Validator messages quote the user's sentence instead of "Rule 1".
 6. **Validate** (section 4) and show the canonical re-generated English for confirmation.
 
-**Result** (`cellab.nlp.ParseResult`): a `ValidationResult` (automaton, issues) plus the text and its
-**spans** - which characters of the original text were read as what (and which were not read), for
-highlighting. With any error there is no automaton.
+**Result** (`cellab.nlp.parse(text)` returns a `ParseResult`): a `ValidationResult` (automaton,
+issues) plus the text and its **spans** - which characters of the original text were read as what
+(and which were not read), for highlighting. With any error there is no automaton.
 
 **Rules** (`nlp/rules.py`, `nlp/conditions.py`): every clause says that cells of some states change
 or stay, under some condition. "Otherwise" and "all other live cells" are worked out last, as the

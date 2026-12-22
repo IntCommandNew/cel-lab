@@ -2,7 +2,7 @@ import time
 
 import pytest
 
-from cellab.nlp.parser import parse
+from cellab.nlp import parse
 from cellab.nlp.suggest import EXAMPLES, _examples
 
 LIFE = "Cells are dead or alive. "

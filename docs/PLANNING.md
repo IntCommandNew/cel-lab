@@ -183,10 +183,10 @@ the quality of the parser is what counts.
 
 *Must have by L13 (8 Jan):*
 
-- [ ] Normaliser: case, punctuation, number words, spelling variants, verb & state synonyms
-- [ ] Templates: world size, boundary, states, neighbourhood, transition rules, conditions, presets
-- [ ] Error reporting with "did you mean" suggestions; reported defaults; no invented rules
-- [ ] Test corpus: >= 3 phrasings for each supported automaton + ambiguous/unsupported cases
+- [x] Normaliser: case, punctuation, number words, spelling variants, verb & state synonyms
+- [x] Templates: world size, boundary, states, neighbourhood, transition rules, conditions, presets
+- [x] Error reporting with "did you mean" suggestions; reported defaults; no invented rules
+- [x] Test corpus: >= 3 phrasings for each supported automaton + ambiguous/unsupported cases
       (`examples/automata/*.txt`)
 - [ ] GUI: *Describe* source in step 1 - text -> interpretation -> errors/warnings -> confirm/edit
       -> simulate
