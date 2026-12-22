@@ -14,7 +14,7 @@ Wolfram's rule 30.
 
 ---
 # The rule spelled out as its table (new state for left, self, right).
-# needs: shorthand
+# needs: rule-table
 A row of 81 cells, each dead or alive; outside the row everything is dead.
 Each cell looks at its left and right neighbour.
 The next state of a cell is alive when the left, centre and right cells are

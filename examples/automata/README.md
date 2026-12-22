@@ -9,7 +9,8 @@ result with the preset of the same name.
 - `<preset id>.txt` - descriptions of the preset `src/cellab/presets/<preset id>.json`, at least
   three that need no optional feature.
 - `unsupported.txt` - descriptions the parser must *not* accept silently: each one has to produce
-  at least one issue (error, warning or question), never a clean automaton.
+  at least one issue (error, warning or question), never a clean automaton. Notices about applied
+  defaults do not count: give them another level, such as `info`.
 
 ## Format
 
@@ -21,6 +22,7 @@ result with the preset of the same name.
   - `shorthand` - rule strings (`B3/S23`), "rule N", families such as "cyclic automaton with k
     states and threshold t", "majority of its neighbours".
   - `initial-world` - sentences about the starting world.
+  - `rule-table` - an elementary rule spelled out as its table of left, centre and right cells.
 - `# expect: ...` in `unsupported.txt` says, for people, which issue we want; the test only checks
   that there is one.
 

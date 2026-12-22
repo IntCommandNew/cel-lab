@@ -30,7 +30,7 @@ from cellab.presets import load_preset, preset_ids
 
 CORPUS_DIR = Path(__file__).resolve().parents[2] / "examples" / "automata"
 UNSUPPORTED = "unsupported"
-KNOWN_FEATURES = {"shorthand", "initial-world"}
+KNOWN_FEATURES = {"shorthand", "initial-world", "rule-table"}
 MAX_COMBINATIONS = 200_000  # beyond this, behaviour is compared rule by rule
 
 
@@ -274,4 +274,6 @@ def test_description_parses_to_its_preset(block):
 @pytest.mark.parametrize("block", all_blocks(True), ids=_block_id)
 def test_unsupported_description_reports_an_issue(block):
     result = _parse_or_skip(block)
-    assert result.automaton is None or result.issues or getattr(result, "questions", None)
+    # Notices about applied defaults (another level, such as "info") must not count as a problem.
+    problems = [i for i in result.issues if i.level in {"error", "warning"}]
+    assert problems or getattr(result, "questions", None)
