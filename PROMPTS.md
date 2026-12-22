@@ -2917,7 +2917,69 @@ yes. delete them and get this new code to GitHub.
 - **Result:** Deleted the git-ignored `data/demo-runs/` (6 runs). Pushed `feature/more-automata` and
   opened a PR into `main` (new presets, SIR, Cyclic name, Q/A classifier dropped).
 
-### 2026-12-21 16:40 (UTC+0200) - DanutGeorgica
+### 2026-12-10 23:53 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+merged. close the app and update the handoff
+````
+
+- **Result:** Confirmed #52 merged, synced `main` (7e38ab1), deleted the local branch, stopped the
+  app, rewrote the handoff memory (D3 done; next: presentation, NL parser, probabilistic rules).
+  No repository files changed except this log.
+
+### 2026-12-11 10:08 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+read the handoff and start the application.
+````
+
+- **Result:** Read the handoff memory; `main` is in sync with origin (7e38ab1). Started the app
+  (`streamlit run src/cellab/ui/app.py`) at <http://localhost:8501>. No repository files changed.
+
+### 2026-12-11 10:18 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+c:\Main\LinesOfCode\cel-lab\experiments\nn\train_game_of_life.ipynb analyze the overall template of the training ipynb, and explain in detail what is happening cell by cell
+````
+
+- **Result:** Explained `train_game_of_life.ipynb` cell by cell (config, dataset checks, dilated
+  residual CNN, training/eval loop, per-horizon experiment + saving, output checks). The 6
+  notebooks share this template. Noted: every n ran all 10 epochs. No files changed.
+
+### 2026-12-11 10:25 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+explain to me the overall dataset generation and usage
+````
+
+- **Result:** Explained the D3 dataset pipeline: `make_dataset.py` (seeded runs, per-run splits,
+  cycle labels, files), `cellab_dataset.py` (load/pairs/one_hot/patches), `baselines.py`, the
+  training notebooks, `evaluate_cnn.py`/`report.py` and the app's Experiment page. No files changed.
+
+### 2026-12-11 10:58 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+stop the application
+````
+
+- **Result:** Stopped the Streamlit app (port 8501). No files changed.
+
+### 2026-12-21 16:40 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** Claude Code
 - **Prompt:**
@@ -2930,7 +2992,7 @@ yo sup. check out the project. what do you think
   into `.venv`). Main gap: Sprint 4 NL parser (due 8 Jan) not started, `src/cellab/nlp` is empty;
   also open: stochastic presets, `run_panel.py` size. No source files changed.
 
-### 2026-12-21 16:44 (UTC+0200) - DanutGeorgica
+### 2026-12-21 16:44 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** Claude Code
 - **Prompt:**
@@ -2944,7 +3006,7 @@ dont worry about those things, they we're all specifically planned for this spri
   (rulestrings, live match highlighting, clarifying questions, NL questions, patterns, typos).
   No files changed.
 
-### 2026-12-21 16:48 (UTC+0200) - DanutGeorgica
+### 2026-12-21 16:48 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** Claude Code
 - **Prompt:**
@@ -2957,7 +3019,7 @@ sure go for it. implementation-wise how exactly would we go about doing these?
   highlighting) / release week; stochastic presets moved there from Sprint 3. Explained the parser
   design (modules, data flow, spans, tests, GUI wiring). Uncommitted, on `main`.
 
-### 2026-12-21 16:52 (UTC+0200) - DanutGeorgica
+### 2026-12-21 16:52 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** Claude Code
 - **Prompt:**
@@ -2971,7 +3033,7 @@ commit the plan and start the corpus on feature/nl-parser.
   `tests/nlp/test_corpus.py` (compares by behaviour; parse tests skip until `nlp.parse` exists).
   Committed locally, not pushed.
 
-### 2026-12-21 17:00 (UTC+0200) - DanutGeorgica
+### 2026-12-21 17:00 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** Claude Code
 - **Prompt:**
@@ -2982,3 +3044,54 @@ hmm lets first off commit and merge. theres instructions in the readme on how to
 
 - **Result:** Followed the README workflow: pushed `feature/nl-parser` (plan + corpus) and opened a
   PR into `main`. Not merged: `main` needs an approval from the code owner (Iacob) first.
+
+### 2026-12-22 17:37 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+remove the protection on GitHub so that every teammate can self merge their own PRs again, but keep all the other rules for protection.
+````
+
+- **Result:** Ruleset "Protect main": required approvals 1 -> 0, code-owner review, last-push
+  approval and extra approval for unattributed changes turned off; PR-only, no force push/deletion,
+  resolved conversations and admin bypass kept. Updated AGENTS.md and CODEOWNERS (uncommitted).
+
+### 2026-12-22 17:40 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yes, commit it on a docs branch and open the PR
+````
+
+- **Result:** Committed AGENTS.md, CODEOWNERS and PROMPTS.md on `docs/self-merge`, pushed it and
+  opened PR #54 into `main`.
+
+### 2026-12-22 17:43 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+merged. we have an open PR from my teammate. review it so we can merge it.
+````
+
+- **Result:** Confirmed #54 merged, synced `main`. Reviewed PR #53 (Sprint 4 plan + NL corpus):
+  checks pass, corpus matches the presets; conflict in PROMPTS.md only; suggested fixes (issue
+  levels in the unsupported test, rule-30 tag, author name). Nothing posted, no files changed.
+
+### 2026-12-22 17:53 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yes
+````
+
+- **Result:** On `feature/nl-parser` (PR #53): merged `main` (log entries put in date order), full
+  author name in 5 entries, unsupported test counts only errors/warnings/questions, new corpus
+  feature tag `rule-table` for the spelled-out Rule 30. Pushed to the PR.
