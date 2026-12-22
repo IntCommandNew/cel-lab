@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from cellab.engine import step
-from cellab.nlp import parse
+from cellab.nlp import PROBLEM, parse
 
 
 def read(text):
@@ -58,6 +58,15 @@ def test_life_like_rules(text, birth, survival):
     count = neighbours(world, 1)
     expected = np.where(world == 1, np.isin(count, [*survival]), np.isin(count, [*birth]))
     assert np.array_equal(step(automaton, world), expected.astype(np.uint8))
+
+
+@pytest.mark.parametrize(
+    ("text", "words"),
+    [("B9/S23", "B9/S23"), ("Rule 30. The grid is 40 by 1. A 50 by 1 grid", "50 by 1")],
+)
+def test_what_makes_no_sense_is_marked(text, words):
+    result = parse(text)
+    assert {result.quote(s) for s in result.spans if s.kind == PROBLEM} == {words}
 
 
 def test_the_rule_of_life_is_the_known_automaton():

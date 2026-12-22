@@ -286,7 +286,8 @@ Users write ordinary English sentences from a documented, growing set of support
 
 **Result** (`cellab.nlp.parse(text)` returns a `ParseResult`): a `ValidationResult` (automaton,
 issues) plus the text and its **spans** - which characters of the original text were read as what
-(and which were not read), for highlighting. With any error there is no automaton.
+(and which were not read, or make no sense: "50 by 50" after "40 by 30"), for highlighting. With any
+error there is no automaton.
 
 **Rules** (`nlp/rules.py`, `nlp/conditions.py`): every clause says that cells of some states change
 or stay, under some condition. "Otherwise" and "all other live cells" are worked out last, as the
@@ -441,7 +442,9 @@ an upright, unjoined print handwriting, so it stays easy to read.
 - **Describe** (`ui/order_slip.py`) reads an automaton from English text (section 9;
   `cellab.nlp.parse`). The text is read when the user leaves the field, presses Ctrl+Enter or
   *Read the description*; while it is blank, three examples can be put in it with one click. Under
-  the text, *How it was read* says what was understood in the program's own words (the same
+  it, *Your text* repeats the text with every phrase marked by what it was read as (automaton, cell
+  types, world, rule, condition, or *to fix*), with a legend of the marks in use; unmarked words
+  change nothing. *How it was read* says what was understood in the program's own words (the same
   sentences as the Definition tab, not the user's), so a misreading is visible before anything
   runs, and *Filled in for you* lists every value the text did not give. A sentence that was not
   understood is an error, shown there with a suggestion, and the description is not used until it

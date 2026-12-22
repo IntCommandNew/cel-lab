@@ -14,7 +14,7 @@ import streamlit as st
 
 from cellab.model import Automaton, describe_rule
 from cellab.model.describe import describe_grid, describe_initial_world, describe_neighborhood
-from cellab.nlp import ParseResult, parse
+from cellab.nlp import PROBLEM, UNREAD, ParseResult, parse
 from cellab.ui.components import render_issues, swatch
 
 MAX_CHARACTERS = 5000
@@ -38,6 +38,16 @@ EXAMPLES = {
         "Scissors becomes rock if at least 3 neighbours are rock."
     ),
 }
+# What the marks on the text mean: (CSS class, label in the legend, kinds of spans).
+MARKS = (
+    ("fix", "To fix", (UNREAD, PROBLEM)),
+    ("known", "Automaton", ("known", "threshold", "name")),
+    ("states", "Cell types", ("states",)),
+    ("world", "World", ("size", "edges", "neighbours")),
+    ("rule", "Rule", ("rule",)),
+    ("when", "Condition", ("condition",)),
+)
+_MARK_OF = {kind: mark for mark, _, kinds in MARKS for kind in kinds}
 
 
 def _set_text(text: str) -> None:
@@ -67,6 +77,37 @@ def _reading_html(automaton: Automaton, result: ParseResult) -> str:
         f'<dl><dt>Cell types</dt><dd><ul class="cl-slip-states">{states}</ul></dd>'
         f"{rows}<dt>Rules</dt><dd>{rules}</dd></dl>"
         f"{filled if result.notices else ''}</div>"
+    )
+
+
+def marks(result: ParseResult) -> list[tuple[str, str | None]]:
+    """The text cut into (piece, mark): what needs fixing wins, then the innermost span."""
+    cuts = sorted({0, len(result.text), *(at for s in result.spans for at in (s.start, s.end))})
+    pieces: list[tuple[str, str | None]] = []
+    for start, end in zip(cuts, cuts[1:], strict=False):
+        over = [s for s in result.spans if s.start <= start and end <= s.end]
+        over.sort(key=lambda s: (_MARK_OF[s.kind] != "fix", s.end - s.start))
+        pieces.append((result.text[start:end], _MARK_OF[over[0].kind] if over else None))
+    return pieces
+
+
+def _marked_html(result: ParseResult) -> str:
+    """The user's text, every phrase marked with what it was read as, and the legend."""
+    pieces = marks(result)
+    text = "".join(
+        f'<mark class="cl-mark-{mark}">{html.escape(piece)}</mark>' if mark else html.escape(piece)
+        for piece, mark in pieces
+    )
+    used = {mark for _, mark in pieces}
+    legend = "".join(
+        f'<li><mark class="cl-mark-{mark}">{label}</mark></li>'
+        for mark, label, _ in MARKS
+        if mark in used
+    )
+    return (
+        f'<div class="cl-slip-marked"><h4>Your text</h4><p tabindex="0">{text.strip()}</p>'
+        f'<ul aria-label="What the marks mean">{legend}<li>Unmarked words change nothing</li></ul>'
+        "</div>"
     )
 
 
@@ -109,6 +150,7 @@ def order_slip() -> ParseResult | None:
         result = parse(text)
         with st.container(key="slip_copy"):
             render_issues(result, "This description can't be used yet")
+            st.html(_marked_html(result))
             if result.automaton is not None:
                 st.html(_reading_html(result.automaton, result))
     return result

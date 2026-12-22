@@ -22,7 +22,7 @@ from cellab.nlp.families import (
     member,
 )
 from cellab.nlp.normalize import Sentence
-from cellab.nlp.result import Span
+from cellab.nlp.result import PROBLEM, Span
 from cellab.nlp.words import NUMBER, read_number, state_words
 
 # --- Pieces of patterns ---------------------------------------------------------------------
@@ -133,6 +133,7 @@ class World:
         clash = [k for k, value in facts.items() if getattr(self, k) not in (None, value)]
         if clash:
             self.problem(f'"{words}" contradicts "{self.said[clash[0]]}".')
+            self.spans.append(Span(start, end, PROBLEM))
             return
         for name, value in facts.items():
             setattr(self, name, value)
@@ -380,6 +381,7 @@ class _Reader:
             facts = phrase.read(match)
             if isinstance(facts, str):
                 self.world.problem(f'"{self.world.quote(start, end)}": {facts}.')
+                self.world.spans.append(Span(start, end, PROBLEM))
                 continue
             self.world.tell(facts, start, end)
             self.world.spans.append(Span(start, end, phrase.kind))

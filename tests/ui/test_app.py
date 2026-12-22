@@ -11,7 +11,7 @@ from streamlit.testing.v1 import AppTest
 
 from cellab.nlp import parse
 from cellab.presets import preset_ids, preset_path
-from cellab.ui.order_slip import EXAMPLES
+from cellab.ui.order_slip import EXAMPLES, MARKS, marks
 
 APP = Path(__file__).resolve().parents[2] / "src" / "cellab" / "ui" / "app.py"
 
@@ -266,6 +266,48 @@ def test_describe_errors_are_on_the_slip_once_and_block_running(app):
     assert slip_reading(app) == ""
     assert "Fix the description in step 1" in texts(app)
     assert not [b for b in app.button if b.label.startswith("Run ") and not b.disabled]
+
+
+def test_marks_say_what_every_phrase_was_read_as():
+    text = (
+        "Cells are dead or alive.\nA live cell with 1 live neighbour dies on a whim.\n"
+        "A live cell with 1 live neighbour dies. The grid is 40 by 30. A 50 by 50 grid."
+    )
+    pieces = marks(parse(text))
+    assert "".join(piece for piece, _ in pieces) == text
+    assert [(piece, mark) for piece, mark in pieces if mark] == [
+        ("Cells are dead or alive", "states"),
+        ("A live cell with 1 live neighbour dies on a whim", "fix"),
+        ("A live cell with ", "rule"),
+        ("1 live neighbour", "when"),
+        (" dies", "rule"),
+        ("40 by 30", "world"),
+        ("50 by 50", "fix"),  # contradicts the size before it
+    ]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        *EXAMPLES.values(),
+        "Cyclic automaton with 5 states and threshold 3. Call it Spirals.",
+        "Cells are A or B, wrapping. Each cell takes the majority state of its 8 neighbours.",
+        "B9/S23",
+        "Rule 300 or a cyclic automaton",
+        "",
+    ],
+)
+def test_every_kind_of_span_has_a_mark(text):
+    pieces = marks(parse(text))
+    assert "".join(piece for piece, _ in pieces) == text
+    assert {mark for _, mark in pieces} <= {None, *(mark for mark, _, _ in MARKS)}
+
+
+def test_the_marked_text_is_on_the_slip_with_its_legend(app):
+    describe(app, "Cells are dead or alive.\nMake it <b>pretty</b>.")
+    marked = next(h.value for h in app.get("html") if 'class="cl-slip-marked"' in h.value)
+    assert '<mark class="cl-mark-fix">Make it &lt;b&gt;pretty&lt;/b&gt;</mark>' in marked
+    assert ">To fix<" in marked and ">Cell types<" in marked and ">Condition<" not in marked
 
 
 def test_described_automaton_runs(app):
