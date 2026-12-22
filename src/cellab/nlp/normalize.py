@@ -57,7 +57,7 @@ _REWRITE = re.compile(
 )
 
 _BULLET = re.compile(r"[ \t]*[-*][ \t]+")
-_NUMBERED = re.compile(r"[ \t]*\d+[.)][ \t]+")
+_NUMBERED = re.compile(r"[ \t]*(?:\d+[.)]|rule [1-9] ?[:)])[ \t]+")
 _SENTENCE_END = re.compile(r"[.!?;]+(?=\s|$)")
 _EDGES = " \t\r\n.!?;:,"
 

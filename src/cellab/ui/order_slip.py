@@ -88,7 +88,9 @@ def order_slip() -> ParseResult | None:
             max_chars=MAX_CHARACTERS,
             placeholder="Cells are dead or alive.\nA dead cell becomes alive if ...",
             help="Say which cell types there are and when a cell changes. The grid size, the edges "
-            "and which neighbours count are optional.",
+            "and which neighbours count are optional. Known automata can be named instead: "
+            "Game of Life, B36/S23, rule 110, cyclic automaton with 5 states. "
+            'Add "Call it ..." to give yours a name.',
         )
         text = ss.describe_draft
         if not text.strip():

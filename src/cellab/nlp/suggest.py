@@ -24,14 +24,15 @@ EXAMPLES = (
     "Cells outside the grid are {a}",
     "Neighbours are the 8 surrounding cells",
     "Only the 4 orthogonal neighbours count",
+    "Each cell takes the state of the majority of its neighbours",
 )
 # Words worth correcting a typo to, besides the state names and the words of the examples.
 _MORE_WORDS = """
-    a all an any at automaton becomes between born by cell comes dies die each eight every
-    fewer four game
-    generation has if is its least less life more most moore neighbour neighbourhood neumann next
-    no of one other row rule same states stay stays survives than the three turns two types unless
-    von when world wraps zero five six seven nine ten twelve twenty
+    a advances all an any at automaton becomes between born by cell comes cycle cyclic dies die
+    each eight every fewer four game generation has if is its least less life more most moore
+    neighbour neighbourhood neumann next no of one other row rule same states stay stays survives
+    than the three threshold tie turns two types unless von when world wraps zero five six seven
+    nine ten twelve twenty
 """
 _VOCABULARY = frozenset(re.findall(r"[a-z]+", _MORE_WORDS + " ".join(EXAMPLES).lower()))
 
@@ -47,16 +48,21 @@ _OUT_OF_SCOPE = (
         r"energy|age|ages|hungry|hunger|eats?|reproduces?|remembers?|memory",
         "A cell has nothing but its state: rules can only count the neighbours in each state",
     ),
+    (
+        r"most (?:common|frequent|popular)|plurality",
+        "Counts of different states can not be compared. The majority, more than half of the "
+        "neighbours, can be used",
+    ),
+    (
+        r"b\d*/s\d*[/\w-]*|\d+/\d+(?:/\d+)?",
+        "Rule strings are for two states and count all 8 neighbours alike: write them like B3/S23",
+    ),
     (r"probability|chance|randomly|%", "Chances in rules are not supported"),
 )
 
 
 def out_of_scope(sentence: Sentence) -> str | None:
     """Why the sentence asks for something that is not supported, if it does."""
-    if match := re.search(r"\brule (\d+)\b", sentence.text):
-        if int(match[1]) > 255:
-            return "Elementary rules go from 0 to 255"
-        return "Rule 30 is the only elementary rule supported"
     for pattern, reason in _OUT_OF_SCOPE:
         if re.search(rf"(?<![a-z])(?:{pattern})(?![a-z])", sentence.text):
             return reason

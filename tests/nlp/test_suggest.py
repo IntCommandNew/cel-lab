@@ -72,7 +72,8 @@ def test_a_cell_type_that_does_not_exist(sentence, word):
         ("A dead cell loses energy", "nothing but its state"),
         ("A dead cell becomes alive with probability 0.5", "Chances"),
         ("Elementary rule 300", "0 to 255"),
-        ("Elementary rule 110", "only elementary rule"),
+        ("The rule is B2/S/C3", "like B3/S23"),
+        ("A cell becomes the most common state around it when lucky", "can not be compared"),
     ],
 )
 def test_out_of_scope(sentence, reason):

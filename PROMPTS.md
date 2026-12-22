@@ -3266,3 +3266,17 @@ yep, commit, push and open the pr
 
 - **Result:** Committed the *Describe* source, pushed `feature/describe-source` and opened a pull
   request into `main`.
+
+### 2026-12-22 20:36 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+merged, check main and start on the shorthands branch
+````
+
+- **Result:** `main` (2855ee4) equals the merged branch and passes all checks. On
+  `feature/rule-shorthands`: rule strings, elementary rules 0-255, cyclic automata, "majority",
+  "the next state" and "Call it ..." (`nlp/families.py`, `nlp/every_state.py`), with tests and docs.
+  Highlighting is still to do.

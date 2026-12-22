@@ -202,7 +202,7 @@ the quality of the parser is what counts.
 
 *Upgrades, planned for L13:*
 
-- [ ] **Rule shorthands:** Life-like rule strings (`B3/S23`, `B36/S23`), any elementary rule
+- [x] **Rule shorthands:** Life-like rule strings (`B3/S23`, `B36/S23`), any elementary rule
       ("rule 110"), parameterised families ("cyclic automaton with 5 states and threshold 2")
 - [ ] **Live match highlighting:** in the *Describe* source, each recognised phrase marked with
       what it was read as (state, number, condition...), unread sentences underlined

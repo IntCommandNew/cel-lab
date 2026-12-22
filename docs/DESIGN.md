@@ -264,7 +264,12 @@ Users write ordinary English sentences from a documented, growing set of support
      probability 0.01"
    - *conditions:* exactly / at least / at most / more than / fewer than / between N and M / N or M
      / no / any
-   - *presets:* "Conway's Game of Life", "elementary rule 30", "Brian's Brain" -> known definitions
+   - *presets:* "Conway's Game of Life", "Brian's Brain" -> known definitions
+   - *shorthands* (`nlp/families.py`): "B36/S23", "rule 110", "cyclic automaton with 5 states and
+     threshold 3" -> generated definitions; a member that is also a preset is that preset
+   - *rules for every state* (`nlp/every_state.py`): "each cell takes the state of the majority of
+     its neighbours", "each cell advances to the next state when at least 2 neighbours have it"
+   - *name:* "Call it Night Sky" (otherwise the known automaton's name or "Described automaton")
    - *initial world:* "start with 20% alive cells at random", "one alive cell in the centre"
 4. **Assemble** a definition (`nlp/assemble.py`). A known automaton supplies whatever was not said,
    and rules given with it replace its own. Only documented settings get defaults (grid size,
@@ -292,7 +297,12 @@ condition, because that has two meanings. A rule sentence has at most 500 charac
 
 **Decided readings:** a bare number is exact ("3 live neighbours" = exactly 3); a known automaton's
 name can be combined with changes ("Game of Life on a 100 by 100 grid" keeps the rules, changes the
-size).
+size). With a rule notation the user can name the states: "Cells are white or black. Rule 90" (the
+background, or else the first one, counts as 0 or dead), and the reading is reported. A majority is
+more than half of the neighbours; otherwise, as on a tie, a cell keeps its state. "The most common
+state" is only accepted with two states, because rules can not compare counts. "Rule 1: ..." (one
+digit and a colon) numbers a sentence; it is not elementary rule 1. A cyclic automaton without a
+threshold gets 2, reported as a default.
 
 Testing: a corpus of description -> expected-definition pairs, plus a round-trip property
 (definition -> canonical English -> parse -> same definition).

@@ -12,6 +12,7 @@ _UNITS = (
 )
 _TENS = ("twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety")
 # fmt: on
+SMALL_NUMBERS = _UNITS  # zero to nineteen: the states of a cyclic automaton
 _VALUES = {word: i for i, word in enumerate(_UNITS)}
 _VALUES |= {word: 10 * i for i, word in enumerate(_TENS, 2)}
 

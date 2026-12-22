@@ -18,6 +18,7 @@ from cellab.nlp.conditions import (
     counts_allowed,
     negate,
 )
+from cellab.nlp.every_state import CycleSentence, MajoritySentence, Moves
 from cellab.nlp.normalize import Sentence
 from cellab.nlp.result import Span
 from cellab.nlp.words import read_number, state_words
@@ -66,6 +67,8 @@ class RuleReader:
         self.events: list[_Event] = []
         self.subject: list[str] | None = None  # what "it" is
         self.clause, self.if_first = self._patterns()
+        self.majority = MajoritySentence(self.names, self.size)
+        self.cycle = CycleSentence(self.words, self.names, self.conditions)
 
     def _neighbours(self) -> int:
         """Cells in the neighbourhood; "any of its four neighbours" tells it too."""
@@ -119,6 +122,9 @@ class RuleReader:
         """Read a sentence of one or more clauses; False when any part is not understood."""
         if len(sentence.text) > MAX_LENGTH:
             return False
+        if moves := self.majority.read(sentence.text) or self.cycle.read(sentence.text):
+            self._add_moves(sentence, moves)
+            return True
         before = len(self.events), self.subject
         clauses = self._clauses(sentence, 0)
         if clauses is None:
@@ -127,6 +133,16 @@ class RuleReader:
             return False
         self.world.spans += clauses
         return True
+
+    def _add_moves(self, sentence: Sentence, moves: Moves) -> None:
+        """One sentence about every state ("... the state of the majority of its neighbours")."""
+        start, end = sentence.source(0, len(sentence.text))
+        words = self.world.quote(start, end)
+        for state, to, when in moves.changes:
+            self.events.append(_Event(state, to, when, False, False, words))
+        self.world.spans.append(Span(start, end, "rule"))
+        if moves.changes:
+            self.subject = list(self.names)
 
     def _clauses(self, sentence: Sentence, start: int) -> list[Span] | None:
         text = sentence.text
@@ -212,6 +228,9 @@ class RuleReader:
     def rules(self, complete: bool = True) -> list[tuple[dict, str]]:
         """The ordered rules, each with the words it comes from; the first one that applies to a
         cell decides. Nothing is called missing when some sentence was not read (`complete`)."""
+        for notice in (self.majority.notice(), self.cycle.notice()):
+            if notice:
+                self.world.problem(notice, "info")
         rules: list[tuple[dict, str]] = []
         for event in [e for e in self.events if not e.other]:
             self._add(rules, event, self._stays_before(event))

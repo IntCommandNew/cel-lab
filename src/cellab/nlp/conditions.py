@@ -33,6 +33,7 @@ _BETWEEN = re.compile(rf"between (?P<low>{N}) and (?P<high>{N})|(?P<a>{N}) ?(?:t
 _ONE_OF = re.compile(rf"(?:{_EXACTLY} |either )?(?P<list>{_LIST})")
 _NONE_OF = re.compile(rf"(?:not|other than|neither) (?P<list>{N}(?:(?:, ?| or | nor ){N})+)")
 _SOME = re.compile(r"any|some|an?")
+_MAJORITY = re.compile(r"(?:the |a )?majority|most|more than half")
 
 _NEGATED = {"eq": "ne", "ne": "eq", "lt": "ge", "ge": "lt", "gt": "le", "le": "gt"}
 _NEGATED |= {"in": "not_in", "not_in": "in"}
@@ -134,6 +135,8 @@ class ConditionReader:
 
     def _quantities(self, text: str, states: str | list[str]) -> dict | None:
         """One quantity, or several joined by one kind of connector ("... or more than 3")."""
+        if _MAJORITY.fullmatch(text):
+            return {"count": states, "ge": self.size // 2 + 1}
         if single := _quantity(text):
             return {"count": states, **single}
         for word, key in (("or", "any"), ("and", "all")):
