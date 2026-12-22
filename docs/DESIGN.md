@@ -266,10 +266,11 @@ Users write ordinary English sentences from a documented, growing set of support
      / no / any
    - *presets:* "Conway's Game of Life", "elementary rule 30", "Brian's Brain" -> known definitions
    - *initial world:* "start with 20% alive cells at random", "one alive cell in the centre"
-4. **Assemble** a definition (`nlp/assemble.py`). The first state named is the default state; a
-   known automaton supplies whatever was not said, and rules given with it replace its own. Only
-   documented settings get defaults (grid size, boundary, neighbourhood), and every applied default
-   is reported at level `info`, never as a warning. **Rules are never invented.**
+4. **Assemble** a definition (`nlp/assemble.py`). A known automaton supplies whatever was not said,
+   and rules given with it replace its own. Only documented settings get defaults (grid size,
+   boundary, neighbourhood), and every applied default is reported at level `info`, never as a
+   warning. **Rules are never invented.** A state called *dead*, *empty* or *off* is the default
+   state; otherwise the first one named is.
 5. **Report** unmatched sentences with the closest supported template (`difflib`) instead of
    guessing. An unmatched sentence is an **error**: nothing runs on a half-understood description.
 6. **Validate** (section 4) and show the canonical re-generated English for confirmation.
@@ -277,6 +278,13 @@ Users write ordinary English sentences from a documented, growing set of support
 **Result** (`cellab.nlp.ParseResult`): a `ValidationResult` (automaton, issues) plus the text and its
 **spans** - which characters of the original text were read as what (and which were not read), for
 highlighting. With any error there is no automaton.
+
+**Rules** (`nlp/rules.py`, `nlp/conditions.py`): every clause says that cells of some states change
+or stay, under some condition. "Otherwise" and "all other live cells" are worked out last, as the
+opposite of what was said to stay, so "2 or 3 survive, otherwise it dies" becomes one rule (`not_in
+[2, 3]`). Survival alone creates no death rule, only a warning. When two clauses disagree about a
+count, the first one counts and a warning names the count. "And" and "or" are not mixed in one
+condition, because that has two meanings. A rule sentence has at most 500 characters.
 
 **Decided readings:** a bare number is exact ("3 live neighbours" = exactly 3); a known automaton's
 name can be combined with changes ("Game of Life on a 100 by 100 grid" keeps the rules, changes the

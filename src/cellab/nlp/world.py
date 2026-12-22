@@ -13,7 +13,7 @@ import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 
-from cellab.model import Issue
+from cellab.model import Issue, Neighborhood
 from cellab.nlp.normalize import Sentence
 from cellab.nlp.result import Span
 from cellab.nlp.words import NUMBER, read_number, state_words
@@ -95,6 +95,9 @@ _FILLER = frozenset(_FILLER_WORDS.split())
 _HEADINGS = {"rules", "the rules", "the rules are", "rules are", "transition rules"}
 
 
+Facts = dict[str, object]  # World field -> value
+
+
 @dataclass
 class World:
     """What a description says about the world; None = not said."""
@@ -110,6 +113,35 @@ class World:
     issues: list[Issue] = field(default_factory=list)
     spans: list[Span] = field(default_factory=list)
     rest: list[Sentence] = field(default_factory=list)  # sentences that say something else
+    text: str = ""
+    said: dict[str, str] = field(default_factory=dict)  # field above -> the words that set it
+
+    def tell(self, facts: Facts, start: int, end: int) -> None:
+        """Store what `text[start:end]` says. Repeating a fact is fine, contradicting it is not."""
+        words = self.quote(start, end)
+        clash = [k for k, value in facts.items() if getattr(self, k) not in (None, value)]
+        if clash:
+            self.problem(f'"{words}" contradicts "{self.said[clash[0]]}".')
+            return
+        for name, value in facts.items():
+            setattr(self, name, value)
+            self.said.setdefault(name, words)
+
+    def neighbourhood_shape(self) -> Neighborhood:
+        """The neighbourhood in use: said, the known automaton's, or the default."""
+        said = Neighborhood(self.neighbourhood or "moore", self.radius or 1)
+        if self.neighbourhood is None and self.known:
+            hood = known_definition(self.known)["neighborhood"]
+            return Neighborhood(hood["type"], self.radius or hood["radius"])
+        return said
+
+    def problem(self, message: str, level: str = "error") -> None:
+        issue = Issue(level, "", message)
+        if issue not in self.issues:
+            self.issues.append(issue)
+
+    def quote(self, start: int, end: int) -> str:
+        return " ".join(self.text[start:end].split())
 
     @property
     def state_names(self) -> list[str]:
@@ -117,9 +149,6 @@ class World:
         if self.states is None and self.known:
             return [s["name"] for s in known_definition(self.known)["states"]]
         return self.states or []
-
-
-Facts = dict[str, object]  # World field -> value
 
 
 def known_definition(preset_id: str) -> dict:
@@ -136,7 +165,7 @@ class _Phrase:
     read: Callable[[re.Match], Facts | str]  # facts, or a message when they make no sense
 
 
-def _neighbourhood_of(size: int) -> Facts | str:
+def neighbourhood_of(size: int) -> Facts | str:
     for kind, count in (("moore", lambda r: (2 * r + 1) ** 2 - 1), ("von_neumann", _diamond)):
         for radius in range(1, 6):
             if count(radius) == size:
@@ -229,7 +258,7 @@ def _phrases(words: dict[str, str]) -> list[_Phrase]:
         "neighbours",
         rf"(?P<n>{N}) (?:{_AROUND} )?(?:cells|neighbours)"
         r"(?: (?:directly )?(?:around|surrounding|touching)(?: (?:it|(?:an?|the|each) cell))?)?\b",
-        lambda m: _neighbourhood_of(read_number(m["n"])),
+        lambda m: neighbourhood_of(read_number(m["n"])),
     )
     add("neighbours", r"\ball surrounding cells\b", {"neighbourhood": "moore"})
     add(
@@ -248,39 +277,15 @@ def _split_names(text: str) -> list[str]:
     return [re.sub(r"^an? (?=\S)", "", n) for n in names if n]
 
 
-def _quote(text: str, start: int, end: int) -> str:
-    return " ".join(text[start:end].split())
-
-
 class _Reader:
     def __init__(self, text: str) -> None:
-        self.text = text
-        self.world = World()
-        self.said: dict[str, str] = {}  # World field -> the words that set it
-
-    def set(self, facts: Facts, start: int, end: int) -> None:
-        """Store facts; saying the same thing twice is fine, contradicting it is not."""
-        words = _quote(self.text, start, end)
-        clash = [
-            name for name, value in facts.items() if getattr(self.world, name) not in (None, value)
-        ]
-        if clash:
-            self.error(f'"{words}" contradicts "{self.said[clash[0]]}".')
-            return
-        for name, value in facts.items():
-            setattr(self.world, name, value)
-            self.said.setdefault(name, words)
-
-    def error(self, message: str) -> None:
-        issue = Issue("error", "", message)
-        if issue not in self.world.issues:
-            self.world.issues.append(issue)
+        self.world = World(text=text)
 
     def declarations(self, sentence: Sentence) -> None:
         """States and known automata come first: the other phrases depend on the state names."""
         for pattern, preset_id in KNOWN.items():
             if match := re.search(rf"\b{pattern}", sentence.text):
-                self.set({"known": preset_id}, *sentence.source(*match.span()))
+                self.world.tell({"known": preset_id}, *sentence.source(*match.span()))
         for pattern in STATES:
             match = pattern.search(sentence.text)
             if match is None:
@@ -289,13 +294,13 @@ class _Reader:
             where = sentence.source(*match.span())
             count = match.groupdict().get("count")
             if count and read_number(count) != len(names):
-                self.error(
-                    f'"{_quote(self.text, *where)}" says {count} but names {len(names)}: '
+                self.world.problem(
+                    f'"{self.world.quote(*where)}" says {count} but names {len(names)}: '
                     f"{', '.join(names)}."
                 )
             if self.world.states is not None and set(names) == set(self.world.states):
                 names = self.world.states  # the same ones in another order
-            self.set({"states": names}, *where)
+            self.world.tell({"states": names}, *where)
             return
 
     def read(self, sentence: Sentence, phrases: Iterable[_Phrase]) -> None:
@@ -317,9 +322,9 @@ class _Reader:
             start, end = sentence.source(*match.span())
             facts = phrase.read(match)
             if isinstance(facts, str):
-                self.error(f'"{_quote(self.text, start, end)}": {facts}.')
+                self.world.problem(f'"{self.world.quote(start, end)}": {facts}.')
                 continue
-            self.set(facts, start, end)
+            self.world.tell(facts, start, end)
             self.world.spans.append(Span(start, end, phrase.kind))
 
 
@@ -333,8 +338,8 @@ def read_world(text: str, found: list[Sentence]) -> World:
         reader.read(sentence, phrases)
     world = reader.world
     if world.outside is not None and world.wrap:
-        reader.error(
-            f'"{reader.said["outside"]}" contradicts "{reader.said["wrap"]}": a grid that wraps '
+        world.problem(
+            f'"{world.said["outside"]}" contradicts "{world.said["wrap"]}": a grid that wraps '
             "has no outside."
         )
     world.spans.sort(key=lambda s: s.start)

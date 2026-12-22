@@ -8,6 +8,8 @@ from cellab.nlp.world import World, known_definition
 
 DEFAULT_WIDTH, DEFAULT_HEIGHT = 40, 30
 DEFAULT_NAME = "Described automaton"
+# Names that mean "nothing here": such a state is the background, wherever it is in the list.
+BACKGROUND = ("dead", "empty", "off")
 
 
 def _boundary(world: World, default_state: str) -> str | dict | None:
@@ -37,11 +39,12 @@ def build_definition(world: World, rules: list[dict]) -> tuple[dict | None, list
             definition["rules"] = rules
             notice(f"Your rules replace the ones of {definition['name']}.")
     elif world.states:
-        first = world.states[0]
+        first = next((name for name in BACKGROUND if name in world.states), world.states[0])
+        states = [first, *(name for name in world.states if name != first)]
         definition = {
             "name": DEFAULT_NAME,
             "grid": {"width": DEFAULT_WIDTH, "height": DEFAULT_HEIGHT, "boundary": "wrap"},
-            "states": fill_looks([{"name": name} for name in world.states]),
+            "states": fill_looks([{"name": name} for name in states]),
             "default_state": first,
             "neighborhood": {"type": "moore", "radius": 1},
             "rules": rules,
@@ -80,4 +83,4 @@ def _report_defaults(world: World, definition: dict, notice) -> None:
         notice(f"Nothing said about the cells outside the grid: they count as {first}.")
     if world.neighbourhood is None:
         notice("No neighbourhood given: using the surrounding cells (Moore).")
-    notice(f"Empty cells are {first}, the first cell type named.")
+    notice(f"Cells are {first} unless something else is said.")

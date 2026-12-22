@@ -199,7 +199,7 @@ def test_every_default_is_reported_as_info():
     definition, issues = build_definition(read(LIFE), [])
     assert {i.level for i in issues} == {"info"}
     text = " ".join(i.message for i in issues)
-    for part in ("40 x 30", "wrap around", "Moore", "Empty cells are dead"):
+    for part in ("40 x 30", "wrap around", "Moore", "Cells are dead unless"):
         assert part in text
     result = validate(definition)
     assert result.ok and [i.level for i in result.issues] == ["warning"]  # there are no rules
@@ -208,7 +208,16 @@ def test_every_default_is_reported_as_info():
 def test_what_was_said_is_not_reported_as_a_default():
     text = f"{LIFE} A 40 by 30 torus with the Moore neighbourhood."
     _, issues = build_definition(read(text), [])
-    assert [i.message for i in issues] == ["Empty cells are dead, the first cell type named."]
+    assert [i.message for i in issues] == ["Cells are dead unless something else is said."]
+
+
+@pytest.mark.parametrize(
+    ("states", "default"),
+    [("alive or dead", "dead"), ("tree, empty or fire", "empty"), ("red or blue", "red")],
+)
+def test_the_background_state(states, default):
+    definition = build(f"Cells are {states}.")
+    assert definition["default_state"] == definition["states"][0]["name"] == default
 
 
 def test_without_states_there_is_no_definition():

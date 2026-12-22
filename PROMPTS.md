@@ -3187,3 +3187,17 @@ sure sounds good
   automata, contradictions) and `nlp/assemble.py` (definition + defaults as `info`), with tests.
   Default colours/symbols moved from the Build form to `model/looks.py`, shared with the parser.
   Committed, not pushed. To confirm: own rules given with a known automaton replace its rules.
+
+### 2026-12-22 18:52 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yep, both sound good, go ahead with the rules
+````
+
+- **Result:** Step 4 of the parser core: `nlp/rules.py`, `nlp/conditions.py` and an internal
+  `nlp/parser.py` (`parse`, not exported yet), with tests. All 26 corpus descriptions that need no
+  optional feature match their preset. *dead* / *empty* / *off* is now the default state; own rules
+  replace those of a known automaton. Committed, not pushed.
