@@ -23,6 +23,8 @@ from cellab.nlp.families import (
 )
 from cellab.nlp.normalize import Sentence
 from cellab.nlp.result import PROBLEM, Span
+from cellab.nlp.start import FILLER as START_FILLER
+from cellab.nlp.start import START_CUE, Start, StartReader, tell_start
 from cellab.nlp.words import NUMBER, read_number, state_words
 
 # --- Pieces of patterns ---------------------------------------------------------------------
@@ -120,6 +122,12 @@ class World:
     outside: str | None = None  # state of the cells outside the grid
     neighbourhood: str | None = None
     radius: int | None = None
+    start: str | None = None  # "random", "centre" or "pattern"
+    start_state: str | None = None  # of the centre cell
+    start_rest: str | None = None  # state of the cells the start does not speak of
+    start_rows: tuple[str, ...] | None = None
+    seed: int | None = None
+    start_facts: Start = field(default_factory=Start)
     issues: list[Issue] = field(default_factory=list)
     spans: list[Span] = field(default_factory=list)
     refused: bool = False  # a known automaton was asked for that does not exist
@@ -132,12 +140,15 @@ class World:
         words = self.quote(start, end)
         clash = [k for k, value in facts.items() if getattr(self, k) not in (None, value)]
         if clash:
-            self.problem(f'"{words}" contradicts "{self.said[clash[0]]}".')
-            self.spans.append(Span(start, end, PROBLEM))
+            self.contradiction(clash[0], start, end)
             return
         for name, value in facts.items():
             setattr(self, name, value)
             self.said.setdefault(name, words)
+
+    def contradiction(self, fact: str, start: int, end: int) -> None:
+        self.problem(f'"{self.quote(start, end)}" contradicts "{self.said[fact]}".')
+        self.spans.append(Span(start, end, PROBLEM))
 
     def neighbourhood_shape(self) -> Neighborhood:
         """The neighbourhood in use: said, the known automaton's, or the default."""
@@ -300,6 +311,8 @@ def _split_names(text: str) -> list[str]:
 class _Reader:
     def __init__(self, text: str) -> None:
         self.world = World(text=text)
+        self.start = StartReader({})
+        self.after_start = False  # "the rest are dead" can follow a sentence about the start
 
     def declarations(self, sentence: Sentence) -> None:
         """States and known automata come first: the other phrases depend on the state names."""
@@ -316,6 +329,8 @@ class _Reader:
                 else:
                     self.world.tell(facts, *sentence.source(*match.span()))
                 break
+        if START_CUE.match(sentence.text):
+            return  # "start with a mix of trees and fire" declares nothing
         for pattern in STATES:
             match = pattern.search(sentence.text)
             if match is None:
@@ -363,6 +378,14 @@ class _Reader:
 
     def read(self, sentence: Sentence, phrases: Iterable[_Phrase]) -> None:
         left = sentence.text
+        about_start: list = []
+        if START_CUE.search(left) or self.after_start:
+            masked, about_start = self.start.scan(left)
+            only_rest = all(f.kind == "rest" for f in about_start)
+            if about_start and (only_rest or START_CUE.search(sentence.text)):
+                left = masked
+            else:
+                about_start = []
         found: list[tuple[_Phrase, re.Match]] = []
         for phrase in phrases:
             for match in phrase.pattern.finditer(left):
@@ -370,12 +393,21 @@ class _Reader:
                 start, end = match.span()
                 left = left[:start] + "|" * (end - start) + left[end:]
         words = re.findall(r"[^\s|,:()\"-]+", left)
-        understood = found and all(w in _FILLER for w in words)
+        is_start = bool(about_start or sentence.rows)
+        filler = _FILLER | START_FILLER if is_start else _FILLER
+        understood = (found or is_start) and all(w in filler for w in words)
         if sentence.text in _HEADINGS:
             return
         if not understood:
             self.world.rest.append(sentence)
+            self.after_start = False
             return
+        self.after_start = is_start
+        if sentence.rows:
+            self.world.tell({"start": "pattern", "start_rows": sentence.rows}, *sentence.rows_at)
+            self.world.spans.append(Span(*sentence.rows_at, "start"))
+        tell_start(self.world, about_start, sentence.source)
+        self.world.spans += [Span(*sentence.source(f.start, f.end), "start") for f in about_start]
         for phrase, match in found:
             start, end = sentence.source(*match.span())
             facts = phrase.read(match)
@@ -394,7 +426,9 @@ def read_world(text: str, found: list[Sentence]) -> World:
     for sentence in found:
         reader.declarations(sentence)
     reader.finish_declarations()
-    phrases = _phrases(state_words(reader.world.state_names))
+    words = state_words(reader.world.state_names)
+    phrases = _phrases(words)
+    reader.start = StartReader(words)
     for sentence in found:
         reader.read(sentence, phrases)
     world = reader.world

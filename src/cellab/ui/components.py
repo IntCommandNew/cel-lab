@@ -149,6 +149,7 @@ textarea[aria-label="Describe the automaton in English"] { padding: 0 0.75rem; f
 .cl-slip-marked .cl-mark-rule { background: #DAD8EF; text-decoration: underline #6A63AE 1px; }
 .cl-slip-marked .cl-mark-when { background: #F9E5BE;
   text-decoration: underline dashed #96660C 1.5px; }
+.cl-slip-marked .cl-mark-start { background: #CDE9EC; text-decoration: underline #0F7285 3px; }
 .cl-slip-marked ul { display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; margin: 0.7rem 0 0;
   padding: 0; list-style: none; }
 .cl-slip-marked li { margin: 0; padding: 0; font-size: 0.875rem; }

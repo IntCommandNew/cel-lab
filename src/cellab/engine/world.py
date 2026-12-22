@@ -83,6 +83,11 @@ def world_from_text(
     return place(empty_world(automaton), parse_pattern(automaton, text), top, left)
 
 
+def usual_shares(names: list[str]) -> dict[str, float]:
+    """Shares of a random world when none are given: 30% of the cells, divided equally."""
+    return dict.fromkeys(names, round(0.3 / len(names), 3)) if names else {}
+
+
 def random_world(
     automaton: Automaton, probabilities: dict[str, float], seed: int | None
 ) -> np.ndarray:

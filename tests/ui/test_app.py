@@ -317,6 +317,17 @@ def test_described_automaton_runs(app):
     assert app.session_state["run"].last_generation == 50
 
 
+def test_the_described_start_is_the_first_world(app):
+    text = (
+        "Cells are dead or alive, on a 9 by 9 grid. Dead cells with 1 live neighbour become alive."
+    )
+    describe(app, text + "\nStart with this pattern:\n###")
+    assert "a 3 x 1 pattern in the centre" in slip_reading(app).lower()
+    assert "alive<b>3</b>" in re.sub(r"\s+", "", texts(app))
+    describe(app, text + " Start with one live cell in the centre.")
+    assert "alive<b>1</b>" in re.sub(r"\s+", "", texts(app))
+
+
 def test_description_survives_switching_source_and_page(app, streamlit_warnings):
     text = EXAMPLES["Forest fire"]
     describe(app, text)

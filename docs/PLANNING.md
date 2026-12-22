@@ -193,7 +193,7 @@ the quality of the parser is what counts.
 
 *Should have by L13 (may slip to the release week):*
 
-- [ ] Initial-world sentences (random density, centre cell, text pattern)
+- [x] Initial-world sentences (random density, centre cell, text pattern)
 - [ ] Canonical English (definition -> text, from `cellab.model.describe`) for confirmation &
       round-trip tests
 - [ ] Supported-language guide `docs/LANGUAGE.md` for users

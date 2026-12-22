@@ -153,7 +153,7 @@ applied default).
   single colour within about 15 generations, while equal shares give spirals and period-8 cycles;
   Forest Fire needs a dense forest with a few sparks (55% trees, 0.5% fire). So the presets and
   examples whose behaviour depends on the start carry their own (Forest Fire, Cyclic, Voter,
-  Crystal growth). The natural-language parser (section 9) will fill the same field from sentences
+  Crystal growth). The natural-language parser (section 9) fills the same field from sentences
   like "start with 20% alive cells at random".
 
 ## 6. Simulation & history
@@ -270,7 +270,9 @@ Users write ordinary English sentences from a documented, growing set of support
    - *rules for every state* (`nlp/every_state.py`): "each cell takes the state of the majority of
      its neighbours", "each cell advances to the next state when at least 2 neighbours have it"
    - *name:* "Call it Night Sky" (otherwise the known automaton's name or "Described automaton")
-   - *initial world:* "start with 20% alive cells at random", "one alive cell in the centre"
+   - *initial world* (`nlp/start.py`): "start with 20% alive cells at random, seed 7", "start with
+     one alive cell in the centre", "start with this pattern:" and rows of symbols. Such rows are
+     taken out before the text is split into sentences, because "." is also a cell
 4. **Assemble** a definition (`nlp/assemble.py`). A known automaton supplies whatever was not said,
    and rules given with it replace its own. Only documented settings get defaults (grid size,
    boundary, neighbourhood), and every applied default is reported at level `info`, never as a
@@ -304,6 +306,16 @@ more than half of the neighbours; otherwise, as on a tie, a cell keeps its state
 state" is only accepted with two states, because rules can not compare counts. "Rule 1: ..." (one
 digit and a colon) numbers a sentence; it is not elementary rule 1. A cyclic automaton without a
 threshold gets 2, reported as a default.
+
+**Starting world:** cells that are not mentioned start in the default state, and the reading says
+so; "start with 70% dead cells" leaves the rest to the only other state, but with several other
+states it is an error. "Start randomly" gives the GUI's usual 30% of non-default cells
+(`engine.usual_shares`), reported as filled in. With no sentence about the start `initial_world` is
+left out and the GUI chooses. An exact number of cells is an error that gives the matching share,
+because the model stores shares only, and so is a state without a share next to one that has it
+("20% trees and fire"); a cell or pattern is always placed in the centre. In a drawn
+pattern "." is the default state, "#" or "1" the other of two states, and the first letter of a
+state's name works too when no other state starts with it.
 
 Testing: a corpus of description -> expected-definition pairs, plus a round-trip property
 (definition -> canonical English -> parse -> same definition).
@@ -443,7 +455,7 @@ an upright, unjoined print handwriting, so it stays easy to read.
   `cellab.nlp.parse`). The text is read when the user leaves the field, presses Ctrl+Enter or
   *Read the description*; while it is blank, three examples can be put in it with one click. Under
   it, *Your text* repeats the text with every phrase marked by what it was read as (automaton, cell
-  types, world, rule, condition, or *to fix*), with a legend of the marks in use; unmarked words
+  types, world, rule, condition, start, or *to fix*), with a legend of the marks in use; unmarked words
   change nothing. *How it was read* says what was understood in the program's own words (the same
   sentences as the Definition tab, not the user's), so a misreading is visible before anything
   runs, and *Filled in for you* lists every value the text did not give. A sentence that was not

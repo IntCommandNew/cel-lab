@@ -394,8 +394,9 @@ Streamlit's own.
 - **Marks on the text** (*Your text* on the slip): each kind has a pale tint and its own underline,
   so colour is never the only cue: automaton and name white with a double ink line, cell types
   pink `#F8DEE8` solid, world green `#D9EBDD` dotted, rule violet `#DAD8EF` thin, condition amber
-  `#F9E5BE` dashed, to fix `#FBDDE1` with a wavy error-red line. The legend under the text shows
-  only the marks in use. A long text scrolls inside 15rem and can be focused by keyboard.
+  `#F9E5BE` dashed, start teal `#CDE9EC` thick, to fix `#FBDDE1` with a wavy error-red line. The
+  legend under the text shows only the marks in use. A long text scrolls inside 15rem and can be
+  focused by keyboard.
 - **Shelf of dishes** (Saved runs page): the same dish radio, one dish per saved run (newest
   first), showing the run's last generation as a centred square (1D runs: the generations leading
   up to it, time downwards). Under each dish three lines: the automaton's name (body size, bold

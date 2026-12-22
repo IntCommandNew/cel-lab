@@ -19,6 +19,7 @@ from cellab.engine.world import (
     parse_pattern,
     place,
     random_world,
+    usual_shares,
     world_from_text,
     world_to_text,
 )
@@ -43,6 +44,7 @@ __all__ = [
     "place",
     "random_world",
     "step",
+    "usual_shares",
     "world_from_text",
     "world_to_text",
 ]

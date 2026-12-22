@@ -25,6 +25,7 @@ from cellab.engine import (
     empty_world,
     random_world,
     simulate,
+    usual_shares,
     world_from_text,
 )
 from cellab.engine.world import WorldError, world_to_text
@@ -46,8 +47,7 @@ def default_world(automaton: Automaton) -> dict:
     others = [s for s in automaton.state_names if s != automaton.default_state]
     if automaton.is_elementary:
         return {"kind": "centre", "state": others[-1] if others else automaton.default_state}
-    share = round(0.3 / len(others), 3) if others else 0.0
-    return {"kind": "random", "probabilities": dict.fromkeys(others, share), "seed": 1}
+    return {"kind": "random", "probabilities": usual_shares(others), "seed": 1}
 
 
 def build_world(automaton: Automaton, setting: dict) -> np.ndarray:
