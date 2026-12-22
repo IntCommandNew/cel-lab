@@ -9,6 +9,6 @@ from cellab.nlp.result import PROBLEM, UNREAD, ParseResult, Span
 
 # Optional features that work; corpus descriptions marked "needs: ..." are tested once theirs is
 # listed (see examples/automata/README.md for the names).
-FEATURES: frozenset[str] = frozenset({"shorthand"})
+FEATURES: frozenset[str] = frozenset({"shorthand", "initial-world"})
 
 __all__ = ["FEATURES", "PROBLEM", "UNREAD", "ParseResult", "Span", "parse"]

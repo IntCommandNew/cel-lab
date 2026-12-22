@@ -3305,3 +3305,41 @@ yep, commit, push and open the pr
 
 - **Result:** Committed the highlighting, pushed `feature/rule-shorthands` and opened a pull request
   into `main`.
+
+### 2026-12-22 21:03 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+merged, check main and start on the starting-world sentences. pls tell me ur plan first before proceeding though
+````
+
+- **Result:** `main` (66c8836) equals the merged branch and passes all checks. Created
+  `feature/initial-world-sentences`; proposed a plan for the starting-world sentences and waited for
+  the go-ahead. No code changed.
+
+### 2026-12-22 21:07 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+sure sounds good man
+````
+
+- **Result:** Starting-world sentences (`nlp/start.py`): random shares, seed, one centre cell and
+  drawn patterns; a "Start" mark on the order slip; the Forest fire example has a start. The 3
+  waiting corpus descriptions pass. Tests and docs added; not committed yet.
+
+### 2026-12-22 21:16 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+sure sounds good. i do want some implementation details on the unclear cases though
+````
+
+- **Result:** Committed the starting-world sentences, pushed `feature/initial-world-sentences` and
+  opened a pull request into `main`. Explained how the unclear cases are implemented.

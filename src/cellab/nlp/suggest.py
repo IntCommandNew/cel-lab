@@ -11,6 +11,7 @@ from collections.abc import Callable
 from difflib import SequenceMatcher, get_close_matches
 
 from cellab.nlp.normalize import Sentence, sentences
+from cellab.nlp.start import START_CUE
 from cellab.nlp.words import NUMBER, state_words
 
 # Sentences the parser reads, for hints; {a} and {b} are two of the user's cell types.
@@ -25,6 +26,8 @@ EXAMPLES = (
     "Neighbours are the 8 surrounding cells",
     "Only the 4 orthogonal neighbours count",
     "Each cell takes the state of the majority of its neighbours",
+    "Start with 20% {b} cells at random",
+    "Start with one {b} cell in the centre",
 )
 # Words worth correcting a typo to, besides the state names and the words of the examples.
 _MORE_WORDS = """
@@ -61,10 +64,15 @@ _OUT_OF_SCOPE = (
 )
 
 
+_VAGUE = re.compile(r"\b(?:lots|many|few|some|several|most|mostly)\b")
+
+
 def out_of_scope(sentence: Sentence) -> str | None:
     """Why the sentence asks for something that is not supported, if it does."""
     for pattern, reason in _OUT_OF_SCOPE:
         if re.search(rf"(?<![a-z])(?:{pattern})(?![a-z])", sentence.text):
+            if reason.startswith("Chances") and START_CUE.search(sentence.text):
+                return None  # chances are fine there: the words around them were not
             return reason
     return None
 
@@ -104,13 +112,16 @@ class Explainer:
 
     def correction(self, sentence: Sentence) -> str | None:
         """The sentence without its typos, if that makes it readable."""
-        changes = []
+        changes, others = [], []
         for match in re.finditer(r"[a-z]{3,}", sentence.text):
             if match[0] in self.vocabulary:
                 continue
-            if close := get_close_matches(match[0], self.vocabulary, n=1, cutoff=0.7):
+            if close := get_close_matches(match[0], self.vocabulary, n=3, cutoff=0.7):
                 changes.append((*match.span(), close[0]))
+                others += [(*match.span(), word) for word in close[1:]]
         attempts = [changes] if len(changes) < 2 else [changes, *([c] for c in changes)]
+        if len(changes) == 1:  # "strat" is as close to "state" as to "start"
+            attempts += [[other] for other in others]
         for attempt in attempts:
             if attempt and self.readable(fixed := self._replaced(sentence, attempt)):
                 return fixed
@@ -132,6 +143,8 @@ class Explainer:
         words = " ".join(self.text[sentence.start : sentence.end].split())
         if fixed := self.correction(sentence):
             return f'Not understood: "{words}". Did you mean "{fixed}"?'
+        if START_CUE.search(sentence.text) and _VAGUE.search(sentence.text):
+            return f'Not understood: "{words}". Say how many cells, for example "20%".'
         if word := self.unknown_state(sentence):
             return f'"{word}" in "{words}" is not one of the cell types: {", ".join(self.names)}.'
         if reason := out_of_scope(sentence):

@@ -5,6 +5,7 @@ from __future__ import annotations
 from cellab.model import Issue
 from cellab.model.looks import fill_looks
 from cellab.nlp.families import DEFAULT_THRESHOLD, cycle_rules, known_definition, known_family
+from cellab.nlp.start import starting_world
 from cellab.nlp.world import World
 
 DEFAULT_WIDTH, DEFAULT_HEIGHT = 40, 30
@@ -107,6 +108,12 @@ def build_definition(world: World, rules: list[dict]) -> tuple[dict | None, list
         hood.update(type=world.neighbourhood, radius=1)
     if world.radius is not None:
         hood["radius"] = world.radius
+
+    def problem(message: str) -> None:
+        issues.append(Issue("error", "", message))
+
+    if start := starting_world(world, definition, notice, problem):
+        definition["initial_world"] = start
     return definition, issues
 
 

@@ -28,7 +28,8 @@ EXAMPLES = {
     "Forest fire": (
         "Cells are empty, tree or fire. Cells outside the grid are empty.\n"
         "A tree catches fire if at least one neighbour is burning.\n"
-        "Fire always becomes empty."
+        "Fire always becomes empty.\n"
+        "Start with 55% trees and 0.5% fire at random."
     ),
     "Rock, paper, scissors": (
         "The grid is 60 by 45 and wraps around.\n"
@@ -46,6 +47,7 @@ MARKS = (
     ("world", "World", ("size", "edges", "neighbours")),
     ("rule", "Rule", ("rule",)),
     ("when", "Condition", ("condition",)),
+    ("start", "Start", ("start",)),
 )
 _MARK_OF = {kind: mark for mark, _, kinds in MARKS for kind in kinds}
 
@@ -128,9 +130,9 @@ def order_slip() -> ParseResult | None:
             height=230,
             max_chars=MAX_CHARACTERS,
             placeholder="Cells are dead or alive.\nA dead cell becomes alive if ...",
-            help="Say which cell types there are and when a cell changes. The grid size, the edges "
-            "and which neighbours count are optional. Known automata can be named instead: "
-            "Game of Life, B36/S23, rule 110, cyclic automaton with 5 states. "
+            help="Say which cell types there are and when a cell changes. The grid size, the "
+            "edges, the starting world and which neighbours count are optional. Known automata can "
+            "be named instead: Game of Life, B36/S23, rule 110, cyclic automaton with 5 states. "
             'Add "Call it ..." to give yours a name.',
         )
         text = ss.describe_draft

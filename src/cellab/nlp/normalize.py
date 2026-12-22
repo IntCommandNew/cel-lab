@@ -10,7 +10,7 @@ at least two neighbours are three"): templates read them with `cellab.nlp.words.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 # Typed or pasted characters with a keyboard equivalent of the same length.
 _CHARACTERS = str.maketrans(
@@ -59,6 +59,17 @@ _REWRITE = re.compile(
 _BULLET = re.compile(r"[ \t]*[-*][ \t]+")
 _NUMBERED = re.compile(r"[ \t]*(?:\d+[.)]|rule [1-9] ?[:)])[ \t]+")
 _SENTENCE_END = re.compile(r"[.!?;]+(?=\s|$)")
+# "Start with this pattern:" and the rows under it; a row is one word or single characters.
+_DRAWN = re.compile(
+    r"^(?=[^\n]*\b(?:start|starts|starting|initial|initially|begin|pattern)\b)[^\n]*:[ \t]*\r?"
+    r"(?:\n(?P<rows>(?:[ \t]*(?:\S+|\S(?:[ \t]\S)+)[ \t]*\r?(?:\n|\Z))+)"
+    r"|(?P<row>[.#01]+)[ \t]*\r?(?:\n|\Z))",
+    re.MULTILINE,
+)
+# "rule 30 on a row of 81 cells, starting with one alive cell": the start is its own sentence.
+_START_JOINT = re.compile(
+    r",? (?:(?:and|then|that|which) )*(?=(?:starts?|starting|begins?|beginning) (?:with|from)\b)"
+)
 _EDGES = " \t\r\n.!?;:,"
 
 
@@ -67,6 +78,8 @@ class Sentence:
     text: str  # normalised, without the final punctuation
     starts: tuple[int, ...]  # per character of `text`: where its source starts and ends
     ends: tuple[int, ...]
+    rows: tuple[str, ...] = ()  # a pattern drawn under the sentence, as typed
+    rows_at: tuple[int, int] = (0, 0)  # where it is in the original text
 
     @property
     def start(self) -> int:
@@ -142,15 +155,50 @@ def _pieces(text: str, clean: str) -> list[tuple[int, int]]:
     return list(zip(begins, [end for end, _ in cuts] + [len(text)], strict=True))
 
 
+def _split_start(sentence: Sentence) -> list[Sentence]:
+    match = _START_JOINT.search(sentence.text)
+    if match is None or re.fullmatch(r"(?:the |a )?\w+", sentence.text[: match.start()]):
+        return [sentence]  # "the world starts with ..."
+    a, b = match.span()
+    return [
+        Sentence(sentence.text[:a], sentence.starts[:a], sentence.ends[:a]),
+        Sentence(sentence.text[b:], sentence.starts[b:], sentence.ends[b:]),
+    ]
+
+
+def _drawn_patterns(clean: str) -> list[tuple[int, int]]:
+    places = []
+    for match in _DRAWN.finditer(clean):
+        start, end = match.span("rows" if match["rows"] else "row")
+        while clean[end - 1].isspace():
+            end -= 1
+        places.append((start, end))
+    return places
+
+
+def _blanked(text: str, places: list[tuple[int, int]]) -> str:
+    """The text without the drawn patterns, whose "." would end a sentence."""
+    for start, end in places:
+        blank = "".join(c if c == "\n" else " " for c in text[start:end])
+        text = text[:start] + blank + text[end:]
+    return text
+
+
 def sentences(text: str) -> list[Sentence]:
     """The sentences of a description, normalised, in order. Clauses after ";" are sentences."""
     clean = _clean(text)
+    drawn = _drawn_patterns(clean)
+    clean = _blanked(clean, drawn)
     result = []
-    for start, end in _pieces(text, clean):
+    for start, end in _pieces(_blanked(text, drawn), clean):
         while start < end and clean[start] in _EDGES:
             start += 1
         while end > start and clean[end - 1] in _EDGES:
             end -= 1
         if start < end:
-            result.append(_rewrite(clean, start, end))
+            result += _split_start(_rewrite(clean, start, end))
+    for start, end in drawn:
+        at = max(i for i, s in enumerate(result) if s.end <= start)
+        rows = tuple(text[start:end].splitlines())
+        result[at] = replace(result[at], rows=rows, rows_at=(start, end))
     return result
