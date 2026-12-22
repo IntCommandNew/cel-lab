@@ -251,7 +251,11 @@ Users write ordinary English sentences from a documented, growing set of support
    text. The vocabulary is in `nlp/words.py`: number words ("three" = 3) are read by the templates,
    not replaced, because they can be state names; state synonyms ("live", "living" = *alive*) are
    derived from the declared states, and a word that could mean two of them means neither.
-3. **Match templates** - an ordered list of regexes with named groups, grouped by family:
+3. **Match templates** - an ordered list of regexes with named groups, grouped by family. States and
+   known automata are read first, because the other phrases use the state names. Everything but the
+   rules is read by `nlp/world.py`: it finds known phrases in a sentence and accepts the sentence
+   only when nothing but filler words ("the", "grid", "with") is left over, so an unknown word is
+   never skipped silently. Saying something twice is fine, contradicting it is an error. Families:
    - *world:* "the grid is 40 by 30", "edges wrap around", "cells outside the grid are dead"
    - *states:* "cells can be dead or alive", "there are three cell types: off, firing and dying"
    - *neighbourhood:* "the eight surrounding cells", "only the four orthogonal neighbours"
@@ -262,9 +266,10 @@ Users write ordinary English sentences from a documented, growing set of support
      / no / any
    - *presets:* "Conway's Game of Life", "elementary rule 30", "Brian's Brain" -> known definitions
    - *initial world:* "start with 20% alive cells at random", "one alive cell in the centre"
-4. **Assemble** a definition. Only documented settings get defaults (grid size, boundary,
-   neighbourhood), and every applied default is reported at level `info`, never as a warning.
-   **Rules are never invented.**
+4. **Assemble** a definition (`nlp/assemble.py`). The first state named is the default state; a
+   known automaton supplies whatever was not said, and rules given with it replace its own. Only
+   documented settings get defaults (grid size, boundary, neighbourhood), and every applied default
+   is reported at level `info`, never as a warning. **Rules are never invented.**
 5. **Report** unmatched sentences with the closest supported template (`difflib`) instead of
    guessing. An unmatched sentence is an **error**: nothing runs on a half-understood description.
 6. **Validate** (section 4) and show the canonical re-generated English for confirmation.

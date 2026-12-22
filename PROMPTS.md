@@ -3173,3 +3173,17 @@ yep, go ahead with the normaliser
 - **Result:** Step 2 of the parser core: `nlp/normalize.py` (sentences, unified wording, positions
   in the original text) and `nlp/words.py` (number words, state synonyms), with tests; section 9 of
   `docs/DESIGN.md` updated. Number words stay words, templates read them. Committed, not pushed.
+
+### 2026-12-22 18:44 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+sure sounds good
+````
+
+- **Result:** Step 3 of the parser core: `nlp/world.py` (states, grid, edges, neighbourhood, known
+  automata, contradictions) and `nlp/assemble.py` (definition + defaults as `info`), with tests.
+  Default colours/symbols moved from the Build form to `model/looks.py`, shared with the parser.
+  Committed, not pushed. To confirm: own rules given with a known automaton replace its rules.
