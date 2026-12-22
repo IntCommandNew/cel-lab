@@ -1,0 +1,17 @@
+{
+  "name": "SIR epidemic (chances)",
+  "description": "Stochastic SIR model: a susceptible cell with an infected neighbour catches the infection with probability 0.15 per generation, and an infected cell recovers with probability 0.2, so some cells stay ill for longer. The outbreak spreads in ragged rings and dies out, leaving a few cells that were never infected.",
+  "grid": { "width": 60, "height": 45, "boundary": "wrap" },
+  "states": [
+    { "name": "susceptible", "symbol": ".", "color": "#F3F5F8" },
+    { "name": "infected", "symbol": "I", "color": "#D9467A" },
+    { "name": "recovered", "symbol": "R", "color": "#4F9D69" }
+  ],
+  "default_state": "susceptible",
+  "neighborhood": { "type": "moore", "radius": 1 },
+  "rules": [
+    { "from": "susceptible", "to": "infected", "when": { "count": "infected", "ge": 1 }, "probability": 0.15 },
+    { "from": "infected", "to": "recovered", "probability": 0.2 }
+  ],
+  "initial_world": { "kind": "random", "probabilities": { "infected": 0.005 }, "seed": 2 }
+}

@@ -1,0 +1,26 @@
+# Forest Fire (lightning) (preset forest-fire-lightning): 60 x 45, wrap, Moore.
+# Rules: fire -> empty; tree -> fire with a burning neighbour; tree -> fire with probability 0.0005
+# (lightning); empty -> tree with probability 0.02 (regrowth).
+# Starts random: 55% tree, 0.5% fire.
+
+A 60 by 45 grid that wraps around. Cells are empty, tree or fire.
+Fire always becomes empty.
+A tree catches fire if at least one neighbour is burning.
+A tree catches fire with probability 0.0005.
+An empty cell becomes a tree with probability 0.02.
+
+---
+States: empty, tree, fire. The world is 60 x 45 and the edges wrap.
+- Burning cells become empty.
+- A tree with at least one burning neighbour becomes fire, otherwise it becomes fire with
+  probability 0.0005.
+- In each generation, an empty cell grows into a tree with a 2% chance.
+
+---
+Forest fire with regrowth and lightning.
+
+---
+There are three cell types: empty, tree and fire. The grid is a 60 by 45 torus.
+Fire turns into empty. A tree turns into fire when 1 or more neighbours are on fire.
+Trees have a 0.05% chance of catching fire, and 2% of the empty cells turn into trees.
+Start with 55% trees and 0.5% fire at random.

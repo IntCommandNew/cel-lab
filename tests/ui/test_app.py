@@ -34,7 +34,8 @@ def texts(at):
     parts += [s.value for s in at.subheader] + [e.value for e in at.error]
     parts += [w.value for w in at.warning] + [i.value for i in at.info]
     parts += [c.value for c in at.caption]
-    return re.sub(r'data:[^"]+', "data:", "\n".join(parts))  # not the inline images' bytes
+    shown = re.sub(r"<style>.*?</style>", "", "\n".join(parts), flags=re.DOTALL)
+    return re.sub(r'data:[^"]+', "data:", shown)  # not the inline images' bytes
 
 
 def specimen_names(at):
@@ -291,6 +292,7 @@ def test_marks_say_what_every_phrase_was_read_as():
     [
         *EXAMPLES.values(),
         "Cyclic automaton with 5 states and threshold 3. Call it Spirals.",
+        "Cells are dead or alive. A dead cell has a 5% chance of becoming alive.",
         "Cells are A or B, wrapping. Each cell takes the majority state of its 8 neighbours.",
         "B9/S23",
         "Rule 300 or a cyclic automaton",

@@ -70,7 +70,7 @@ def test_a_cell_type_that_does_not_exist(sentence, word):
         ("A dead cell moves to the right", "can not move"),
         ("A dead cell becomes alive if the cell above it is alive", "directions"),
         ("A dead cell loses energy", "nothing but its state"),
-        ("A dead cell becomes alive with probability 0.5", "Chances"),
+        ("A dead cell sometimes becomes alive", "how likely"),
         ("Elementary rule 300", "0 to 255"),
         ("The rule is B2/S/C3", "like B3/S23"),
         ("A cell becomes the most common state around it when lucky", "can not be compared"),
@@ -85,7 +85,7 @@ def test_elementary_rule_without_cell_types():
 
 
 def test_the_closest_example_uses_the_users_cell_types():
-    (message,) = errors("Cells are empty or sand. Sand cells sometimes become empty when lucky.")
+    (message,) = errors("Cells are empty or sand. Sand cells become empty when lucky.")
     assert 'Try a sentence like "' in message and "sand" in message.split("like")[1].lower()
 
 

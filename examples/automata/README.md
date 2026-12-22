@@ -35,8 +35,9 @@ A description and its preset are the same automaton when these match:
   the default state;
 - neighbourhood type and radius;
 - **behaviour**: for every state and every possible count of neighbours in each state, both
-  definitions give the same next state. So "fewer than 2 or more than 3" and "not 2 or 3" are
-  equal, and the order of rules only matters where it changes the result;
+  definitions give the same next state (with chances: the same chance of each). So "fewer than 2 or
+  more than 3" and "not 2 or 3" are equal, and the order of rules only matters where it changes the
+  result;
 - the initial world (kind, state, shares, text; not the seed) - only in blocks that need
   `initial-world`.
 

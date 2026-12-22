@@ -1,0 +1,19 @@
+{
+  "name": "Forest Fire (lightning)",
+  "description": "Stochastic version: empty cells grow back into trees with probability 0.02, and lightning sets a tree on fire with probability 0.0005. The forest never settles: it fills up, burns in waves and grows back.",
+  "grid": { "width": 60, "height": 45, "boundary": "wrap" },
+  "states": [
+    { "name": "empty", "symbol": ".", "color": "#F3F5F8" },
+    { "name": "tree", "symbol": "T", "color": "#4F9D69" },
+    { "name": "fire", "symbol": "F", "color": "#E8A33A" }
+  ],
+  "default_state": "empty",
+  "neighborhood": { "type": "moore", "radius": 1 },
+  "rules": [
+    { "from": "fire", "to": "empty" },
+    { "from": "tree", "to": "fire", "when": { "count": "fire", "ge": 1 } },
+    { "from": "tree", "to": "fire", "probability": 0.0005 },
+    { "from": "empty", "to": "tree", "probability": 0.02 }
+  ],
+  "initial_world": { "kind": "random", "probabilities": { "tree": 0.55, "fire": 0.005 }, "seed": 1 }
+}

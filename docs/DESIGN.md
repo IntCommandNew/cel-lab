@@ -52,10 +52,10 @@ condition on neighbour counts holds"*. This covers Game of Life, Brian's Brain, 
 Fire, deterministic SIR epidemic, Voter model, Crystal growth, and - via a lookup rule - elementary
 automata like **Rule 30**.
 
-**Extensions (planned):** probabilistic rules (`with probability p`, seeded RNG) for stochastic
-Forest Fire / SIR. **Stretch (only if time allows):** Langton's Ant, Sandpile, Heat diffusion (need
-agents or numeric cells). **Out of scope:** agents with memory/energy/movement (Predator-Prey,
-Schelling, Falling sand, Ecosystem).
+**Extensions (done):** probabilistic rules (`with probability p`, seeded RNG), used by the presets
+*Forest Fire (lightning)* and *SIR epidemic (chances)*. **Stretch (only if time allows):** Langton's
+Ant, Sandpile, Heat diffusion (need agents or numeric cells). **Out of scope:** agents with
+memory/energy/movement (Predator-Prey, Schelling, Falling sand, Ecosystem).
 
 ### Definition format
 
@@ -307,6 +307,15 @@ state" is only accepted with two states, because rules can not compare counts. "
 digit and a colon) numbers a sentence; it is not elementary rule 1. A cyclic automaton without a
 threshold gets 2, reported as a default.
 
+**Chances** (`nlp/chances.py`): the chance is taken out of the clause, so the rule templates read
+the rest as usual. Every cell draws separately in every generation; where a draw fails the later
+rules still get their turn. "B with probability 0.3, otherwise C" is 30% B and 70% C; "stays with
+probability 0.8, otherwise recovers" is stored as recovering with 0.2. Two outcomes under the same
+condition ("B with 30% and C with 30%") get the chances that were written: the engine tries rules
+in order, so the second is stored as 0.3 / 0.7, which is reported. A condition, a chance and
+"otherwise" together are an error, because "otherwise" could mean either; so are chances of 0%, over
+100% in sum, and words like "sometimes".
+
 **Starting world:** cells that are not mentioned start in the default state, and the reading says
 so; "start with 70% dead cells" leaves the rest to the only other state, but with several other
 states it is an error. "Start randomly" gives the GUI's usual 30% of non-default cells
@@ -452,18 +461,18 @@ an upright, unjoined print handwriting, so it stays easy to read.
   limited to the window height so the playback controls, counts and chart stay in view at
   1440 x 900.
 - **Describe** (`ui/order_slip.py`) reads an automaton from English text (section 9;
-  `cellab.nlp.parse`). The text is read when the user leaves the field, presses Ctrl+Enter or
-  *Read the description*; while it is blank, three examples can be put in it with one click. Under
-  it, *Your text* repeats the text with every phrase marked by what it was read as (automaton, cell
-  types, world, rule, condition, start, or *to fix*), with a legend of the marks in use; unmarked words
-  change nothing. *How it was read* says what was understood in the program's own words (the same
-  sentences as the Definition tab, not the user's), so a misreading is visible before anything
-  runs, and *Filled in for you* lists every value the text did not give. A sentence that was not
-  understood is an error, shown there with a suggestion, and the description is not used until it
-  is fixed. The user's words in messages are shown as typed, never as Markdown. A valid
-  description runs like any other automaton; *Edit in the form* and *Edit as JSON* copy what was
-  read (the text itself is kept and does not follow those edits). The text survives switching the
-  source or the page.
+  `cellab.nlp.parse`). The text is read when the user leaves the field, presses Ctrl+Enter or *Read
+  the description*; while it is blank, three examples can be put in it with one click. Under it,
+  *Your text* repeats the text with every phrase marked by what it was read as (automaton, cell
+  types, world, rule, condition, chance, start, or *to fix*), with a legend of the marks in use;
+  unmarked words change nothing. *How it was read* says what was understood in the program's own
+  words (the same sentences as the Definition tab, not the user's), so a misreading is visible
+  before anything runs, and *Filled in for you* lists every value the text did not give. A sentence
+  that was not understood is an error, shown there with a suggestion, and the description is not
+  used until it is fixed. The user's words in messages are shown as typed, never as Markdown. A
+  valid description runs like any other automaton; *Edit in the form* and *Edit as JSON* copy what
+  was read (the text itself is kept and does not follow those edits). The text survives switching
+  the source or the page.
 - **Known automata** are picked from a row of **petri dishes** (a `st.radio` styled with CSS, so
   arrow keys, screen readers and `AppTest` work as for any radio group). Each dish shows the
   automaton's own culture: it is run from its default world and a square patch of the generation

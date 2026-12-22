@@ -210,7 +210,6 @@ def test_a_verb_whose_state_does_not_exist():
         "A dead cell might become alive.",
         "A dead cell becomes alive after 2 generations.",
         "A dead cell becomes alive if it has 3 alive neighbours and it is Tuesday.",
-        "A dead cell becomes alive with probability 0.5.",
         "A dead cell becomes alive, and something else happens.",
         "A cell is dead.",
         "Otherwise it dies.",

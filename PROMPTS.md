@@ -3355,3 +3355,41 @@ ok u can fix the dropped words and add to the pr
 
 - **Result:** "20% trees and fire at random", equal shares next to a percentage and "an empty grid
   with trees" no longer lose words (`nlp/start.py`, 7 tests); pushed to PR #58.
+
+### 2026-12-22 21:19 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+merged, check main and send me the plan for chances in rules
+````
+
+- **Result:** `main` (b25f0d1) equals the merged branch and passes all checks. Created
+  `feature/chances-in-rules` and proposed a plan for chances in rules and the stochastic Forest Fire
+  and SIR presets; waiting for the go-ahead. No code changed.
+
+### 2026-12-22 21:30 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+alright u can go ahead
+````
+
+- **Result:** Chances in rules (`nlp/chances.py`), with a "Chance" mark on the slip; new presets
+  *Forest Fire (lightning)* and *SIR epidemic (chances)* with four descriptions each; tests and
+  docs. Not committed yet.
+
+### 2026-12-22 21:37 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yep, commit, push and open the pr
+````
+
+- **Result:** Committed the chances in rules, pushed `feature/chances-in-rules` and opened a pull
+  request into `main`.

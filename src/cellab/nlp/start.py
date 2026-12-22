@@ -42,9 +42,9 @@ _SHARE_WORDS = {
     "a tenth": 1 / 10,
     "one tenth": 1 / 10,
 }
-_DECIMAL = r"(?<![\d.])\d*\.?\d+"
-_PERCENT = rf"(?:(?:{_DECIMAL}|{N}) ?(?:%|percent\b|per cent\b))"
-_SHARE = rf"(?:{_PERCENT}|\b(?:{'|'.join(_SHARE_WORDS)})\b|{N} (?:in|out of) (?:every )?{N})"
+DECIMAL = r"(?<![\d.])\d*\.?\d+"
+PERCENT = rf"(?:(?:{DECIMAL}|{N}) ?(?:%|percent\b|per cent\b))"
+SHARE = rf"(?:{PERCENT}|\b(?:{'|'.join(_SHARE_WORDS)})\b|{N} (?:in|out of) (?:every )?{N})"
 _ODDS = r"(?:probability|chance|density|share)"
 _CENTRE = (
     r"(?:in|at) (?:the )?(?:exact |very )?(?:centre|middle)(?: cell)?"
@@ -53,7 +53,7 @@ _CENTRE = (
 _ONE = r"(?:(?:only|just|exactly) )?(?:(?:an?|one|1|the) )?"
 
 
-def _read_share(text: str) -> float:
+def read_share(text: str) -> float:
     if text in _SHARE_WORDS:
         return _SHARE_WORDS[text]
     if match := re.fullmatch(rf"({N}) (?:in|out of) (?:every )?({N})", text):
@@ -124,17 +124,17 @@ class StartReader:
                 (
                     "share",
                     rf"\b(?:{every} (?:is |are )?)?{state} (?:with|at) (?:an? )?{_ODDS}(?: of)? "
-                    rf"(?P<share>{_SHARE}|{_DECIMAL})",
+                    rf"(?P<share>{SHARE}|{DECIMAL})",
                 ),
                 (
                     "share",
-                    rf"(?:\b(?:an? )?{_ODDS} of )?(?P<share>{_SHARE}){of_cells} {are}{state}",
+                    rf"(?:\b(?:an? )?{_ODDS} of )?(?P<share>{SHARE}){of_cells} {are}{state}",
                 ),
                 (
                     "share",
-                    rf"\b(?:an? )?{_ODDS} of (?P<share>{_DECIMAL}){of_cells} {are}{state}",
+                    rf"\b(?:an? )?{_ODDS} of (?P<share>{DECIMAL}){of_cells} {are}{state}",
                 ),
-                ("share", rf"\b{state}(?: is| are|:)? (?P<share>{_SHARE})"),
+                ("share", rf"\b{state}(?: is| are|:)? (?P<share>{SHARE})"),
                 ("all", rf"\b{every} {are}{state}(?!(?:, [\w-]+)*,? or\b)"),
                 (
                     "equal",
@@ -177,7 +177,7 @@ class StartReader:
                         kind,
                         *match.span(),
                         states=states,
-                        share=_read_share(groups["share"]) if groups.get("share") else 0.0,
+                        share=read_share(groups["share"]) if groups.get("share") else 0.0,
                         number=read_number(groups["number"]) if groups.get("number") else 0,
                     )
                 )

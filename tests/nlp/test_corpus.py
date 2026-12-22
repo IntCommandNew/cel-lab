@@ -118,22 +118,24 @@ def behaviour(a: Automaton) -> object:
         return ("elementary", a.state_names, a.rules[0].code)
     names = sorted(a.state_names)
     size = a.neighborhood.size
-    stochastic = any(r.probability is not None for r in a.rules)
-    if stochastic or math.comb(size + len(names) - 1, len(names) - 1) > MAX_COMBINATIONS:
+    if math.comb(size + len(names) - 1, len(names) - 1) > MAX_COMBINATIONS:
         return ("rules", a.rules)
     table = {}
     for split in _compositions(size, len(names)):
         counts = dict(zip(names, split, strict=True))
         for state in names:
-            new = state
+            chances = dict.fromkeys(names, 0.0)  # of every next state
+            left = 1.0
             for rule in a.rules:
                 assert isinstance(rule, Rule)
                 if (rule.from_states is None or state in rule.from_states) and _holds(
                     rule.when, counts
                 ):
-                    new = rule.to
-                    break
-            table[(state, split)] = new
+                    certain = rule.probability is None
+                    chances[rule.to] += left if certain else left * rule.probability
+                    left = 0.0 if certain else left * (1 - rule.probability)
+            chances[state] += left
+            table[(state, split)] = tuple(round(chances[name], 5) for name in names)
     return ("table", tuple(sorted(table.items())))
 
 

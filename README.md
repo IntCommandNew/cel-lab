@@ -66,7 +66,7 @@ its mistakes are marked in red](docs/screenshots/experiment-prediction.png)
   run.
 - **Save & resume** experiments; every run is reproducible from its definition, seed and parameters.
 - **Built-in examples:** Game of Life, Brian's Brain, Rule 30, Cyclic CA, Forest Fire, Voter model,
-  Crystal growth, SIR epidemic.
+  Crystal growth, SIR epidemic; Forest Fire and SIR also in versions with chances.
 - **NN experiment:** a dataset of generations and a neural network that learns automaton rules.
 
 ## Tech stack
