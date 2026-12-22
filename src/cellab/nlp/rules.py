@@ -9,8 +9,9 @@ nothing is said about keeps its state.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
+from cellab.nlp.chances import Chance, take_chance
 from cellab.nlp.conditions import (
     NEIGHBOUR_TOTAL,
     Condition,
@@ -20,7 +21,7 @@ from cellab.nlp.conditions import (
 )
 from cellab.nlp.every_state import CycleSentence, MajoritySentence, Moves
 from cellab.nlp.normalize import Sentence
-from cellab.nlp.result import Span
+from cellab.nlp.result import PROBLEM, Span
 from cellab.nlp.words import read_number, state_words
 from cellab.nlp.world import World, neighbourhood_of
 
@@ -37,12 +38,21 @@ _KEEP = (
     r"(?: (?:the same|unchanged|as (?:it is|they are)))?|(?:is|are) unchanged"
     r"|keeps? (?:its|their)(?: (?:own|current))? state)"
 )
-_TIME = r"(?:,? (?:(?:in|at|on|to|after) )+(?:the |one )(?:next )?(?:generation|step|turn|tick))?"
+_TIME = (
+    r"(?:,? (?:(?:in|at|on|to|after) )+(?:the |one )(?:next )?(?:generation|step|turn|tick)"
+    r"|,? (?:per|(?:(?:in|at) )?(?:each|every)) (?:generation|step|turn|tick))?"
+)
 _IF = r"(?:only )?(?:if|when|whenever|as long as|provided(?: that)?)"
-_LEAD = r"(?:(?:similarly|also|finally|then|and|but),? )*"
+_LEAD = (
+    r"(?:(?:similarly|also|finally|then|and|but"
+    r"|(?:in|at) (?:each|every) (?:generation|step|turn|tick)),? )*"
+)
 # A longer sentence is not a rule, and matching one could take minutes.
 MAX_LENGTH = 500  # characters
-_CLAUSE_JOINT = re.compile(r",? (?:and|but|while|whereas) |, (?=otherwise\b)")
+_CLAUSE_JOINT = re.compile(
+    r",? (?:and|but|while|whereas) |,? (?=otherwise\b)"
+    r"|,? or (?=(?:an? |the )?[\w-]+(?: cells?)? with )"  # "... or c with probability 0.3"
+)
 
 
 @dataclass(frozen=True)
@@ -55,6 +65,7 @@ class _Event:
     other: bool  # "otherwise", "all other ...": only when no other event of the state applies
     explicit: bool  # the clause names this state, or says that it stays
     words: str  # the user's
+    chance: float | None = None  # None = certain
 
 
 class RuleReader:
@@ -65,6 +76,7 @@ class RuleReader:
         self.size = self._neighbours()
         self.conditions = ConditionReader(self.words, self.names, self.size)
         self.events: list[_Event] = []
+        self.drawn: list[_Event] = []  # by the clause before, if it had a chance (same sentence)
         self.subject: list[str] | None = None  # what "it" is
         self.clause, self.if_first = self._patterns()
         self.majority = MajoritySentence(self.names, self.size)
@@ -101,7 +113,8 @@ class RuleReader:
             rf"|(?:stays?|remains?) (?P<stay>{one})(?: cells?)?"
             rf"|(?P<keep>{_KEEP})"
             rf"|(?:(?:burns? (?:out|down) and )?becomes|turns?|gets?|goes|go|starts?|(?P<be>is|are)"
-            rf"|will be|switch(?:es)?)(?: (?:opinion|state))? (?P<to>{one})(?: cells?| ones?)?"
+            rf"|grows?(?: into)?|will be|switch(?:es)?)(?: (?:opinion|state))?"
+            rf" (?P<to>{one})(?: cells?| ones?)?"
             r")"
         )
         having = r"(?:with|having|(?:that|which) (?:has|have)|surrounded by)"
@@ -114,6 +127,10 @@ class RuleReader:
             rf"{_LEAD}(?:if|when|whenever) {subject} (?P<c1>(?:has|have|is|are) .+?),? "
             rf"(?:then )?(?:it|they) {action}{_TIME}"
         )
+        self.short = re.compile(
+            rf"(?:(?P<otherwise>otherwise),? )?(?:to |into )?(?:(?:an?|the) )?(?P<short>{state})"
+            r"(?: cells?)?"
+        )
         return re.compile(clause), re.compile(if_first)
 
     # --- Reading ----------------------------------------------------------------------------
@@ -122,9 +139,11 @@ class RuleReader:
         """Read a sentence of one or more clauses; False when any part is not understood."""
         if len(sentence.text) > MAX_LENGTH:
             return False
-        if moves := self.majority.read(sentence.text) or self.cycle.read(sentence.text):
-            self._add_moves(sentence, moves)
-            return True
+        self.drawn = []
+        for text, chance in ((sentence, None), take_chance(sentence) or (None, None)):
+            if text and (moves := self.majority.read(text.text) or self.cycle.read(text.text)):
+                self._add_moves(sentence, moves, chance)
+                return True
         before = len(self.events), self.subject
         clauses = self._clauses(sentence, 0)
         if clauses is None:
@@ -134,13 +153,27 @@ class RuleReader:
         self.world.spans += clauses
         return True
 
-    def _add_moves(self, sentence: Sentence, moves: Moves) -> None:
+    def _value(self, chance: Chance | None) -> float | None:
+        """The chance as stored; a problem when it is none."""
+        if chance is None:
+            return None
+        if not 0 < chance.value <= 1:
+            words = self.world.quote(*chance.place)
+            self.world.problem(f'"{words}": a chance is more than 0% and at most 100%.')
+            self.world.spans.append(Span(*chance.place, PROBLEM))
+            return None
+        return None if chance.value == 1 else chance.value
+
+    def _add_moves(self, sentence: Sentence, moves: Moves, chance: Chance | None) -> None:
         """One sentence about every state ("... the state of the majority of its neighbours")."""
         start, end = sentence.source(0, len(sentence.text))
         words = self.world.quote(start, end)
+        value = self._value(chance)
         for state, to, when in moves.changes:
-            self.events.append(_Event(state, to, when, False, False, words))
+            self.events.append(_Event(state, to, when, False, False, words, value))
         self.world.spans.append(Span(start, end, "rule"))
+        if chance:
+            self.world.spans.append(Span(*chance.place, "chance"))
         if moves.changes:
             self.subject = list(self.names)
 
@@ -148,8 +181,10 @@ class RuleReader:
         text = sentence.text
         if spans := self._read_clause(sentence, start, len(text)):
             return spans
+        drawn = self.drawn
         for joint in _CLAUSE_JOINT.finditer(text, start):
             before = len(self.events), self.subject
+            self.drawn = drawn
             if spans := self._read_clause(sentence, start, joint.start()):
                 if rest := self._clauses(sentence, joint.end()):
                     return spans + rest
@@ -169,7 +204,15 @@ class RuleReader:
         return self.subject
 
     def _read_clause(self, sentence: Sentence, start: int, end: int) -> list[Span] | None:
-        text = sentence.text[start:end]
+        whole = sentence.source(start, end)
+        clause = Sentence(
+            sentence.text[start:end], sentence.starts[start:end], sentence.ends[start:end]
+        )
+        clause, chance = take_chance(clause) or (clause, None)
+        text = clause.text
+        drawn, self.drawn = self.drawn, []
+        if drawn and (short := self.short.fullmatch(text)):
+            return self._read_short(short, chance, drawn, whole)
         match = self.clause.fullmatch(text) or self.if_first.fullmatch(text)
         if match is None:
             return None
@@ -180,7 +223,9 @@ class RuleReader:
             return None
 
         conditions = []
-        spans = [Span(*sentence.source(start, end), "rule")]
+        spans = [Span(*whole, "rule")]
+        if chance:
+            spans.append(Span(*chance.place, "chance"))
         for group in ("c1", "c2"):
             if groups.get(group):
                 condition = self.conditions.read(groups[group])
@@ -189,8 +234,8 @@ class RuleReader:
                 unless = group == "c2" and groups["unless"]
                 conditions.append(negate(condition) if unless else condition)
                 a, b = match.span(group)
-                spans.append(Span(*sentence.source(start + a, start + b), "condition"))
-        if match["be"] and not conditions and not other:
+                spans.append(Span(*clause.source(a, b), "condition"))
+        if match["be"] and not conditions and not other and not chance:
             return None  # "a cell is dead" says nothing about change
         when: Condition = {"all": conditions} if len(conditions) > 1 else "always"
         if len(conditions) == 1:
@@ -198,7 +243,7 @@ class RuleReader:
 
         general = bool(match["any"])
         target: str | None = None
-        words = self.world.quote(*sentence.source(start, end))
+        words = self.world.quote(*whole)
         if match["to"] or match["stay"]:
             target = self.words[re.sub(r"^(?:an?|the) (?=\S)", "", match["to"] or match["stay"])]
             if match["stay"] and general:
@@ -219,9 +264,38 @@ class RuleReader:
         elif general and match["keep"].startswith(("surviv", "live")) and "alive" in self.words:
             states = [self.words["alive"]]
         explicit = not (general and (match["to"] or match["verb"]))
-        self.events += [_Event(s, target or s, when, other, explicit, words) for s in states]
+        value = self._value(chance)
+        new = [_Event(s, target or s, when, other, explicit, words, value) for s in states]
+        self.events += new
         self.subject = states
+        if chance:
+            self.drawn = new
         return spans
+
+    def _read_short(
+        self, match: re.Match, chance: Chance | None, drawn: list[_Event], whole: tuple[int, int]
+    ) -> list[Span] | None:
+        """Read "and c with probability 0.3" or "otherwise c": the clause before says the rest."""
+        if (chance is None) == (match["otherwise"] is None) or any(e.other for e in drawn):
+            return None
+        to = self.words[match["short"]]
+        words = self.world.quote(*whole)
+        new = [
+            _Event(
+                e.state,
+                to,
+                "always" if match["otherwise"] else e.when,
+                bool(match["otherwise"]),
+                True,
+                words,
+                self._value(chance),
+            )
+            for e in drawn
+        ]
+        self.events += new
+        self.drawn = new if chance else []
+        spans = [Span(*whole, "rule")]
+        return spans + ([Span(*chance.place, "chance")] if chance else [])
 
     # --- From events to rules ---------------------------------------------------------------
 
@@ -232,6 +306,7 @@ class RuleReader:
             if notice:
                 self.world.problem(notice, "info")
         rules: list[tuple[dict, str]] = []
+        self.events = settle(self.events, self.world.problem)
         for event in [e for e in self.events if not e.other]:
             self._add(rules, event, self._stays_before(event))
         for state in self.names:
@@ -258,8 +333,8 @@ class RuleReader:
         mine = counts_allowed(event.when, self.size)
         for earlier in self.events[: self.events.index(event)]:
             about_same = earlier.state == event.state and not earlier.other
-            if not about_same or earlier.to == event.to:
-                continue
+            if not about_same or earlier.to == event.to or earlier.chance:
+                continue  # where a draw fails, the later rules decide
             if earlier.when == "always":  # "dead cells stay dead" only says what is the default
                 if event.to == event.state:
                     self.world.problem(
@@ -292,6 +367,8 @@ class RuleReader:
         rule: dict = {"from": event.state, "to": event.to}
         if when != "always":
             rule["when"] = when
+        if event.chance is not None:
+            rule["probability"] = float(f"{event.chance:.6g}")
         if all(rule != other for other, _ in rules):
             rules.append((rule, event.words))
 
@@ -300,13 +377,78 @@ class RuleReader:
         result: list[tuple[dict, str]] = []
         for rule, words in rules:
             last = result[-1][0] if result else None
-            if last and last["to"] == rule["to"] and last.get("when") == rule.get("when"):
+            if last and all(last.get(k) == rule.get(k) for k in ("to", "when", "probability")):
                 states = [last["from"]] if isinstance(last["from"], str) else last["from"]
                 if rule["from"] not in states:
                     last["from"] = [*states, rule["from"]]
                 continue
             result.append((dict(rule), words))
         return result
+
+
+def settle(events: list[_Event], problem) -> list[_Event]:
+    """Chances as the engine needs them. It tries the rules in order, so a second outcome only
+    sees the cells the first one left: "b with 30% and c with 30%" is 0.3, then 0.3 / 0.7. And
+    "stays with 80%, otherwise recovers" is recovering with 20%."""
+    result: list[_Event] = []
+    used: dict[tuple[str, str], list[_Event]] = {}  # (state, condition) -> outcomes so far
+    for event in events:
+        of_state = [e for e in events if e.state == event.state and e is not event]
+        drawn = [e for e in of_state if e.chance and not e.other]
+        if event.other and any(e.when != "always" for e in drawn):
+            first = next(e for e in drawn if e.when != "always")
+            problem(
+                f'"{event.words}" after "{first.words}": is that when the condition does not hold, '
+                "or when the draw fails? Write a sentence with its own condition instead."
+            )
+            continue
+        stay = next((e for e in drawn if e.to == e.state and e.explicit), None)
+        if event.other and stay:
+            if len(drawn) > 1 or event.chance:
+                problem(f'"{stay.words}" can not be combined with the other chances.')
+            else:
+                result.append(replace(event, chance=1 - stay.chance, other=False))
+            continue
+        if event.chance is None or event.other:
+            result.append(event)
+            continue
+        if event.to == event.state:
+            if event.explicit and (event.when != "always" or not any(e.other for e in of_state)):
+                problem(
+                    f'"{event.words}": say what happens to the other {event.state} cells, for '
+                    f'example "{event.state} cells become ... with probability '
+                    f'{1 - event.chance:.3g}".'
+                )
+            continue
+        before = used.setdefault((event.state, repr(event.when)), [])
+        same = next((e for e in before if e.to == event.to), None)
+        if same:
+            if same.chance != event.chance:
+                problem(f'"{event.words}" contradicts "{same.words}".')
+            continue
+        taken = sum(e.chance for e in before)
+        before.append(event)
+        left = 1 - taken
+        if event.chance > left + 1e-9:
+            problem(
+                f'"{event.words}": the chances of {event.state} cells add up to '
+                f"{(taken + event.chance) * 100:.3g}%, more than 100%."
+            )
+            continue
+        if not taken:
+            result.append(event)
+            continue
+        share = event.chance / left
+        if share > 1 - 1e-9:  # all that are left
+            result.append(replace(event, chance=None))
+            continue
+        problem(
+            f"Rules are tried in order: becoming {event.to} has probability {share:.3g} for the "
+            f"{event.state} cells left over, which is {event.chance * 100:.3g}% of all.",
+            "info",
+        )
+        result.append(replace(event, chance=share))
+    return result
 
 
 def read_rules(world: World) -> tuple[list[tuple[dict, str]], list[Sentence]]:

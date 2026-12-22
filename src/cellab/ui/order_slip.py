@@ -47,6 +47,7 @@ MARKS = (
     ("world", "World", ("size", "edges", "neighbours")),
     ("rule", "Rule", ("rule",)),
     ("when", "Condition", ("condition",)),
+    ("chance", "Chance", ("chance",)),
     ("start", "Start", ("start",)),
 )
 _MARK_OF = {kind: mark for mark, _, kinds in MARKS for kind in kinds}

@@ -35,6 +35,12 @@ KNOWN = {
     r"(?:conway's )?game of life": "game-of-life",
     r"brian's brain": "brians-brain",
     r"crystal growth": "crystal-growth",
+    # The versions with chances first: their names contain the names of the others.
+    r"forest fire (?:model )?(?:with|\()\s?(?:regrowth and lightning|lightning and regrowth"
+    r"|regrowth, lightning|lightning|regrowth|chances)\b": "forest-fire-lightning",
+    r"(?:stochastic|probabilistic) forest fire(?: model)?\b": "forest-fire-lightning",
+    r"sir (?:epidemic|model) (?:with |\()(?:chances|probabilities)\b": "sir-epidemic-chances",
+    r"(?:stochastic|probabilistic) sir (?:epidemic|model)\b": "sir-epidemic-chances",
     r"forest fire": "forest-fire",
     r"sir (?:epidemic|model)": "sir-epidemic",
     r"voter model": "voter",

@@ -10,6 +10,7 @@ import re
 from collections.abc import Callable
 from difflib import SequenceMatcher, get_close_matches
 
+from cellab.nlp import chances
 from cellab.nlp.normalize import Sentence, sentences
 from cellab.nlp.start import START_CUE
 from cellab.nlp.words import NUMBER, state_words
@@ -19,6 +20,7 @@ EXAMPLES = (
     "{a} cells become {b} if they have exactly 3 {b} neighbours",
     "{b} cells survive with 2 or 3 {b} neighbours, otherwise they become {a}",
     "{b} cells always become {a}",
+    "{a} cells become {b} with probability 0.1",
     "Cells are {a} or {b}",
     "The grid is 40 by 30",
     "The edges wrap around",
@@ -60,7 +62,6 @@ _OUT_OF_SCOPE = (
         r"b\d*/s\d*[/\w-]*|\d+/\d+(?:/\d+)?",
         "Rule strings are for two states and count all 8 neighbours alike: write them like B3/S23",
     ),
-    (r"probability|chance|randomly|%", "Chances in rules are not supported"),
 )
 
 
@@ -71,9 +72,13 @@ def out_of_scope(sentence: Sentence) -> str | None:
     """Why the sentence asks for something that is not supported, if it does."""
     for pattern, reason in _OUT_OF_SCOPE:
         if re.search(rf"(?<![a-z])(?:{pattern})(?![a-z])", sentence.text):
-            if reason.startswith("Chances") and START_CUE.search(sentence.text):
-                return None  # chances are fine there: the words around them were not
             return reason
+    if START_CUE.search(sentence.text):
+        return None
+    if chances.VAGUE.search(sentence.text):
+        return 'Say how likely it is, for example "with probability 0.1"'
+    if chances.MENTIONED.search(sentence.text):
+        return 'Write a chance like "with probability 0.1" or "with a 10% chance"'
     return None
 
 

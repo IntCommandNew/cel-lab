@@ -89,7 +89,7 @@ Built in chunks; each chunk ends with passing tests and is checked before the ne
 
 *By L11 (11 Dec):*
 
-- [ ] Probabilistic rules with seeded RNG (stochastic Forest Fire / SIR) - engine done, presets
+- [x] Probabilistic rules with seeded RNG (stochastic Forest Fire / SIR) - engine done, presets
       moved to Sprint 4
 - [x] Dataset generator script (`experiments/`), seeded and documented; sample committed
       (`make_dataset.py`, loader `cellab_dataset.py`, `baselines.py`, card `DATASET.md`;
@@ -197,7 +197,7 @@ the quality of the parser is what counts.
 - [ ] Canonical English (definition -> text, from `cellab.model.describe`) for confirmation &
       round-trip tests
 - [ ] Supported-language guide `docs/LANGUAGE.md` for users
-- [ ] Probabilistic rules in the parser ("with probability p") + stochastic Forest Fire / SIR
+- [x] Probabilistic rules in the parser ("with probability p") + stochastic Forest Fire / SIR
       presets (carried over from Sprint 3; the engine already supports them)
 
 *Upgrades, planned for L13:*

@@ -1,0 +1,22 @@
+# SIR epidemic (chances) (preset sir-epidemic-chances): 60 x 45, wrap, Moore.
+# Rules: susceptible -> infected with probability 0.15 when at least 1 neighbour is infected;
+# infected -> recovered with probability 0.2.
+# Starts random: 0.5% infected.
+
+A 60 by 45 grid that wraps around. Cells are susceptible, infected or recovered.
+A susceptible cell becomes infected with probability 0.15 if it has at least 1 infected neighbour.
+An infected cell recovers with probability 0.2.
+
+---
+A 60 x 45 torus of susceptible, infected and recovered cells.
+A healthy cell with at least one sick neighbour has a 15% chance of becoming infected.
+Sick cells stay infected with probability 0.8, otherwise they become immune.
+
+---
+Stochastic SIR model.
+
+---
+States: susceptible, infected, recovered. The world is 60 x 45 with wrapping edges.
+A susceptible cell with at least one infected neighbour gets infected with a probability of 15%.
+In each generation, an infected cell has a 1 in 5 chance of recovering.
+Start with 0.5% infected cells at random.

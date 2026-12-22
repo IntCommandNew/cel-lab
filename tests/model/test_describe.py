@@ -76,7 +76,7 @@ def test_elementary_rule():
         (Rule("alive", ("dead", "dying")), "A dead or dying cell always becomes alive."),
         (
             Rule("alive", ("dead",), probability=0.05),
-            "always becomes alive, with probability 0.05.",
+            "becomes alive with probability 0.05.",
         ),
         (
             Rule("alive", ("dead",), Not(Count(("alive",), "eq", 3))),

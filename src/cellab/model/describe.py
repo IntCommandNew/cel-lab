@@ -95,6 +95,8 @@ def describe_rule(rule: Rule | ElementaryRule) -> str:
     else:
         names = _join(list(rule.from_states))
         subject = f"{_article(names).capitalize()} {names} cell"
+    if isinstance(rule.when, Always) and rule.probability is not None:
+        return f"{subject} becomes {rule.to} with probability {rule.probability:g}."
     if isinstance(rule.when, Always):
         text = f"{subject} always becomes {rule.to}"
     else:
