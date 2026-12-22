@@ -70,8 +70,8 @@ class Start:
     """What the sentences said; combined by `starting_world`."""
 
     shares: dict[str, float] = field(default_factory=dict)
-    mentioned: list[str] = field(default_factory=list)  # states without a share
-    equal: bool = False
+    mentioned: dict[str, tuple[int, int]] = field(default_factory=dict)  # no share -> its place
+    equal: tuple[int, int] | None = None  # place of "equal shares"
     empty: bool = False  # "an empty grid"
     counts: list[tuple[int, str, str]] = field(default_factory=list)  # (number, state, words)
     centred: bool = False  # the place of the single cell was said
@@ -216,9 +216,9 @@ def tell_start(world, found: list[Found], where) -> None:
                     world.contradiction(f"start_{state}", *place)
                 world.said.setdefault(f"start_{state}", words)
             elif f.kind == "equal":
-                start.equal = True
+                start.equal = place
             elif f.kind == "mention":
-                start.mentioned += f.states
+                start.mentioned |= dict.fromkeys(f.states, place)
             elif f.kind == "empty":
                 start.empty = True
 
@@ -246,10 +246,24 @@ def _random(world, definition: dict, notice, problem) -> dict | None:
         return None
 
     shares = dict(start.shares)
+    # Every phrase must count: next to a share, others can not be guessed.
+    unclear = [
+        (place, f'{state} has no share. Write, for example, "10% {state}"')
+        for state, place in start.mentioned.items()
+        if shares and state != default and state not in shares
+    ]
+    if start.equal and (shares or start.empty):
+        unclear.append((start.equal, "equal shares do not go with the rest of the start"))
+    for place, why in unclear:
+        problem(f'"{world.quote(*place)}": {why}.')
+        world.spans.append(Span(*place, PROBLEM))
+    if unclear:
+        return None
+
     if not shares and start.equal:
-        chosen = list(dict.fromkeys(start.mentioned)) or names
+        chosen = list(start.mentioned) or names
         shares = dict.fromkeys(chosen, 1 / len(chosen))
-    elif not shares and not start.empty:
+    elif not shares and (start.mentioned or not start.empty):
         chosen = [n for n in names if n != default and n in start.mentioned] or others
         shares = usual_shares(chosen)
         told = ", ".join(f"{_percent(share)} {name}" for name, share in shares.items())

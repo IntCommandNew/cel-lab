@@ -312,7 +312,8 @@ so; "start with 70% dead cells" leaves the rest to the only other state, but wit
 states it is an error. "Start randomly" gives the GUI's usual 30% of non-default cells
 (`engine.usual_shares`), reported as filled in. With no sentence about the start `initial_world` is
 left out and the GUI chooses. An exact number of cells is an error that gives the matching share,
-because the model stores shares only; a cell or pattern is always placed in the centre. In a drawn
+because the model stores shares only, and so is a state without a share next to one that has it
+("20% trees and fire"); a cell or pattern is always placed in the centre. In a drawn
 pattern "." is the default state, "#" or "1" the other of two states, and the first letter of a
 state's name works too when no other state starts with it.
 

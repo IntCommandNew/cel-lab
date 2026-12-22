@@ -3343,3 +3343,15 @@ sure sounds good. i do want some implementation details on the unclear cases tho
 
 - **Result:** Committed the starting-world sentences, pushed `feature/initial-world-sentences` and
   opened a pull request into `main`. Explained how the unclear cases are implemented.
+
+### 2026-12-22 21:17 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+ok u can fix the dropped words and add to the pr
+````
+
+- **Result:** "20% trees and fire at random", equal shares next to a percentage and "an empty grid
+  with trees" no longer lose words (`nlp/start.py`, 7 tests); pushed to PR #58.

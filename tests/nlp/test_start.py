@@ -68,6 +68,8 @@ def test_ways_to_say_a_share(sentence):
         ("Initially every cell is empty.", {}),
         ("Start with a random mix of trees and fire.", {"tree": 0.15, "fire": 0.15}),
         ("Start with trees at random.", {"tree": 0.3}),
+        ("Start with an empty grid with trees at random.", {"tree": 0.3}),
+        ("Start with 20% trees and empty cells at random.", {"tree": 0.2}),
         ("Start randomly.", {"tree": 0.15, "fire": 0.15}),
         ("Initially, each cell is empty, tree or fire at random.", {"tree": 0.15, "fire": 0.15}),
     ],
@@ -190,6 +192,23 @@ def test_nonsense(sentence, message):
 def test_too_little_said_about_three_states():
     (error,) = errors(FIRE + "Start with 20% empty cells.")
     assert "Say what the rest are" in error
+
+
+@pytest.mark.parametrize(
+    ("sentence", "words", "message"),
+    [
+        ("Start with 20% trees and fire at random.", "fire", "fire has no share"),
+        ("Start with 20% trees. Start with fire at random.", "fire", "fire has no share"),
+        ("Start with fire at random. Start with 20% trees.", "fire", "fire has no share"),
+        ("Start with 20% trees, equal shares.", "equal shares", "do not go with"),
+        ("Start with an empty grid, equal shares.", "equal shares", "do not go with"),
+    ],
+)
+def test_no_phrase_is_dropped(sentence, words, message):
+    result = parse(FIRE + sentence)
+    (error,) = result.errors
+    assert message in error.message
+    assert [result.quote(s) for s in result.spans if s.kind == PROBLEM] == [words]
 
 
 def test_spans():
