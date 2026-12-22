@@ -3095,3 +3095,68 @@ yes
 - **Result:** On `feature/nl-parser` (PR #53): merged `main` (log entries put in date order), full
   author name in 5 entries, unsupported test counts only errors/warnings/questions, new corpus
   feature tag `rule-table` for the spelled-out Rule 30. Pushed to the PR.
+
+### 2026-12-22 18:29 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+sup. got some instructions from my colleague's claude:
+
+<pasted_content id="f529">
+Tell Dănuț:
+- He should run git pull on feature/nl-parser before working on it again. If the branch is deleted after the merge, he should start a new one from main.
+- He should run this once, so his log entries get the right name:
+
+git config cellab.author "Georgic&abreve; D&abreve;nu&#x21B;-Liviu"
+- The parser must report applied defaults at a separate level such as info, not as warnings. Otherwise the unsupported-description test can pass for the wrong reason.
+
+I left two optional points from the review alone: adding a third full description per preset, and noting in the docs that every new preset needs a corpus file.
+</pasted_content id="f529">
+
+sounds good?
+````
+
+- **Result:** Checked the colleague's notes against the repo: all valid. PR #53 is merged and its
+  branch deleted, so new work starts from `main`; `cellab.author` is not set yet; the `info` level
+  for defaults is already in the corpus README and test. Only this log entry changed.
+
+### 2026-12-22 18:31 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+actually, keep my normal name not full, that way its consistent. anything else of note currently?
+````
+
+- **Result:** `cellab.author` left unset as asked; pointed out that all 39 of the user's entries on
+  `main` use the full name, so the short one is the odd one out. Checked the state: `main` passes
+  tests and ruff, no open PRs or issues, parser not started. Only this log entry changed.
+
+### 2026-12-22 18:33 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+ok, for the log use the full name, i thought its always been my shortname from github. furthermore, go on and update the local main. clean up whatever other branches i have locally, and then create the new branch. before doing anything else on it, let me know what your plans are
+````
+
+- **Result:** Set `cellab.author` to the full name (and in today's 3 uncommitted entries), updated
+  local `main`, deleted 9 merged local branches, created `feature/nl-parser-core` from `main`.
+  Repaired `PROMPTS.md` after a union merge mixed up entries. Proposed the parser plan; no code yet.
+
+### 2026-12-22 18:35 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+all 3 sound good. continue with step 1
+````
+
+- **Result:** Step 1 of the parser core on `feature/nl-parser-core`: `info` issue level and
+  `notices`, `nlp/result.py` (`ParseResult`, `Span`; any error means no automaton), tests, the
+  three agreed readings in `docs/DESIGN.md`. `parse` not exported yet. Committed, not pushed.

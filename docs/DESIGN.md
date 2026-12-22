@@ -120,7 +120,8 @@ Implemented in `cellab.model` (dataclasses in `definition.py`, checks in `valida
 
 Parsing and validation are separate: a sentence that matches a template can still yield an invalid
 automaton. The validator returns a list of **errors** (block simulation) and **warnings** (shown to
-user).
+user). The parser adds a third level, **info**: nothing is wrong, but the user should know (an
+applied default).
 
 1. **Structural** - required fields present, types correct, grid size within limits.
 2. **Reference** - rules only use declared states; the neighbourhood type is supported.
@@ -259,10 +260,19 @@ Users write ordinary English sentences from a documented, growing set of support
    - *presets:* "Conway's Game of Life", "elementary rule 30", "Brian's Brain" -> known definitions
    - *initial world:* "start with 20% alive cells at random", "one alive cell in the centre"
 4. **Assemble** a definition. Only documented settings get defaults (grid size, boundary,
-   neighbourhood), and every applied default is reported. **Rules are never invented.**
+   neighbourhood), and every applied default is reported at level `info`, never as a warning.
+   **Rules are never invented.**
 5. **Report** unmatched sentences with the closest supported template (`difflib`) instead of
-   guessing.
+   guessing. An unmatched sentence is an **error**: nothing runs on a half-understood description.
 6. **Validate** (section 4) and show the canonical re-generated English for confirmation.
+
+**Result** (`cellab.nlp.ParseResult`): a `ValidationResult` (automaton, issues) plus the text and its
+**spans** - which characters of the original text were read as what (and which were not read), for
+highlighting. With any error there is no automaton.
+
+**Decided readings:** a bare number is exact ("3 live neighbours" = exactly 3); a known automaton's
+name can be combined with changes ("Game of Life on a 100 by 100 grid" keeps the rules, changes the
+size).
 
 Testing: a corpus of description -> expected-definition pairs, plus a round-trip property
 (definition -> canonical English -> parse -> same definition).
