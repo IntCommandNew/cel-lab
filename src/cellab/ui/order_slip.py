@@ -15,8 +15,8 @@ import streamlit as st
 from cellab.model import Automaton, describe_rule
 from cellab.model.describe import describe_grid, describe_initial_world, describe_neighborhood
 from cellab.model.looks import looks_of, with_looks
-from cellab.nlp import PROBLEM, UNREAD, English, ParseResult, in_english, parse
-from cellab.ui.components import render_issues, swatch
+from cellab.nlp import PROBLEM, UNREAD, English, ParseResult, Question, in_english, parse, questions
+from cellab.ui.components import plain, render_issues, swatch
 
 MAX_CHARACTERS = 5000
 EXAMPLES = {
@@ -56,7 +56,8 @@ _MARK_OF = {kind: mark for mark, _, kinds in MARKS for kind in kinds}
 
 # Session keys besides the text ("describe_draft"): "describe_looks", the symbols and colours of
 # the automaton the text was written from, which sentences do not say; "describe_written", that
-# text as it was written; "describe_replaced", the user's own (text, looks) it took the place of.
+# text as it was written; "describe_replaced", the user's own (text, looks) it took the place of;
+# "describe_answers", the (text before, text after) of every answer that was clicked.
 
 
 def _set_text(text: str, looks: dict | None = None) -> None:
@@ -100,6 +101,41 @@ def _bring_back() -> None:
     text, looks = st.session_state.describe_replaced
     _keep_own_text()  # changes made since are not lost either
     _set_text(text, looks)
+
+
+@st.cache_data(max_entries=50)
+def _questions(text: str) -> list[Question]:
+    return questions(parse(text))
+
+
+def _answer(text: str) -> None:
+    ss = st.session_state
+    ss.setdefault("describe_answers", []).append((ss.describe_draft, text))
+    _set_text(text, ss.get("describe_looks"))
+
+
+def _undo_answer() -> None:
+    before, _ = st.session_state.describe_answers.pop()
+    _set_text(before, st.session_state.get("describe_looks"))
+
+
+def _ask(asked: list[Question], result: ParseResult) -> None:
+    """Each question as a message tag with its answers under it."""
+    errors = {i.message for i in result.errors}
+    for n, question in enumerate(asked):
+        choice = len(question.answers) > 1
+        with st.container(key=f"slip_question_{n}", gap="small"):
+            show = st.error if question.message in errors else st.warning
+            show(plain(question.message), title="Which do you mean?" if choice else "Quick fix")
+            with st.container(horizontal=True, gap="small"):
+                for m, answer in enumerate(question.answers):
+                    st.button(
+                        plain(answer.label),
+                        key=f"answer_{n}_{m}",
+                        on_click=_answer,
+                        args=(answer.text,),
+                        help="Changes your text above. You can undo it.",
+                    )
 
 
 def _reading_html(automaton: Automaton, result: ParseResult) -> str:
@@ -202,6 +238,14 @@ def order_slip() -> ParseResult | None:
                 help="Put back the description you had here before this one.",
             )
         text = ss.describe_draft
+        answered = ss.get("describe_answers")
+        if answered and answered[-1][1] == text:
+            st.button(
+                "Undo the last answer",
+                icon=":material/undo:",
+                on_click=_undo_answer,
+                help="Put your text back as it was before the change.",
+            )
         if not text.strip():
             st.html(
                 '<p class="cl-slip-hint">Write a few plain sentences, or start from one of these:'
@@ -219,7 +263,9 @@ def order_slip() -> ParseResult | None:
         if result.automaton is not None and ss.get("describe_looks"):
             result.automaton = with_looks(result.automaton, ss.describe_looks)
         with st.container(key="slip_copy"):
-            render_issues(result, "This description can't be used yet")
+            asked = _questions(text) if result.offers else []
+            _ask(asked, result)
+            render_issues(result, "This description can't be used yet", {q.message for q in asked})
             st.html(_marked_html(result))
             if result.automaton is not None:
                 st.html(_reading_html(result.automaton, result))

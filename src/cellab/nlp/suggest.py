@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 from difflib import SequenceMatcher, get_close_matches
+from itertools import product
 
 from cellab.nlp import chances
 from cellab.nlp.normalize import Sentence, sentences
@@ -71,6 +72,7 @@ _OUT_OF_SCOPE = (
 )
 
 
+MAX_CASES = 6  # sentences one condition is split into
 _IF = re.compile(r"\b(?:if|when|whenever|unless|with|has|have) ")
 _VAGUE = re.compile(r"\b(?:lots|many|few|some|several|most|mostly)\b")
 
@@ -168,6 +170,84 @@ class Explainer:
             if self.readable(self.text[sentence.start : head_end]) and self.readable(lead + tail):
                 return True
         return False
+
+    def _cases(self, sentence: Sentence) -> list[tuple[str, list[str]]]:
+        """Both readings of a condition with "and" and "or": (label, a sentence per case)."""
+        condition = _IF.search(sentence.text)
+        if (
+            condition is None
+            or condition[0].startswith("unless")
+            or re.search(r"\botherwise\b", sentence.text)
+            or chances.MENTIONED.search(sentence.text)
+        ):  # a case of its own would change what the rest of the sentence is about
+            return []
+        begin = condition.end()
+        lead = self.text[sentence.start : sentence.source(0, begin)[1]]
+        joints = list(re.finditer(r",? (and|or) ", sentence.text[begin:]))
+        # The shortest pieces that are conditions: "2 or 3 alive neighbours" is one, not two.
+        parts, joined, at, has = [], [], 0, ""
+        for joint in [*joints, None]:
+            stop = joint.start() if joint else len(sentence.text) - begin
+            if stop <= at:
+                return []
+            a, b = sentence.source(begin + at, begin + stop)
+            piece = " ".join(self.text[a:b].split())
+            for part in dict.fromkeys((piece, has + piece)):
+                if self.readable(lead + part):
+                    said = re.match(r"(?:it|they) (?:has|have) ", part, re.IGNORECASE)
+                    has = has or (said[0] if said else "")
+                    if has and not said and self.readable(lead + has + part):
+                        part = has + part
+                    parts.append(part)
+                    if joint:
+                        joined.append(joint[1])
+                        at = joint.end()
+                    else:
+                        at = -1  # everything is read
+                    break
+        if at != -1 or len(set(joined)) != 2:
+            return []
+
+        def grouped(inner: str) -> list[list[str]]:
+            """Parts joined by `inner` belong together."""
+            groups = [[parts[0]]]
+            for word, part in zip(joined, parts[1:], strict=True):
+                if word == inner:
+                    groups[-1].append(part)
+                else:
+                    groups.append([part])
+            return groups
+
+        def label(inner: str, outer: str) -> str:
+            texts = [f" {inner} ".join(p.removeprefix(has) for p in g) for g in grouped(inner)]
+            marked = [
+                f"({t})" if len(g) > 1 else t for t, g in zip(texts, grouped(inner), strict=True)
+            ]
+            return f" {outer} ".join(marked)
+
+        together, apart = grouped("and"), list(product(*grouped("or")))
+        if len(apart) > MAX_CASES:
+            return []
+        return [
+            (label("and", "or"), [lead + " and ".join(case) for case in together]),
+            (label("or", "and"), [lead + " and ".join(case) for case in apart]),
+        ]
+
+    def offers(self, sentence: Sentence) -> list:
+        """Answers for `World.problem`: (label, edits)."""
+        if self.mixes_and_with_or(sentence):
+            place = sentence.start, sentence.end
+            return [(label, [(*place, ". ".join(cases))]) for label, cases in self._cases(sentence)]
+        if fixed := self.correction(sentence):
+            words = self.text[sentence.start : sentence.end].split()
+            changes = [
+                f'"{old}" to "{new}"'
+                for old, new in zip(words, fixed.split(), strict=True)
+                if old != new
+            ]
+            edit = sentence.start, sentence.end, fixed
+            return [(f"Change {', '.join(changes)}", [edit])]
+        return []
 
     def explain(self, sentence: Sentence) -> str:
         words = " ".join(self.text[sentence.start : sentence.end].split())

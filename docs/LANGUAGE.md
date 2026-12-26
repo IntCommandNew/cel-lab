@@ -32,6 +32,10 @@ tried from top to bottom.
   capital letter. Lists with "-" or "1." work too.
 - **Nothing is guessed.** If one sentence is not understood, the automaton is not run. The message
   says which sentence it is and, where possible, how to write it.
+- **Questions have buttons.** Where your words have a few possible meanings, or CelLab knows the
+  correction, the message comes with buttons under it: "adjacent cells", for example, can be the 8
+  surrounding cells or the 4 orthogonal ones. A click changes your text, and *Undo the last answer*
+  changes it back.
 - **Check the reading.** *Your text* marks what every phrase was read as. *How it was read* says the
   result in CelLab's own words, the same words as in the tables below.
 - **Capitals do not matter**, and neither do British or American spellings.

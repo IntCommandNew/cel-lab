@@ -74,7 +74,8 @@ class Start:
     mentioned: dict[str, tuple[int, int]] = field(default_factory=dict)  # no share -> its place
     equal: tuple[int, int] | None = None  # place of "equal shares"
     empty: bool = False  # "an empty grid"
-    counts: list[tuple[int, str, str]] = field(default_factory=list)  # (number, state, words)
+    # (number, state, its place in the text)
+    counts: list[tuple[int, str, tuple[int, int]]] = field(default_factory=list)
     centred: bool = False  # the place of the single cell was said
     scattered: bool = False  # "at random" was said
 
@@ -210,7 +211,7 @@ def tell_start(world, found: list[Found], where) -> None:
             world.tell({"start": "random"}, *place)
             share = 1.0 if f.kind == "all" else f.share
             if f.kind == "count":
-                start.counts.append((f.number, state, words))
+                start.counts.append((f.number, state, place))
                 world.spans.append(Span(*place, PROBLEM))
             elif f.kind in ("share", "all"):
                 if start.shares.setdefault(state, share) != share:
@@ -235,14 +236,16 @@ def _random(world, definition: dict, notice, problem) -> dict | None:
     others = [n for n in names if n != default]
     grid = definition["grid"]
     cells = grid["width"] * grid["height"]
-    for number, state, words in start.counts:
-        message = f'"{words}": a start with an exact number of cells is not supported'
+    for number, state, place in start.counts:
+        offers = []
+        message = f'"{world.quote(*place)}": a start with an exact number of cells is not supported'
         if number < cells:
             share = _percent(number / cells)
             message += (
                 f'. On a {grid["width"]} x {grid["height"]} grid write "{share} {state} cells"'
             )
-        problem(f"{message}.")
+            offers = [(f"Use {share} {state} cells", [(*place, f"{share} {state} cells")])]
+        problem(f"{message}.", offers=offers)
     if start.counts:
         return None
 

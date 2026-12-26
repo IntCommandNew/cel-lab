@@ -22,7 +22,7 @@ from cellab.nlp.families import (
     member,
 )
 from cellab.nlp.normalize import Sentence
-from cellab.nlp.result import PROBLEM, Span
+from cellab.nlp.result import PROBLEM, Offer, Span
 from cellab.nlp.start import FILLER as START_FILLER
 from cellab.nlp.start import START_CUE, Start, StartReader, tell_start
 from cellab.nlp.words import NUMBER, read_number, state_words
@@ -140,20 +140,39 @@ class World:
     rest: list[Sentence] = field(default_factory=list)  # sentences that say something else
     text: str = ""
     said: dict[str, str] = field(default_factory=dict)  # field above -> the words that set it
+    # field above -> where those words are, and all the fields they set
+    said_at: dict[str, tuple[int, int, frozenset[str]]] = field(default_factory=dict)
+    offers: list[Offer] = field(default_factory=list)
 
     def tell(self, facts: Facts, start: int, end: int) -> None:
         """Store what `text[start:end]` says. Repeating a fact is fine, contradicting it is not."""
         words = self.quote(start, end)
         clash = [k for k, value in facts.items() if getattr(self, k) not in (None, value)]
         if clash:
-            self.contradiction(clash[0], start, end)
+            self.contradiction(clash[0], start, end, frozenset(facts))
             return
         for name, value in facts.items():
             setattr(self, name, value)
             self.said.setdefault(name, words)
+            self.said_at.setdefault(name, (start, end, frozenset(facts)))
 
-    def contradiction(self, fact: str, start: int, end: int) -> None:
-        self.problem(f'"{self.quote(start, end)}" contradicts "{self.said[fact]}".')
+    def contradiction(
+        self, fact: str, start: int, end: int, facts: frozenset[str] = frozenset()
+    ) -> None:
+        offers = []
+        first = self.said_at.get(fact)
+        # Only between words that say the same kind of thing: "60 wide" can not replace
+        # "40 by 30" without losing the height.
+        if first and first[2] == facts:
+            a, b = first[:2]
+            old, new = self.text[a:b], self.text[start:end]
+            if "\n" not in old + new:
+                offers = [
+                    (f'Keep "{self.quote(a, b)}"', [(start, end, old)]),
+                    (f'Use "{self.quote(start, end)}"', [(a, b, new)]),
+                ]
+        message = f'"{self.quote(start, end)}" contradicts "{self.said[fact]}".'
+        self.problem(message, offers=offers)
         self.spans.append(Span(start, end, PROBLEM))
 
     def neighbourhood_shape(self) -> Neighborhood:
@@ -164,10 +183,15 @@ class World:
             return Neighborhood(hood["type"], self.radius or hood["radius"])
         return said
 
-    def problem(self, message: str, level: str = "error") -> None:
+    def problem(self, message: str, level: str = "error", offers: Iterable = ()) -> None:
+        """Report something; `offers` are possible answers: (label, edits of the text)."""
         issue = Issue(level, "", message)
         if issue not in self.issues:
             self.issues.append(issue)
+            self.offer(message, offers)
+
+    def offer(self, message: str, offers: Iterable) -> None:
+        self.offers += [Offer(message, label, tuple(edits)) for label, edits in offers]
 
     def quote(self, start: int, end: int) -> str:
         return " ".join(self.text[start:end].split())
@@ -367,6 +391,15 @@ class _Reader:
         self.world.spans.append(Span(start, end, "name", name))
         return True
 
+    def _which_neighbours(self, start: int, end: int) -> list:
+        """Both neighbourhoods, in place of words that name neither."""
+        before = self.world.text[:start].rstrip().lower()
+        the = "" if re.search(r"\b(?:the|its|their|all)$", before) else "the "
+        return [
+            (f"The {cells}", [(start, end, the + cells)])
+            for cells in ("8 surrounding cells", "4 orthogonal cells")
+        ]
+
     def finish_declarations(self) -> None:
         """A cyclic automaton without a number has the states that are declared."""
         world = self.world
@@ -418,7 +451,8 @@ class _Reader:
             start, end = sentence.source(*match.span())
             facts = phrase.read(match)
             if isinstance(facts, str):
-                self.world.problem(f'"{self.world.quote(start, end)}": {facts}.')
+                offers = self._which_neighbours(start, end) if phrase.kind == "neighbours" else ()
+                self.world.problem(f'"{self.world.quote(start, end)}": {facts}.', offers=offers)
                 self.world.spans.append(Span(start, end, PROBLEM))
                 continue
             self.world.tell(facts, start, end)

@@ -97,6 +97,10 @@ def _opposite(cond: Condition) -> Condition:
         if cond.op == "between":
             low, high = cond.value
             return replace(cond, op="not_in", value=tuple(range(low, high + 1)))
+        if (cond.op, cond.value) in (("ge", 1), ("gt", 0)):
+            return replace(cond, op="eq", value=0)
+        if (cond.op, cond.value) in (("eq", 0), ("le", 0)):
+            return replace(cond, op="ge", value=1)
         return replace(cond, op=_OPPOSITE[cond.op])
     return Not(cond)
 

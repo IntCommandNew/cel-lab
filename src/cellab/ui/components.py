@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import html
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 
 import streamlit as st
 
@@ -734,21 +734,26 @@ def swatch(color: str) -> str:
     return f'<span class="cl-swatch" style="background:{html.escape(color)}"></span>'
 
 
-def _plain(text: str) -> str:
+def plain(text: str) -> str:
     """Text for a Markdown message: what the user typed is shown, never formatted."""
     return re.sub(r"([\\`*_\[\]~$<>:#|])", r"\\\1", text)
 
 
 def _issue_lines(issues) -> str:
     return "\n".join(
-        f"- `{i.path}` {_plain(i.message)}" if i.path else f"- {_plain(i.message)}" for i in issues
+        f"- `{i.path}` {plain(i.message)}" if i.path else f"- {plain(i.message)}" for i in issues
     )
 
 
 def render_issues(
-    result: ValidationResult, error_title: str = "This definition can't be used yet"
+    result: ValidationResult,
+    error_title: str = "This definition can't be used yet",
+    without: Collection[str] = (),
 ) -> None:
-    if result.errors:
-        st.error(_issue_lines(result.errors), title=error_title)
-    if result.warnings:
-        st.warning(_issue_lines(result.warnings), title="Worth checking")
+    """`without`: messages that are shown elsewhere."""
+    errors = [i for i in result.errors if i.message not in without]
+    warnings = [i for i in result.warnings if i.message not in without]
+    if errors:
+        st.error(_issue_lines(errors), title=error_title)
+    if warnings:
+        st.warning(_issue_lines(warnings), title="Worth checking")

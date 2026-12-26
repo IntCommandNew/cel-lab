@@ -6,6 +6,7 @@ examples/automata (tests/nlp/test_corpus.py).
 """
 
 from cellab.nlp.parser import parse
+from cellab.nlp.questions import Answer, Question, questions
 from cellab.nlp.readback import English, in_english
 from cellab.nlp.result import PROBLEM, UNREAD, ParseResult, Span
 
@@ -17,9 +18,12 @@ __all__ = [
     "FEATURES",
     "PROBLEM",
     "UNREAD",
+    "Answer",
     "English",
     "ParseResult",
+    "Question",
     "Span",
     "in_english",
     "parse",
+    "questions",
 ]

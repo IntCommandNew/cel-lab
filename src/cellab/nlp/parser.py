@@ -41,9 +41,10 @@ def _explain(world: World, found: list[Sentence], unread: list[Sentence]) -> Non
 
         explainer = Explainer(world.text, names, readable)
         if names:
-            world.problem(explainer.explain(sentence))
+            world.problem(explainer.explain(sentence), offers=explainer.offers(sentence))
         elif fixed := explainer.correction(sentence):
-            world.problem(f'Not understood: "{words}". Did you mean "{fixed}"?')
+            message = f'Not understood: "{words}". Did you mean "{fixed}"?'
+            world.problem(message, offers=explainer.offers(sentence))
         elif reason := out_of_scope(sentence):
             world.problem(f'Not understood: "{words}". {reason}.')
         # Without cell types no rule can be read: that is the problem to report, once.
@@ -82,4 +83,4 @@ def parse(text: str) -> ParseResult:
             sources = [source] * len(definition["rules"])
         issues += _in_the_users_words(found_wrong, sources)
     spans = sorted(world.spans, key=lambda s: (s.start, -s.end))
-    return ParseResult(automaton, issues, text, spans)
+    return ParseResult(automaton, issues, text, spans, world.offers)

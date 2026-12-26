@@ -17,6 +17,16 @@ class Span:
     label: str = ""  # the value read, for people ("alive", "exactly 3")
 
 
+@dataclass(frozen=True)
+class Offer:
+    """A possible answer to the problem `message`: pieces of the original text to replace. Not
+    checked yet: `cellab.nlp.questions` only gives out those that settle the problem."""
+
+    message: str
+    label: str  # for a button
+    edits: tuple[tuple[int, int, str], ...]  # (start, end, new text), not overlapping
+
+
 UNREAD = "unread"  # kind of a span no template matched
 PROBLEM = "problem"  # kind of a span that was matched but makes no sense or contradicts another
 
@@ -31,6 +41,7 @@ class ParseResult(ValidationResult):
 
     text: str = ""
     spans: list[Span] = field(default_factory=list)
+    offers: list[Offer] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         if self.errors:
