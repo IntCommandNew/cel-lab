@@ -390,7 +390,9 @@ Streamlit's own.
   paper (`#EDF2F9`): *Your text* with the lab's marks, *How it was read* (cell types with their
   stain swatches, world, neighbours, rules as a numbered list) and, below a hairline, *Filled in for
   you*. Muted text on the tint is 5.4:1. Errors and warnings are the usual message tags, on the
-  copy. While nothing is written there is no copy, only the examples to start from.
+  copy. Last on the copy is the expander *As a complete description*: a muted line and the text in a
+  code block (mono, wrapped, with its copy button); closed at first, because the reading above
+  already says the same. While nothing is written there is no copy, only the examples to start from.
 - **Marks on the text** (*Your text* on the slip): each kind has a pale tint and its own underline,
   so colour is never the only cue: automaton and name white with a double ink line, cell types pink
   `#F8DEE8` solid, world green `#D9EBDD` dotted, rule violet `#DAD8EF` thin, condition amber

@@ -260,6 +260,27 @@ def test_describe_says_how_the_text_was_read_and_what_was_filled_in(app):
     assert "surrounding cells" in filled
 
 
+def test_the_complete_description_is_on_the_slip_and_reads_back(app):
+    describe(app, "Cells are dead or alive.\nDead cells with 3 alive neighbours become alive.")
+    text = next(c.value for c in app.code if c.value.startswith("Call it"))
+    assert "The grid is 40 x 30, edges wrap around." in text  # what was filled in is said
+    describe(app, text)
+    assert not app.error and not app.warning
+    assert text in [c.value for c in app.code]
+
+
+def test_the_slip_says_why_there_is_no_complete_description(app):
+    describe(
+        app,
+        "Cells are dead, alive or old.\n"
+        "A dead cell with 1 alive neighbour and 1 old neighbour stays dead.\n"
+        "A dead cell with at least 1 alive neighbour becomes alive.",
+    )
+    assert not app.error
+    assert "which has two meanings in a sentence" in texts(app)
+    assert not run_button(app).disabled
+
+
 def test_describe_errors_are_on_the_slip_once_and_block_running(app):
     describe(app, "Cells are dead or alive.\nA dead cell becomes *burning* somehow.")
     assert len(app.error) == 1

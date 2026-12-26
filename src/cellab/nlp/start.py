@@ -11,6 +11,7 @@ import re
 from dataclasses import dataclass, field
 
 from cellab.engine import usual_shares
+from cellab.model.looks import pattern_symbols
 from cellab.nlp.result import PROBLEM, Span
 from cellab.nlp.words import NUMBER, read_number
 
@@ -292,28 +293,9 @@ def _random(world, definition: dict, notice, problem) -> dict | None:
     return {"kind": "random", "probabilities": probabilities, "seed": seed}
 
 
-def _symbols(definition: dict, known: bool) -> dict[str, str]:
-    """What can be typed in a drawn pattern -> the state it means."""
-    default = definition["default_state"]
-    names = [s["name"] for s in definition["states"]]
-    typed = {s["symbol"]: s["name"] for s in definition["states"]} if known else {}
-    for name in names:
-        if sum(n[0] == name[0] for n in names) == 1:
-            typed.setdefault(name[0], name)
-            typed.setdefault(name[0].upper(), name)
-    typed.setdefault(".", default)
-    if len(names) == 2:
-        other = next(n for n in names if n != default)
-        for symbol, name in (("#", other), ("0", default), ("1", other)):
-            typed.setdefault(symbol, name)
-    for s in definition["states"]:
-        if s["name"] not in typed.values():
-            typed.setdefault(s["symbol"], s["name"])
-    return typed
-
-
 def _pattern(world, definition: dict, notice, problem) -> dict | None:
-    typed = _symbols(definition, world.known is not None and world.states is None)
+    own = world.known is not None and world.states is None
+    typed = pattern_symbols(definition["states"], definition["default_state"], own)
     rows = ["".join(row.split()) for row in world.start_rows]
     unknown = sorted({c for row in rows for c in row} - set(typed))
     if unknown:
