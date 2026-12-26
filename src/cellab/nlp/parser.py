@@ -43,7 +43,8 @@ def _explain(world: World, found: list[Sentence], unread: list[Sentence]) -> Non
         if names:
             world.problem(explainer.explain(sentence), offers=explainer.offers(sentence))
         elif fixed := explainer.correction(sentence):
-            world.problem(f'Not understood: "{words}". Did you mean "{fixed}"?')
+            message = f'Not understood: "{words}". Did you mean "{fixed}"?'
+            world.problem(message, offers=explainer.offers(sentence))
         elif reason := out_of_scope(sentence):
             world.problem(f'Not understood: "{words}". {reason}.')
         # Without cell types no rule can be read: that is the problem to report, once.

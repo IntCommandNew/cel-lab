@@ -210,7 +210,7 @@ the quality of the parser is what counts.
 *Upgrades for the release week, if time allows:*
 
 - [x] **Two-way sync:** a definition built or loaded elsewhere shows up as editable English text
-- [ ] **Clarifying questions** instead of errors for known ambiguities ("neighbours: the 8
+- [x] **Clarifying questions** instead of errors for known ambiguities ("neighbours: the 8
       surrounding cells or the 4 orthogonal ones?"), answered with buttons
 - [ ] Analysis questions asked in natural language ("how many alive cells after 50 steps?")
 - [ ] Named patterns in the initial world ("a glider at row 5, column 5")

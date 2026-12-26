@@ -188,7 +188,10 @@ class World:
         issue = Issue(level, "", message)
         if issue not in self.issues:
             self.issues.append(issue)
-            self.offers += [Offer(message, label, tuple(edits)) for label, edits in offers]
+            self.offer(message, offers)
+
+    def offer(self, message: str, offers: Iterable) -> None:
+        self.offers += [Offer(message, label, tuple(edits)) for label, edits in offers]
 
     def quote(self, start: int, end: int) -> str:
         return " ".join(self.text[start:end].split())

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+
 from cellab.model import Issue
 from cellab.model.looks import fill_looks
 from cellab.nlp.families import DEFAULT_THRESHOLD, cycle_rules, known_definition, known_family
@@ -109,8 +111,9 @@ def build_definition(world: World, rules: list[dict]) -> tuple[dict | None, list
     if world.radius is not None:
         hood["radius"] = world.radius
 
-    def problem(message: str) -> None:
+    def problem(message: str, offers: Iterable = ()) -> None:
         issues.append(Issue("error", "", message))
+        world.offer(message, offers)
 
     if start := starting_world(world, definition, notice, problem):
         definition["initial_world"] = start

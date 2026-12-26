@@ -238,6 +238,15 @@ class Explainer:
         if self.mixes_and_with_or(sentence):
             place = sentence.start, sentence.end
             return [(label, [(*place, ". ".join(cases))]) for label, cases in self._cases(sentence)]
+        if fixed := self.correction(sentence):
+            words = self.text[sentence.start : sentence.end].split()
+            changes = [
+                f'"{old}" to "{new}"'
+                for old, new in zip(words, fixed.split(), strict=True)
+                if old != new
+            ]
+            edit = sentence.start, sentence.end, fixed
+            return [(f"Change {', '.join(changes)}", [edit])]
         return []
 
     def explain(self, sentence: Sentence) -> str:

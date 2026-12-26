@@ -3531,3 +3531,40 @@ yep, go ahead with the plan
 - **Result:** "Edit in English" in Known automata, Build and JSON writes the automaton into Describe;
   colours and symbols are kept (`model/looks.py`), "Bring back my text" restores a replaced text.
   Tests and docs; committed on `feature/two-way-sync`, not pushed.
+
+### 2026-12-26 16:11 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+i checked and merged it, check main
+````
+
+- **Result:** Checked the merge of PR #62: `main` (d952d6d) equals the branch. All tests and the ruff
+  and character checks pass on it. Merged local branch deleted. No code changed.
+
+### 2026-12-26 16:12 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yep, create the branch and send me the plan first
+````
+
+- **Result:** Created `feature/clarifying-questions`, tried 20 unclear descriptions on the parser and
+  proposed a plan for answers as buttons. Waiting for the go-ahead. No code changed.
+
+### 2026-12-26 16:20 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yep, go ahead with both parts
+````
+
+- **Result:** Describe asks where a text has several meanings and offers one-click fixes
+  (`nlp/questions.py`, buttons on the slip, undo); every answer is parsed before it is offered.
+  Tests and docs; two commits on `feature/clarifying-questions`, not pushed.

@@ -328,8 +328,21 @@ class RuleReader:
                     f'"{stays[0].words}": nothing says what happens to other {state} cells, so '
                     f'they stay {state} too. You can add "otherwise it ...".',
                     "warning",
+                    offers=self._add_otherwise(state, stays),
                 )
         return self._merged(rules)
+
+    def _add_otherwise(self, state: str, stays: list[_Event]) -> list:
+        """What else the other cells could do, when there is only one thing."""
+        others = [name for name in self.names if name != state]
+        if state == "alive" and "dead" in others:
+            words = "otherwise it dies"
+        elif len(others) == 1:
+            words = f"otherwise it becomes {others[0]}"
+        else:
+            return []
+        end = max(e.place[1] for e in stays)
+        return [(f'Add "{words}"', [(end, end, f", {words}")])]
 
     def _stays_before(self, event: _Event) -> list[Condition]:
         """Conditions under which an earlier clause keeps the cell; warns when clauses disagree."""

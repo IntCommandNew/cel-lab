@@ -417,6 +417,24 @@ def test_undo_goes_back_through_several_answers_until_the_text_is_edited(app):
     assert "Undo the last answer" not in [b.label for b in app.button]
 
 
+def test_a_quick_fix_shows_what_the_user_typed_as_typed(app):
+    describe(app, UNCLEAR.replace("Only adjacent cells count.\n", "") + " A liv cell dies.")
+    button(app, 'Change "liv" to "live"').click().run()
+    assert app.text_area(key="describe_text").value.endswith("A live cell dies.")
+    assert not app.error
+
+
+def test_a_warning_with_a_fix_does_not_block_running(app):
+    describe(
+        app,
+        "Cells are dead or alive. A dead cell with 3 live neighbours becomes alive. "
+        "A live cell survives with 2 or 3 live neighbours.",
+    )
+    assert len(app.warning) == 1 and not app.error and not run_button(app).disabled
+    button(app, 'Add "otherwise it dies"').click().run()
+    assert not app.warning and "becomes dead if it has fewer than 2" in slip_reading(app)
+
+
 def test_other_errors_are_shown_next_to_questions(app):
     describe(app, UNCLEAR + "\nMake it *pretty*.")
     assert len(app.error) == 2

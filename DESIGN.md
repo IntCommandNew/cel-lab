@@ -395,6 +395,9 @@ Streamlit's own.
   already says the same. *Bring back my text* (undo icon, plain key) stands right under the field,
   only while there is a text to bring back. While nothing is written there is no copy, only the
   examples to start from.
+- **Questions** (on the slip's copy): the usual message tag, one per question, and right under it the
+  answers as plain keys in a row that wraps. No answer is highlighted: the slip does not suggest
+  which one is meant. *Undo the last answer* looks and stands like *Bring back my text*.
 - **Marks on the text** (*Your text* on the slip): each kind has a pale tint and its own underline,
   so colour is never the only cue: automaton and name white with a double ink line, cell types pink
   `#F8DEE8` solid, world green `#D9EBDD` dotted, rule violet `#DAD8EF` thin, condition amber

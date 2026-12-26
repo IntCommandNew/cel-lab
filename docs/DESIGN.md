@@ -294,6 +294,15 @@ issues) plus the text and its **spans** - which characters of the original text 
 (and which were not read, or make no sense: "50 by 50" after "40 by 30"), for highlighting. With any
 error there is no automaton.
 
+**Questions** (`nlp/questions.py`): a problem can carry *offers*, possible answers made of a label
+and edits of the original text. `questions(result)` parses the text with each one applied and gives
+out only those that leave fewer problems, so an answer never leads nowhere. Nothing is remembered
+outside the text, and `parse` still reports an error until one is chosen. Several meanings: which
+neighbours; "and" with "or" (a sentence for each case, in both readings); "otherwise" after a
+condition with a chance; two values for the same thing. One known correction: a typo, an exact
+number of cells as a share, "otherwise it dies" after survival alone. What only the user knows (how
+likely, how many, an undeclared cell type) gets no offer.
+
 **Rules** (`nlp/rules.py`, `nlp/conditions.py`): every clause says that cells of some states change
 or stay, under some condition. "Otherwise" and "all other live cells" are worked out last, as the
 opposite of what was said to stay, so "2 or 3 survive, otherwise it dies" becomes one rule (`not_in
@@ -491,6 +500,10 @@ an upright, unjoined print handwriting, so it stays easy to read.
   holds its canonical English, with every filled-in value said, ready to copy, or the reason there
   is none; *Edit in the form* and *Edit as JSON* copy what was read (the text itself is kept and
   does not follow those edits). The text survives switching the source or the page.
+- **Questions on the slip**: a message with answers (section 9, *Questions*) gets a tag of its own,
+  titled *Which do you mean?* or, with one answer, *Quick fix*, and its answers as buttons under
+  it; the other messages stay together in one tag. A click changes the text in the field. *Undo the
+  last answer* goes back one answer at a time, until the text is edited by hand.
 - **Edit in English** (*Known automata*, *Build* and *JSON*) writes the definition as sentences
   (canonical English, section 9) into *Describe* and switches there. Like the other *Edit* buttons
   it copies: later edits do not change where it came from. When the automaton can not be said in

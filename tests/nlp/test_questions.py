@@ -130,6 +130,57 @@ def test_a_contradiction_never_drops_something_else():
     assert result.errors and questions(result) == []
 
 
+@pytest.mark.parametrize(
+    "text,label,new",
+    [
+        (
+            LIFE + "A dead cell becomes alvie if exactly 3 neighbours are alive.",
+            'Change "alvie" to "alive"',
+            LIFE + "A dead cell becomes alive if exactly 3 neighbours are alive.",
+        ),
+        (
+            LIFE + BIRTH + "The gird is 50 by 50.",
+            'Change "gird" to "grid"',
+            LIFE + BIRTH + "The grid is 50 by 50.",
+        ),
+        (
+            LIFE + BIRTH + "Start with 12 alive cells.",
+            "Use 1% alive cells",
+            LIFE + BIRTH + "Start with 1% alive cells.",
+        ),
+        (
+            LIFE + BIRTH + "A live cell survives with 2 or 3 live neighbours.",
+            'Add "otherwise it dies"',
+            LIFE + BIRTH + "A live cell survives with 2 or 3 live neighbours, otherwise it dies.",
+        ),
+        (
+            "Cells are on or off. An on cell stays on if it has 2 on neighbours.",
+            'Add "otherwise it becomes off"',
+            "Cells are on or off. An on cell stays on if it has 2 on neighbours, otherwise it "
+            "becomes off.",
+        ),
+    ],
+)
+def test_quick_fixes(text, label, new):
+    assert ask(text) == {label: new}
+    assert parse(new).ok and not parse(new).warnings
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        LIFE + "A dead cell sometimes becomes alive.",  # how likely?
+        LIFE + BIRTH + "Start with some alive cells.",  # how many?
+        LIFE + "A dead cell becomes burning if it has 3 alive neighbours.",
+        FOREST + "A tree stays a tree if it has 2 tree neighbours.",  # what do the others do?
+        LIFE + BIRTH + "Start with 5000 alive cells.",  # more than there are
+    ],
+)
+def test_what_only_the_user_knows_is_not_guessed(text):
+    result = parse(text)
+    assert (result.errors or result.warnings) and questions(result) == []
+
+
 def test_answers_settle_one_problem_at_a_time():
     text = f"{LIFE}{BIRTH}Only adjacent cells count. The grid is 40 by 30. The grid is 50 by 50."
     result = parse(text)
