@@ -196,7 +196,7 @@ the quality of the parser is what counts.
 - [x] Initial-world sentences (random density, centre cell, text pattern)
 - [x] Canonical English (definition -> text, from `cellab.model.describe`) for confirmation &
       round-trip tests
-- [ ] Supported-language guide `docs/LANGUAGE.md` for users
+- [x] Supported-language guide `docs/LANGUAGE.md` for users
 - [x] Probabilistic rules in the parser ("with probability p") + stochastic Forest Fire / SIR
       presets (carried over from Sprint 3; the engine already supports them)
 

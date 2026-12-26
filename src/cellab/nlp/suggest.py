@@ -50,6 +50,12 @@ _OUT_OF_SCOPE = (
         "each state",
     ),
     (
+        rf"(?:older|younger) than|for (?:more than |at least |exactly )?{NUMBER} "
+        rf"(?:generations?|steps?|turns?)|{NUMBER} (?:generations?|steps?|turns?) (?:old|ago)",
+        "A cell does not know how long it has been in its state. Use one cell type for each age, "
+        "such as young and old",
+    ),
+    (
         r"energy|age|ages|hungry|hunger|eats?|reproduces?|remembers?|memory",
         "A cell has nothing but its state: rules can only count the neighbours in each state",
     ),
@@ -65,6 +71,7 @@ _OUT_OF_SCOPE = (
 )
 
 
+_IF = re.compile(r"\b(?:if|when|whenever|unless|with|has|have) ")
 _VAGUE = re.compile(r"\b(?:lots|many|few|some|several|most|mostly)\b")
 
 
@@ -144,8 +151,31 @@ class Explainer:
                 return self.text[start:end]
         return None
 
+    def mixes_and_with_or(self, sentence: Sentence) -> bool:
+        """Whether the condition is only unreadable because it needs both "and" and "or": each
+        side of one of them is readable, and the first side has the other one."""
+        condition = _IF.search(sentence.text)
+        if condition is None:
+            return False
+        lead = self.text[sentence.start : sentence.source(0, condition.end())[1]]
+        for joint in re.finditer(r",? (and|or) ", sentence.text):
+            before = sentence.text[condition.end() : max(joint.start(), condition.end())]
+            other = "or" if joint[1] == "and" else "and"
+            if not re.search(rf" {other} ", before) or joint.end() >= len(sentence.text):
+                continue
+            head_end = sentence.source(0, joint.start())[1]
+            tail = self.text[sentence.source(joint.end(), len(sentence.text))[0] : sentence.end]
+            if self.readable(self.text[sentence.start : head_end]) and self.readable(lead + tail):
+                return True
+        return False
+
     def explain(self, sentence: Sentence) -> str:
         words = " ".join(self.text[sentence.start : sentence.end].split())
+        if self.mixes_and_with_or(sentence):
+            return (
+                f'Not understood: "{words}". With both "and" and "or" a condition can be read in '
+                "two ways. Write a sentence of its own for each case."
+            )
         if fixed := self.correction(sentence):
             return f'Not understood: "{words}". Did you mean "{fixed}"?'
         if START_CUE.search(sentence.text) and _VAGUE.search(sentence.text):

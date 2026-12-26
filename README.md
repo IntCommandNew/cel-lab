@@ -237,6 +237,7 @@ After merging, GitHub deletes the branch automatically; locally run `git checkou
 
 ## Documentation
 
+- [docs/LANGUAGE.md](docs/LANGUAGE.md) - **user guide**: how to describe an automaton in English
 - [docs/SPECIFICATION.md](docs/SPECIFICATION.md) - summary of the course requirements
 - [docs/DESIGN.md](docs/DESIGN.md) - formal model, validation, analysis, parser and experiment
   design

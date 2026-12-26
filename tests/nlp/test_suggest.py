@@ -124,3 +124,41 @@ def test_many_bad_sentences_are_explained_quickly():
     start = time.perf_counter()
     assert not parse(text).ok
     assert time.perf_counter() - start < 3
+
+
+@pytest.mark.parametrize(
+    "condition",
+    [
+        "it has 3 alive neighbours and 1 dead neighbour or 5 alive neighbours",
+        "it has 3 alive neighbours or 5 alive neighbours and 1 dead neighbour",
+        "it has 1 dead neighbour, or 3 alive neighbours and 5 dead neighbours",
+    ],
+)
+def test_and_with_or_is_named_as_the_problem(condition):
+    (message,) = errors(LIFE + f"A dead cell becomes alive if {condition}.")
+    assert 'both "and" and "or"' in message and "each case" in message
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "A dead or alive cell becomes alive if it has 3 alive neighbours and good luck",
+        "A dead cell becomes alive if it has 2 or 3 alive neighbours and good luck",
+    ],
+)
+def test_and_with_or_is_not_blamed_for_something_else(sentence):
+    (message,) = errors(f"{LIFE}{sentence}.")
+    assert "both" not in message
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "An alive cell older than 3 generations dies",
+        "An alive cell dies if it has been alive for 3 generations",
+        "A cell that is 5 steps old dies",
+    ],
+)
+def test_the_age_of_a_cell(sentence):
+    (message,) = errors(f"{LIFE}{sentence}.")
+    assert "how long it has been in its state" in message
