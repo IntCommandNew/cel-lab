@@ -14,7 +14,8 @@ import streamlit as st
 
 from cellab.model import Automaton, describe_rule
 from cellab.model.describe import describe_grid, describe_initial_world, describe_neighborhood
-from cellab.nlp import PROBLEM, UNREAD, ParseResult, in_english, parse
+from cellab.model.looks import looks_of, with_looks
+from cellab.nlp import PROBLEM, UNREAD, English, ParseResult, in_english, parse
 from cellab.ui.components import render_issues, swatch
 
 MAX_CHARACTERS = 5000
@@ -53,12 +54,52 @@ MARKS = (
 _MARK_OF = {kind: mark for mark, _, kinds in MARKS for kind in kinds}
 
 
-def _set_text(text: str) -> None:
-    st.session_state.describe_text = st.session_state.describe_draft = text
+# Session keys besides the text ("describe_draft"): "describe_looks", the symbols and colours of
+# the automaton the text was written from, which sentences do not say; "describe_written", that
+# text as it was written; "describe_replaced", the user's own (text, looks) it took the place of.
+
+
+def _set_text(text: str, looks: dict | None = None) -> None:
+    ss = st.session_state
+    ss.describe_text = ss.describe_draft = text
+    ss.describe_looks = looks or {}
 
 
 def _on_edit() -> None:
-    st.session_state.describe_draft = st.session_state.describe_text
+    ss = st.session_state
+    ss.describe_draft = ss.describe_text
+    if not ss.describe_draft.strip():  # what comes next is another automaton
+        ss.describe_looks = {}
+
+
+@st.cache_data(max_entries=50)
+def english_of(automaton: Automaton) -> English:
+    return in_english(automaton)
+
+
+def _keep_own_text() -> None:
+    """Remember the text in the field if the user wrote or changed it."""
+    ss = st.session_state
+    text = ss.describe_draft
+    own = text.strip() and text != ss.get("describe_written")
+    ss.describe_replaced = (text, ss.get("describe_looks", {})) if own else None
+
+
+def write_description(automaton: Automaton, text: str) -> None:
+    """Put an automaton made elsewhere into the field, as the sentences `text`."""
+    ss = st.session_state
+    if text != ss.describe_draft:
+        earlier = ss.get("describe_replaced")
+        _keep_own_text()
+        ss.describe_replaced = ss.describe_replaced or earlier
+    ss.describe_written = text
+    _set_text(text, looks_of(automaton))
+
+
+def _bring_back() -> None:
+    text, looks = st.session_state.describe_replaced
+    _keep_own_text()  # changes made since are not lost either
+    _set_text(text, looks)
 
 
 def _reading_html(automaton: Automaton, result: ParseResult) -> str:
@@ -116,7 +157,7 @@ def _marked_html(result: ParseResult) -> str:
 
 def _full_description(automaton: Automaton) -> None:
     """The complete automaton in sentences, nothing left to fill in, to check or to copy."""
-    english = in_english(automaton)
+    english = english_of(automaton)
     with st.expander("As a complete description"):
         if english.text is None:
             st.html(
@@ -153,6 +194,13 @@ def order_slip() -> ParseResult | None:
             "be named instead: Game of Life, B36/S23, rule 110, cyclic automaton with 5 states. "
             'Add "Call it ..." to give yours a name.',
         )
+        if ss.get("describe_replaced"):
+            st.button(
+                "Bring back my text",
+                icon=":material/undo:",
+                on_click=_bring_back,
+                help="Put back the description you had here before this one.",
+            )
         text = ss.describe_draft
         if not text.strip():
             st.html(
@@ -168,6 +216,8 @@ def order_slip() -> ParseResult | None:
             st.button("Read the description")
             st.html('<p class="cl-slip-hint">or press Ctrl+Enter</p>', width="content")
         result = parse(text)
+        if result.automaton is not None and ss.get("describe_looks"):
+            result.automaton = with_looks(result.automaton, ss.describe_looks)
         with st.container(key="slip_copy"):
             render_issues(result, "This description can't be used yet")
             st.html(_marked_html(result))

@@ -382,17 +382,19 @@ Streamlit's own.
   automata show their space-time triangle. The radio's circle is hidden; the selected dish has an
   accent ring and a bold name; keyboard focus is a 2px accent outline. Being a real radio group,
   it keeps arrow-key navigation, screen-reader names and `AppTest` support.
-- **Order slip** (*Describe*, `ui/order_slip.py`): a lab order form with a tear-off copy, on
-  paper `#FFFEFB` with 2px corners. The user writes on the ruled top half: the text area's lines
+- **Order slip** (*Describe*, `ui/order_slip.py`): a lab order form with a tear-off copy, on paper
+  `#FFFEFB` with 2px corners. The user writes on the ruled top half: the text area's lines
   (`#D5DFEC`) are exactly one line of text apart (1.8rem) and scroll with it; its outline is
-  `#7A8094` (3.9:1). The typed text stays in Atkinson Hyperlegible, because it is a control. Under
-  a dashed perforation (`#9AA6BC`) with a notch at each edge is the lab's copy, tinted like carbon
+  `#7A8094` (3.9:1). The typed text stays in Atkinson Hyperlegible, because it is a control. Under a
+  dashed perforation (`#9AA6BC`) with a notch at each edge is the lab's copy, tinted like carbon
   paper (`#EDF2F9`): *Your text* with the lab's marks, *How it was read* (cell types with their
   stain swatches, world, neighbours, rules as a numbered list) and, below a hairline, *Filled in for
   you*. Muted text on the tint is 5.4:1. Errors and warnings are the usual message tags, on the
   copy. Last on the copy is the expander *As a complete description*: a muted line and the text in a
   code block (mono, wrapped, with its copy button); closed at first, because the reading above
-  already says the same. While nothing is written there is no copy, only the examples to start from.
+  already says the same. *Bring back my text* (undo icon, plain key) stands right under the field,
+  only while there is a text to bring back. While nothing is written there is no copy, only the
+  examples to start from.
 - **Marks on the text** (*Your text* on the slip): each kind has a pale tint and its own underline,
   so colour is never the only cue: automaton and name white with a double ink line, cell types pink
   `#F8DEE8` solid, world green `#D9EBDD` dotted, rule violet `#DAD8EF` thin, condition amber

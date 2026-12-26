@@ -298,6 +298,12 @@ some have to be said differently:
 "The most common state" is only understood with two cell types, because CelLab can not compare two
 counts. With more types use "the majority", which is more than half.
 
+## Starting from an existing automaton
+
+*Edit in English*, under a known automaton, the form or a JSON definition, writes that automaton as
+sentences for you to change. Cell types keep their colours as long as you keep their names. If you
+had a text of your own in the field, *Bring back my text* returns it.
+
 ## Copying a description
 
 Under a description that was read, *As a complete description* holds the same automaton with every

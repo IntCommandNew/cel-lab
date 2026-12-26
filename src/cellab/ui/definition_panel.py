@@ -27,7 +27,7 @@ from cellab.ui.build_form import (
 )
 from cellab.ui.builder import definition_from_form, form_from_definition
 from cellab.ui.components import empty_bench, render_issues
-from cellab.ui.order_slip import order_slip
+from cellab.ui.order_slip import english_of, order_slip, write_description
 from cellab.ui.run_logic import culture_png
 from cellab.ui.specimen import specimen_html
 
@@ -140,6 +140,11 @@ def _edit_form_as_json() -> None:
     _set_source("json")
 
 
+def _edit_in_english(automaton: Automaton, text: str) -> None:
+    write_description(automaton, text)
+    _set_source("describe")
+
+
 def _on_source_change() -> None:
     source = st.session_state.source_choice = st.session_state.source
     if source == "json" and not st.session_state.json_draft.strip():
@@ -163,6 +168,23 @@ def _on_upload() -> None:
 
 
 # --- step 1 ---------------------------------------------------------------------------------
+
+
+def _english_button(result: ValidationResult) -> None:
+    english = english_of(result.automaton) if result.ok else None
+    if english is None:
+        reason = "Fix the definition first."
+    elif english.text is None:
+        reason = f"This automaton can not be written in sentences. {english.reason}"
+    else:
+        reason = None
+    st.button(
+        "Edit in English",
+        on_click=_edit_in_english,
+        args=(result.automaton, english.text if english else None),
+        disabled=reason is not None,
+        help=reason or "Write this automaton as sentences in Describe to change it there.",
+    )
 
 
 def automaton_section() -> ValidationResult | None:
@@ -214,6 +236,7 @@ def automaton_section() -> ValidationResult | None:
             horizontal=True,
         )
         st.html(dish_css(tuple(preset_ids())))
+        result = validate_json(preset_text(st.session_state.preset_choice))
         with st.container(horizontal=True):
             st.button(
                 "Edit in the form",
@@ -225,17 +248,20 @@ def automaton_section() -> ValidationResult | None:
                 on_click=_edit_preset_as_json,
                 help="Copy this definition to the JSON editor to change it.",
             )
-        return validate_json(preset_text(st.session_state.preset_choice))
+            _english_button(result)
+        return result
 
     if source == "build":
         # drawn as a protocol sheet held on a clipboard: the board, the paper on it
         with st.container(key="clipboard"), st.container(key="protocol"):
             result, _ = builder_section()
-        st.button(
-            "Edit as JSON",
-            on_click=_edit_form_as_json,
-            help="Copy what the form produces to the JSON editor.",
-        )
+        with st.container(horizontal=True):
+            st.button(
+                "Edit as JSON",
+                on_click=_edit_form_as_json,
+                help="Copy what the form produces to the JSON editor.",
+            )
+            _english_button(result)
         return result
 
     st.file_uploader(
@@ -257,12 +283,14 @@ def automaton_section() -> ValidationResult | None:
     result = validate_json(text)
     if result.ok:
         _, reason = form_from_definition(json.loads(text))
-        st.button(
-            "Edit in the form",
-            on_click=_edit_json_in_form,
-            disabled=reason is not None,
-            help=reason or "Copy this definition to the form builder.",
-        )
+        with st.container(horizontal=True):
+            st.button(
+                "Edit in the form",
+                on_click=_edit_json_in_form,
+                disabled=reason is not None,
+                help=reason or "Copy this definition to the form builder.",
+            )
+            _english_button(result)
     return result
 
 
