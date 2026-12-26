@@ -1,0 +1,304 @@
+# Describing an automaton in English
+
+This guide is for people who use CelLab. In the *Lab*, choose *Describe* in step 1 and write what
+your automaton is like in plain English sentences. CelLab reads them with fixed rules, not with an
+AI model, so it knows certain ways of saying things. This page lists them.
+
+Every example here is tested: the program reads each one exactly as this page says.
+
+## Quick start
+
+Copy this into the *Describe* field:
+
+```text
+Cells are empty, tree or fire.
+The grid is 60 by 45. Cells outside the grid are empty.
+Only the 4 orthogonal neighbours count.
+A tree catches fire if at least one neighbour is burning.
+Fire always becomes empty.
+An empty cell becomes a tree with probability 0.01.
+Start with 55% trees and 0.5% fire at random.
+Call it My forest.
+```
+
+Line by line: the kinds of cells, the size of the world and what lies outside it, which cells are
+neighbours, three rules, the starting world and a name. Only the cell types are always needed, and
+rules if anything is to happen. The order of the sentences is up to you, except that rules are
+tried from top to bottom.
+
+## How your text is read
+
+- **One fact per sentence** works best. End a sentence with a full stop, or start a new line with a
+  capital letter. Lists with "-" or "1." work too.
+- **Nothing is guessed.** If one sentence is not understood, the automaton is not run. The message
+  says which sentence it is and, where possible, how to write it.
+- **Check the reading.** *Your text* marks what every phrase was read as. *How it was read* says the
+  result in CelLab's own words, the same words as in the tables below.
+- **Capitals do not matter**, and neither do British or American spellings.
+
+What you leave out is filled in, and listed under *Filled in for you*:
+
+| Not said | Filled in |
+| --- | --- |
+| Grid size | 40 x 30 |
+| Edges | they wrap around: the left edge touches the right one, the top the bottom |
+| Neighbours | the 8 surrounding cells |
+| Default cell type | *dead*, *empty* or *off* if you have one of them, otherwise the first one you name |
+| Starting world | chosen in step 2 of the Lab |
+
+## Cell types
+
+<!-- examples: states -->
+
+| You write | Cell types |
+| --- | --- |
+| `Cells are dead or alive.` | dead, alive |
+| `Each cell can be empty, tree or fire.` | empty, tree, fire |
+| `States: rock, paper, scissors.` | rock, paper, scissors |
+| `There are 3 cell types: bare soil, young tree and old tree.` | bare soil, young tree, old tree |
+
+The first cell type is the default one: cells you say nothing about have it. A type called *dead*,
+*empty* or *off* is the default wherever it is in the list.
+
+In rules you can use the plural ("trees") and these other words for a type:
+
+| Cell type | Also understood |
+| --- | --- |
+| alive | live, living |
+| dead | lifeless |
+| empty | blank, vacant |
+| fire | burning, on fire |
+| susceptible | healthy |
+| infected | sick, ill |
+| recovered | immune |
+
+To name the automaton, write `Call it Night Sky.`
+
+## The world
+
+<!-- examples: grid; Cells are dead or alive. -->
+
+| You write | World |
+| --- | --- |
+| `The grid is 60 by 45.` | 60 x 45, edges wrap around |
+| `A 60 x 45 grid.` | 60 x 45, edges wrap around |
+| `The grid is 60 wide and 45 high.` | 60 x 45, edges wrap around |
+| `A row of 81 cells.` | 81 x 1, edges wrap around |
+| `The world is a torus.` | 40 x 30, edges wrap around |
+| `The edges do not wrap.` | 40 x 30, cells outside the grid count as dead |
+| `Cells outside the grid are alive.` | 40 x 30, cells outside the grid count as alive |
+
+Width and height go from 1 to 1000.
+
+<!-- examples: neighbours; Cells are dead or alive. -->
+
+| You write | Neighbours |
+| --- | --- |
+| `Neighbours are the 8 surrounding cells.` | the 8 surrounding cells |
+| `Use the Moore neighbourhood with radius 2.` | the 24 surrounding cells within distance 2 |
+| `Only the 4 orthogonal neighbours count.` | the 4 cells above, below, left and right |
+| `Use the von Neumann neighbourhood.` | the 4 cells above, below, left and right |
+| `Each cell looks at its left and right neighbours.` | the left and right cell |
+
+## Rules
+
+A rule says which cells change, into what, and when. A cell that no rule speaks of stays as it is.
+
+<!-- examples: rules; Cells are dead or alive. -->
+
+| You write | Rules |
+| --- | --- |
+| `A dead cell becomes alive if it has exactly 3 alive neighbours.` | A dead cell becomes alive if it has exactly 3 alive neighbours. |
+| `Dead cells with 3 live neighbours come to life.` | A dead cell becomes alive if it has exactly 3 alive neighbours. |
+| `If a dead cell has 3 live neighbours, it becomes alive.` | A dead cell becomes alive if it has exactly 3 alive neighbours. |
+| `Live cells always become dead.` | An alive cell always becomes dead. |
+| `A live cell dies unless it has 2 or 3 live neighbours.` | An alive cell becomes dead if it has fewer than 2 or more than 3 alive neighbours. |
+| `A live cell survives with 2 or 3 live neighbours, otherwise it dies.` | An alive cell becomes dead if it has fewer than 2 or more than 3 alive neighbours. |
+
+Some verbs name the new type themselves: *dies* (dead), *is born* and *comes to life* (alive),
+*catches fire* and *ignites* (fire), *recovers* (recovered), *crystallises* (crystal).
+
+<!-- examples: rules; Cells are empty, tree or fire. -->
+
+| You write | Rules |
+| --- | --- |
+| `A tree catches fire if at least one neighbour is burning.` | A tree cell becomes fire if it has at least 1 fire neighbour. |
+| `Tree or fire cells become empty if they have more than 5 fire neighbours.` | A tree or fire cell becomes empty if it has more than 5 fire neighbours. |
+
+- **Survival alone kills nothing.** "A live cell survives with 2 or 3 live neighbours" only says who
+  stays. Add "otherwise it dies" to say what happens to the others.
+- **The first rule that fits decides.** When two rules disagree about a cell, the one written first
+  counts, and a warning tells you.
+- **All cells change at the same time**, looking at the previous generation.
+
+### Rules for every cell type at once
+
+<!-- examples: rules; Cells are a or b. -->
+
+| You write | Rules |
+| --- | --- |
+| `Each cell takes the state of the majority of its neighbours.` | A b cell becomes a if it has at least 5 a neighbours. An a cell becomes b if it has at least 5 b neighbours. |
+
+<!-- examples: rules; Cells are rock, paper or scissors. -->
+
+| You write | Rules |
+| --- | --- |
+| `Each cell advances to the next state when at least 3 neighbours have it.` | A rock cell becomes paper if it has at least 3 paper neighbours. A paper cell becomes scissors if it has at least 3 scissors neighbours. A scissors cell becomes rock if it has at least 3 rock neighbours. |
+
+A majority is more than half of the neighbours. Without one, as in a tie, a cell stays as it is.
+The next state is the one after it in your list; after the last one comes the first.
+
+## Conditions
+
+Put any of these before "alive neighbours", for example `A dead cell becomes alive if it has 2 or
+more alive neighbours.`
+
+<!-- examples: conditions -->
+
+| You write | Meaning |
+| --- | --- |
+| `3` | exactly 3 |
+| `exactly 3` | exactly 3 |
+| `three` | exactly 3 |
+| `at least 2` | at least 2 |
+| `2 or more` | at least 2 |
+| `any` | at least 1 |
+| `at most 4` | at most 4 |
+| `more than 2` | more than 2 |
+| `fewer than 3` | fewer than 3 |
+| `no` | exactly 0 |
+| `between 2 and 4` | between 2 and 4 |
+| `2 to 4` | between 2 and 4 |
+| `2 or 3` | exactly 2 or 3 |
+| `2, 3 or 6` | exactly 2, 3 or 6 |
+
+A bare number is exact: "3 alive neighbours" is not "3 or more".
+
+<!-- examples: rules; Cells are empty, tree or fire. -->
+
+| You write | Rules |
+| --- | --- |
+| `A tree becomes fire if 2 of its neighbours are burning.` | A tree cell becomes fire if it has exactly 2 fire neighbours. |
+| `A tree becomes fire if all its neighbours are burning.` | A tree cell becomes fire if it has exactly 8 fire neighbours. |
+| `A tree becomes fire if most of its neighbours are burning.` | A tree cell becomes fire if it has at least 5 fire neighbours. |
+| `A tree becomes fire if it has a number of fire neighbours other than 3.` | A tree cell becomes fire if it has a number of fire neighbours other than 3. |
+| `A tree becomes fire if it has at least 2 fire or empty neighbours.` | A tree cell becomes fire if it has at least 2 fire or empty neighbours. |
+| `A tree becomes fire if it has at least 1 fire neighbour and no empty neighbours.` | A tree cell becomes fire if it has at least 1 fire neighbour and it has exactly 0 empty neighbours. |
+
+Join conditions with "and" or with "or", but not with both in one sentence.
+
+## Chances
+
+<!-- examples: rules; Cells are empty, tree or fire. -->
+
+| You write | Rules |
+| --- | --- |
+| `An empty cell becomes a tree with probability 0.05.` | An empty cell becomes tree with probability 0.05. |
+| `A tree has a 1% chance of catching fire.` | A tree cell becomes fire with probability 0.01. |
+| `5% of the empty cells become trees.` | An empty cell becomes tree with probability 0.05. |
+| `A tree becomes fire with probability 0.3 if it has a fire neighbour.` | A tree cell becomes fire if it has at least 1 fire neighbour, with probability 0.3. |
+| `Trees stay trees with probability 0.9, otherwise they become empty.` | A tree cell becomes empty with probability 0.1. |
+| `A tree becomes fire with 50% and empty with 25%.` | A tree cell becomes fire with probability 0.5. A tree cell becomes empty with probability 0.5. |
+
+Every cell draws for itself in every generation. In the last example the second rule says 0.5
+because it is only tried on the half of the trees that did not catch fire: that is 25% of all.
+
+## Known automata and shorthands
+
+Name a known automaton and you need nothing else:
+
+<!-- examples: known -->
+
+| You write | Automaton |
+| --- | --- |
+| `Conway's Game of Life.` | Game of Life |
+| `Brian's Brain.` | Brian's Brain |
+| `Forest fire.` | Forest Fire |
+| `Forest fire with lightning.` | Forest Fire (lightning) |
+| `Voter model.` | Voter model |
+| `Crystal growth.` | Crystal growth |
+| `SIR epidemic.` | SIR epidemic |
+| `Stochastic SIR model.` | SIR epidemic (chances) |
+| `B36/S23` | HighLife (B36/S23) |
+| `Life without death.` | Life without death (B3/S012345678) |
+| `Rule 110 on a row of 101 cells.` | Rule 110 |
+| `Cyclic automaton with 5 states and threshold 3.` | Cyclic (5 states, threshold 3) |
+
+`B36/S23` means: a cell is born with 3 or 6 live neighbours and survives with 2 or 3. Rules 0 to 255
+are the elementary automata on a single row. In a cyclic automaton (2 to 20 states) a cell moves on
+when enough neighbours, the threshold, have the next state.
+
+You can change a known automaton. What you say wins, the rest stays:
+
+```text
+Game of Life on a 100 by 100 grid. The edges do not wrap.
+```
+
+With a shorthand you can also name the cell types yourself:
+
+```text
+Cells are white or black. Rule 90. Start with one black cell in the centre.
+```
+
+## The starting world
+
+If you say nothing, choose it in step 2 of the Lab.
+
+<!-- examples: start; Cells are empty, tree or fire. -->
+
+| You write | Start |
+| --- | --- |
+| `Start with 55% trees and 0.5% fire at random.` | random, 55% tree and 0.5% fire (seed 1), the rest empty |
+| `Start with 20% trees at random, seed 7.` | random, 20% tree (seed 7), the rest empty |
+| `Half of the cells start as trees.` | random, 50% tree (seed 1), the rest empty |
+| `Start randomly.` | random, 15% tree and 15% fire (seed 1), the rest empty |
+| `Start with one tree in the centre.` | one tree cell in the centre |
+
+The same seed always gives the same world. You can also draw a pattern, which is placed in the
+centre. With two cell types use `.` for the default one and `#` for the other:
+
+```text
+Cells are dead or alive. B3/S23.
+Start with this pattern:
+.#.
+..#
+###
+```
+
+With more cell types use the first letter of each type:
+
+```text
+Cells are empty, tree or fire. Fire always becomes empty.
+A tree catches fire if at least one neighbour is burning.
+Start with this pattern:
+ttt
+tft
+ttt
+```
+
+## What it can not do
+
+CelLab's cells only have a type and only count their neighbours. Some things can not be said, and
+some have to be said differently:
+
+<!-- examples: refused; Cells are dead or alive. -->
+
+| Not understood | Why, and what to write |
+| --- | --- |
+| `A dead cell moves left.` | Cells can not move. |
+| `A dead cell becomes alive if the cell above it is alive.` | Directions can not be told apart, only counted: `A dead cell becomes alive if it has exactly 1 alive neighbour.` |
+| `An alive cell older than 3 generations dies.` | Cells do not know their age. Use one cell type for each age. |
+| `A dead cell becomes alive if it has 3 alive neighbours and 1 dead neighbour or 5 alive neighbours.` | "And" with "or" has two meanings. Write two sentences: `A dead cell becomes alive if it has 3 alive neighbours and 1 dead neighbour.` `A dead cell becomes alive if it has 5 alive neighbours.` |
+| `A dead cell sometimes becomes alive.` | Say how likely it is: `A dead cell becomes alive with probability 0.1.` |
+| `Neighbours are the adjacent cells.` | Say which ones: `Neighbours are the 8 surrounding cells.` or `Only the 4 orthogonal neighbours count.` |
+| `Start with 10 alive cells.` | Only shares work, not exact numbers: `Start with 1% alive cells at random.` |
+| `Start with one alive cell at row 5.` | A cell or pattern is always placed in the centre: `Start with one alive cell in the centre.` You can paint any world with *Draw* in step 2. |
+| `A dead cell becomes alive if it has exactly 9 alive neighbours.` | A cell has 8 neighbours, unless you choose a larger neighbourhood. |
+
+"The most common state" is only understood with two cell types, because CelLab can not compare two
+counts. With more types use "the majority", which is more than half.
+
+## Copying a description
+
+Under a description that was read, *As a complete description* holds the same automaton with every
+detail said. Copy it to keep the automaton as text or to send it to someone.

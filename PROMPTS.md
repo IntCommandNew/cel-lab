@@ -3457,3 +3457,40 @@ ok, sounds good
 - **Result:** Canonical English on `feature/canonical-english`: writer `model.to_english`, checked by
   `nlp.in_english` (`nlp/readback.py`), "As a complete description" on the Describe slip, parser
   reads "other than 3", round-trip tests incl. 300 random definitions; docs updated. Not committed.
+
+### 2026-12-26 14:57 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+alright i checked and merged the branch, check main
+````
+
+- **Result:** Checked the merge of PR #60: `main` (f6b32fa) equals the branch. Ran all tests and the ruff
+  and character checks on it. Local `main` updated, merged local branch deleted. No code changed.
+
+### 2026-12-26 15:03 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yep, create the branch and send me the plan first so i can check it out
+````
+
+- **Result:** Created `feature/language-guide`; tried 86 candidate sentences on the parser and proposed
+  a plan for `docs/LANGUAGE.md` with tested examples. Waiting for the go-ahead. No code changed.
+
+### 2026-12-26 15:12 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yeah you can go ahead, include the two error messages too
+````
+
+- **Result:** User guide `docs/LANGUAGE.md`; `tests/nlp/test_language_guide.py` checks every example in
+  it. Clearer messages for "and" mixed with "or" and for the age of a cell (`nlp/suggest.py`).
+  Two commits on `feature/language-guide`, not pushed.

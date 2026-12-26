@@ -243,7 +243,9 @@ files): any other content makes it refuse, so a wrong path never deletes other d
 
 ## 9. Natural-language parser (Deliverable 4)
 
-Users write ordinary English sentences from a documented, growing set of supported patterns.
+Users write ordinary English sentences from a documented, growing set of supported patterns. The
+guide for them is [`LANGUAGE.md`](LANGUAGE.md); `tests/nlp/test_language_guide.py` parses every
+example in it and compares the result with what the guide says.
 
 1. **Split** into sentences, clauses after ";" and list items (`nlp/normalize.py`). A new line that
    starts with a capital is a new sentence; otherwise it is the wrapped rest of the previous one.
@@ -283,8 +285,8 @@ Users write ordinary English sentences from a documented, growing set of support
    an **error**: nothing runs on a half-understood description. A "did you mean" correction
    (`difflib`) is shown only after trying it: the corrected sentence must be readable. The same
    trial finds words used as a cell type that are not one. Otherwise the message says why the idea
-   is out of scope (movement, directions, memory, chances) or gives the closest example sentence.
-   Validator messages quote the user's sentence instead of "Rule 1".
+   is out of scope (movement, directions, memory, age, chances, "and" with "or") or gives the
+   closest example sentence. Validator messages quote the user's sentence instead of "Rule 1".
 6. **Validate** (section 4) and show the canonical re-generated English for confirmation.
 
 **Result** (`cellab.nlp.parse(text)` returns a `ParseResult`): a `ValidationResult` (automaton,
