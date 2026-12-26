@@ -11,6 +11,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, replace
 
+from cellab.model import Not, Rule, describe_rule
+from cellab.model.definition import condition_from_dict
 from cellab.nlp.chances import Chance, take_chance
 from cellab.nlp.conditions import (
     NEIGHBOUR_TOTAL,
@@ -66,6 +68,7 @@ class _Event:
     explicit: bool  # the clause names this state, or says that it stays
     words: str  # the user's
     chance: float | None = None  # None = certain
+    place: tuple[int, int] = (0, 0)  # of the words, in the original text
 
 
 class RuleReader:
@@ -170,7 +173,7 @@ class RuleReader:
         words = self.world.quote(start, end)
         value = self._value(chance)
         for state, to, when in moves.changes:
-            self.events.append(_Event(state, to, when, False, False, words, value))
+            self.events.append(_Event(state, to, when, False, False, words, value, (start, end)))
         self.world.spans.append(Span(start, end, "rule"))
         if chance:
             self.world.spans.append(Span(*chance.place, "chance"))
@@ -265,7 +268,7 @@ class RuleReader:
             states = [self.words["alive"]]
         explicit = not (general and (match["to"] or match["verb"]))
         value = self._value(chance)
-        new = [_Event(s, target or s, when, other, explicit, words, value) for s in states]
+        new = [_Event(s, target or s, when, other, explicit, words, value, whole) for s in states]
         self.events += new
         self.subject = states
         if chance:
@@ -289,6 +292,7 @@ class RuleReader:
                 True,
                 words,
                 self._value(chance),
+                whole,
             )
             for e in drawn
         ]
@@ -306,7 +310,7 @@ class RuleReader:
             if notice:
                 self.world.problem(notice, "info")
         rules: list[tuple[dict, str]] = []
-        self.events = settle(self.events, self.world.problem)
+        self.events = settle(self.events, self.world.problem, self.world.text)
         for event in [e for e in self.events if not e.other]:
             self._add(rules, event, self._stays_before(event))
         for state in self.names:
@@ -386,7 +390,38 @@ class RuleReader:
         return result
 
 
-def settle(events: list[_Event], problem) -> list[_Event]:
+def _which_otherwise(event: _Event, events: list[_Event], text: str) -> list:
+    """Both readings of "otherwise" after a condition with a chance, as sentences of their own."""
+    same = [e for e in events if e.place == event.place and e.to != e.state]
+    states = list(dict.fromkeys(e.state for e in same))
+    drawn = [e for e in events if e.state in states and e.chance and not e.other]
+    conditions = {repr(e.when): e.when for e in drawn if e.when != "always"}
+    if not states or event.chance or len(conditions) != 1:
+        return []
+    when = condition_from_dict(next(iter(conditions.values())))
+    start, end = event.place
+    before = text[:start].rstrip(" \t,")
+    before = re.sub(r"[ ,]+(?:and|but)$", "", before)
+    joint = "" if not before or before[-1] in ".;!?\n" else ". "
+    return [
+        (
+            label,
+            [
+                (
+                    len(before) if joint else start,
+                    end,
+                    joint + describe_rule(Rule(event.to, tuple(states), cond)).rstrip("."),
+                )
+            ],
+        )
+        for label, cond in (
+            ("When the condition does not hold", Not(when)),
+            ("When the draw fails", when),
+        )
+    ]
+
+
+def settle(events: list[_Event], problem, text: str) -> list[_Event]:
     """Chances as the engine needs them. It tries the rules in order, so a second outcome only
     sees the cells the first one left: "b with 30% and c with 30%" is 0.3, then 0.3 / 0.7. And
     "stays with 80%, otherwise recovers" is recovering with 20%."""
@@ -399,7 +434,8 @@ def settle(events: list[_Event], problem) -> list[_Event]:
             first = next(e for e in drawn if e.when != "always")
             problem(
                 f'"{event.words}" after "{first.words}": is that when the condition does not hold, '
-                "or when the draw fails? Write a sentence with its own condition instead."
+                "or when the draw fails? Write a sentence with its own condition instead.",
+                offers=_which_otherwise(event, events, text),
             )
             continue
         stay = next((e for e in drawn if e.to == e.state and e.explicit), None)

@@ -41,7 +41,7 @@ def _explain(world: World, found: list[Sentence], unread: list[Sentence]) -> Non
 
         explainer = Explainer(world.text, names, readable)
         if names:
-            world.problem(explainer.explain(sentence))
+            world.problem(explainer.explain(sentence), offers=explainer.offers(sentence))
         elif fixed := explainer.correction(sentence):
             world.problem(f'Not understood: "{words}". Did you mean "{fixed}"?')
         elif reason := out_of_scope(sentence):
@@ -82,4 +82,4 @@ def parse(text: str) -> ParseResult:
             sources = [source] * len(definition["rules"])
         issues += _in_the_users_words(found_wrong, sources)
     spans = sorted(world.spans, key=lambda s: (s.start, -s.end))
-    return ParseResult(automaton, issues, text, spans)
+    return ParseResult(automaton, issues, text, spans, world.offers)

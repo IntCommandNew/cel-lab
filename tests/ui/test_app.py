@@ -378,6 +378,53 @@ def test_description_can_be_edited_in_the_form_or_as_json(app, streamlit_warning
     assert not app.exception and streamlit_warnings == []
 
 
+# --- questions ------------------------------------------------------------------------------
+
+UNCLEAR = (
+    "Cells are dead or alive.\nOnly adjacent cells count.\n"
+    "A dead cell with 1 live neighbour becomes alive."
+)
+
+
+def test_a_question_is_answered_with_a_click_and_undone(app):
+    describe(app, UNCLEAR)
+    assert [e.value for e in app.error if "adjacent cells" in e.value] and len(app.error) == 1
+    assert slip_reading(app) == ""  # nothing runs before the answer
+    button(app, "The 4 orthogonal cells").click().run()
+    assert app.text_area(key="describe_text").value == UNCLEAR.replace(
+        "adjacent cells", "the 4 orthogonal cells"
+    )
+    assert not app.exception and not app.error
+    assert "4 cells above" in slip_reading(app)
+    assert not run_button(app).disabled
+    button(app, "Undo the last answer").click().run()
+    assert app.text_area(key="describe_text").value == UNCLEAR
+    assert "Undo the last answer" not in [b.label for b in app.button]
+
+
+def test_undo_goes_back_through_several_answers_until_the_text_is_edited(app):
+    text = UNCLEAR + "\nThe grid is 40 by 30. The grid is 50 by 50."
+    describe(app, text)
+    assert len(app.error) == 2
+    button(app, "The 8 surrounding cells").click().run()
+    button(app, 'Use "50 by 50"').click().run()
+    assert not app.error and "50 x 50" in slip_reading(app)
+    button(app, "Undo the last answer").click().run()
+    button(app, "Undo the last answer").click().run()
+    assert app.text_area(key="describe_text").value == text
+    button(app, "The 8 surrounding cells").click().run()
+    app.text_area(key="describe_text").input(text + " ").run()
+    assert "Undo the last answer" not in [b.label for b in app.button]
+
+
+def test_other_errors_are_shown_next_to_questions(app):
+    describe(app, UNCLEAR + "\nMake it *pretty*.")
+    assert len(app.error) == 2
+    assert sum(r"\*pretty\*" in e.value for e in app.error) == 1
+    button(app, "The 8 surrounding cells").click().run()
+    assert len(app.error) == 1 and slip_reading(app) == ""
+
+
 # --- edit in English ------------------------------------------------------------------------
 
 
