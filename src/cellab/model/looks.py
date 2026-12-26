@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
+from cellab.model.definition import Automaton, State
+
 # Colours given to new states, in order (stain palette, see docs/DESIGN.md section 11).
 STATE_COLORS = ["#F3F5F8", "#2E2A5C", "#D9467A", "#E8A33A", "#4F9D69", "#8E86C9", "#7A8094"]
 SYMBOLS = ".#*o+x@%&=~^"
@@ -42,3 +46,37 @@ def pattern_symbols(states: list[dict], default: str, own: bool = False) -> dict
         if s["name"] not in typed.values():
             typed.setdefault(s["symbol"], s["name"])
     return typed
+
+
+Looks = dict[str, tuple[str, str]]  # state name in lower case -> (symbol, colour)
+
+
+def looks_of(a: Automaton) -> Looks:
+    return {s.name.lower(): (s.symbol, s.color) for s in a.states}
+
+
+def with_looks(a: Automaton, looks: Looks) -> Automaton:
+    """The automaton with these symbols and colours for the states it has; the others keep theirs
+    unless one of these has it now."""
+    kept = {s.name: looks[s.name.lower()] for s in a.states if s.name.lower() in looks}
+    symbols = {symbol for symbol, _ in kept.values()}
+    colors = {color for _, color in kept.values()}
+    states = []
+    for s in a.states:
+        symbol, color = kept.get(s.name, (s.symbol, s.color))
+        if s.name not in kept:
+            if symbol in symbols:
+                taken = symbols | {other.symbol for other in a.states}
+                symbol = next((c for c in SYMBOLS + _VISIBLE if c not in taken), symbol)
+            if color in colors:
+                color = next((c for c in STATE_COLORS if c not in colors), color)
+            symbols.add(symbol)
+            colors.add(color)
+        states.append(State(s.name, symbol, color))
+    if len({s.symbol for s in states}) < len(states):  # no free symbol was left
+        return a
+    world = a.initial_world
+    if world is not None and world.kind == "text":  # drawn with the symbols
+        new = {old.symbol: s.symbol for old, s in zip(a.states, states, strict=True)}
+        world = replace(world, text="".join(new.get(c, c) for c in world.text))
+    return replace(a, states=tuple(states), initial_world=world)

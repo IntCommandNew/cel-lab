@@ -491,6 +491,13 @@ an upright, unjoined print handwriting, so it stays easy to read.
   holds its canonical English, with every filled-in value said, ready to copy, or the reason there
   is none; *Edit in the form* and *Edit as JSON* copy what was read (the text itself is kept and
   does not follow those edits). The text survives switching the source or the page.
+- **Edit in English** (*Known automata*, *Build* and *JSON*) writes the definition as sentences
+  (canonical English, section 9) into *Describe* and switches there. Like the other *Edit* buttons
+  it copies: later edits do not change where it came from. When the automaton can not be said in
+  sentences the button is disabled and its tooltip gives the reason. The symbols and colours, which
+  sentences do not say, are remembered (`describe_looks`) and given to every cell type that still
+  has its name, until the field is emptied. If the user's own text was in the field, *Bring back my
+  text* puts it back; changes made to the new text can be brought back the same way.
 - **Known automata** are picked from a row of **petri dishes** (a `st.radio` styled with CSS, so
   arrow keys, screen readers and `AppTest` work as for any radio group). Each dish shows the
   automaton's own culture: it is run from its default world and a square patch of the generation

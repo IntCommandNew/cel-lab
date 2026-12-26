@@ -3494,3 +3494,40 @@ yeah you can go ahead, include the two error messages too
 - **Result:** User guide `docs/LANGUAGE.md`; `tests/nlp/test_language_guide.py` checks every example in
   it. Clearer messages for "and" mixed with "or" and for the age of a cell (`nlp/suggest.py`).
   Two commits on `feature/language-guide`, not pushed.
+
+### 2026-12-26 15:19 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+i checked and merged it, check main
+````
+
+- **Result:** Checked the merge of PR #61: `main` (81d4940) equals the branch. Ran all tests and the ruff
+  and character checks on it. No code changed.
+
+### 2026-12-26 15:54 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+alright, send me the plan
+````
+
+- **Result:** Created `feature/two-way-sync`, read how step 1 passes definitions between its sources and
+  proposed a plan for "Edit in English". Waiting for the go-ahead. No code changed.
+
+### 2026-12-26 16:02 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yep, go ahead with the plan
+````
+
+- **Result:** "Edit in English" in Known automata, Build and JSON writes the automaton into Describe;
+  colours and symbols are kept (`model/looks.py`), "Bring back my text" restores a replaced text.
+  Tests and docs; committed on `feature/two-way-sync`, not pushed.

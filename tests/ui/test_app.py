@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
+from cellab.model import automaton_to_dict
 from cellab.nlp import parse
 from cellab.presets import preset_ids, preset_path
 from cellab.ui.order_slip import EXAMPLES, MARKS, marks
@@ -375,6 +376,100 @@ def test_description_can_be_edited_in_the_form_or_as_json(app, streamlit_warning
     states = json.loads(app.text_area(key="json_text").value)["states"]
     assert [s["name"] for s in states] == ["rock", "paper", "scissors"]
     assert not app.exception and streamlit_warnings == []
+
+
+# --- edit in English ------------------------------------------------------------------------
+
+
+def slip_text(at) -> str:
+    return at.text_area(key="describe_text").value
+
+
+def json_of(at) -> dict:
+    """The definition the slip hands on, by way of the JSON editor."""
+    button(at, "Edit as JSON").click().run()
+    return json.loads(at.text_area(key="json_text").value)
+
+
+@pytest.mark.parametrize("preset", preset_ids())
+def test_a_known_automaton_becomes_text_with_its_looks(app, preset):
+    app.radio(key="preset_id").set_value(preset).run()
+    button(app, "Edit in English").click().run()
+    assert source(app).value == "describe"
+    assert not app.exception and not app.error and not app.warning
+    assert "Bring back my text" not in [b.label for b in app.button]
+    original = json.loads(preset_path(preset).read_text(encoding="utf-8"))
+    assert json_of(app)["states"] == original["states"]
+
+
+def test_colours_survive_changing_the_text(app):
+    app.radio(key="preset_id").set_value("forest-fire").run()
+    button(app, "Edit in English").click().run()
+    text = slip_text(app).replace("empty, tree or fire", "empty, tree, fire or ash")
+    app.text_area(key="describe_text").input(text).run()
+    assert not app.error
+    states = json_of(app)["states"]
+    original = json.loads(preset_path("forest-fire").read_text(encoding="utf-8"))["states"]
+    assert states[:3] == original and states[3]["name"] == "ash"
+    assert len({s["color"] for s in states}) == len({s["symbol"] for s in states}) == 4
+
+
+def test_a_new_description_does_not_keep_the_old_colours(app):
+    app.radio(key="preset_id").set_value("forest-fire").run()
+    button(app, "Edit in English").click().run()
+    app.text_area(key="describe_text").input("").run()
+    app.text_area(key="describe_text").input(EXAMPLES["Forest fire"]).run()
+    fresh = automaton_to_dict(parse(EXAMPLES["Forest fire"]).automaton)
+    assert json_of(app)["states"] == fresh["states"]
+
+
+def test_the_form_and_json_become_text(app, streamlit_warnings):
+    button(app, "Edit in the form").click().run()
+    app.number_input(key="f_width").set_value(77).run()
+    button(app, "Edit in English").click().run()
+    assert "The grid is 77 x 30" in slip_text(app)
+    button(app, "Edit as JSON").click().run()
+    data = json.loads(app.text_area(key="json_text").value)
+    data["grid"]["width"] = 55
+    app.text_area(key="json_text").input(json.dumps(data)).run()
+    button(app, "Edit in English").click().run()
+    assert "The grid is 55 x 30" in slip_text(app)
+    assert not app.exception and not app.error and streamlit_warnings == []
+
+
+def test_what_has_no_text_says_why(app):
+    data = json.loads(preset_path("game-of-life").read_text(encoding="utf-8"))
+    data["default_state"] = "alive"
+    source(app).set_value("json").run()
+    app.text_area(key="json_text").input(json.dumps(data)).run()
+    edit = button(app, "Edit in English")
+    assert edit.disabled and "dead would be the default cell type" in edit.help
+
+
+def test_the_users_own_text_can_be_brought_back(app):
+    mine = EXAMPLES["Rock, paper, scissors"]
+    describe(app, mine)
+    for preset in ("brians-brain", "voter"):  # also after writing over it twice
+        source(app).set_value("preset").run()
+        app.radio(key="preset_id").set_value(preset).run()
+        button(app, "Edit in English").click().run()
+        assert slip_text(app) != mine
+    button(app, "Bring back my text").click().run()
+    assert slip_text(app) == mine
+    assert "Bring back my text" not in [b.label for b in app.button]
+
+
+def test_bringing_back_does_not_lose_later_changes(app):
+    mine = EXAMPLES["Rock, paper, scissors"]
+    describe(app, mine)
+    source(app).set_value("preset").run()
+    button(app, "Edit in English").click().run()
+    changed = slip_text(app).replace("40 x 30", "50 x 50")
+    app.text_area(key="describe_text").input(changed).run()
+    button(app, "Bring back my text").click().run()
+    assert slip_text(app) == mine
+    button(app, "Bring back my text").click().run()
+    assert slip_text(app) == changed
 
 
 # --- form builder ---------------------------------------------------------------------------
