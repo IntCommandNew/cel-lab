@@ -25,7 +25,7 @@ _QUANTITIES = (
     (rf"{_AT_MOST} (?P<v>{N})|(?P<w>{N}) or (?:fewer|less)|<= ?(?P<x>{N})", "le"),
     (rf"(?:more|greater) than (?P<v>{N})|over (?P<w>{N})|> ?(?P<x>{N})", "gt"),
     (rf"(?:fewer|less) than (?P<v>{N})|under (?P<w>{N})|< ?(?P<x>{N})", "lt"),
-    (rf"not (?:exactly )?(?P<v>{N})", "ne"),
+    (rf"(?:not(?: exactly)?|other than) (?P<v>{N})", "ne"),
     (rf"(?:{_EXACTLY} )?(?P<v>{N})", "eq"),
 )
 _COMPILED = [(re.compile(p), op) for p, op in _QUANTITIES]

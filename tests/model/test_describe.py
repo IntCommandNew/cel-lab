@@ -72,6 +72,21 @@ def test_elementary_rule():
             Rule("dead", ("alive",), Count(("alive",), "not_in", (1,))),
             "a number of alive neighbours other than 1.",
         ),
+        (
+            Rule("alive", ("dead",), Not(Count(("alive",), "between", (2, 4)))),
+            "if it has fewer than 2 or more than 4 alive neighbours.",
+        ),
+        (
+            Rule(
+                "alive",
+                ("dead",),
+                Not(AnyOf((Count(("alive",), "eq", 3), Not(Count(("dying",), "ge", 1))))),
+            ),
+            "if it has a number of alive neighbours other than 3 and it has at least 1 dying "
+            "neighbour.",
+        ),
+        (Rule("two", ("one",)), "A one cell always becomes two."),
+        (Rule("alive", ("dead",), probability=0.00001), "with probability 0.00001."),
         (Rule("dead", None), "Any cell always becomes dead."),
         (Rule("alive", ("dead", "dying")), "A dead or dying cell always becomes alive."),
         (
@@ -80,7 +95,7 @@ def test_elementary_rule():
         ),
         (
             Rule("alive", ("dead",), Not(Count(("alive",), "eq", 3))),
-            "if it is not true that it has exactly 3 alive neighbours.",
+            "if it has a number of alive neighbours other than 3.",
         ),
         (
             Rule(

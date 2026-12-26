@@ -19,7 +19,7 @@ from cellab.model.definition import (
     save_definition,
     to_json,
 )
-from cellab.model.describe import describe, describe_rule
+from cellab.model.describe import describe, describe_rule, to_english
 from cellab.model.validate import (
     Issue,
     ValidationResult,
@@ -50,6 +50,7 @@ __all__ = [
     "describe_rule",
     "load_definition",
     "save_definition",
+    "to_english",
     "to_json",
     "validate",
     "validate_json",

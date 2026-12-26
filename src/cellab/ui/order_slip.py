@@ -14,7 +14,7 @@ import streamlit as st
 
 from cellab.model import Automaton, describe_rule
 from cellab.model.describe import describe_grid, describe_initial_world, describe_neighborhood
-from cellab.nlp import PROBLEM, UNREAD, ParseResult, parse
+from cellab.nlp import PROBLEM, UNREAD, ParseResult, in_english, parse
 from cellab.ui.components import render_issues, swatch
 
 MAX_CHARACTERS = 5000
@@ -114,6 +114,23 @@ def _marked_html(result: ParseResult) -> str:
     )
 
 
+def _full_description(automaton: Automaton) -> None:
+    """The complete automaton in sentences, nothing left to fill in, to check or to copy."""
+    english = in_english(automaton)
+    with st.expander("As a complete description"):
+        if english.text is None:
+            st.html(
+                '<p class="cl-slip-hint">This automaton can run, but not be written as one '
+                f"complete description. {html.escape(english.reason)}</p>"
+            )
+            return
+        st.html(
+            '<p class="cl-slip-hint">The same automaton with every detail said. It is read the '
+            "same way if you copy it into the field above.</p>"
+        )
+        st.code(english.text, language=None, wrap_lines=True)
+
+
 def _sentence(text: str) -> str:
     return re.sub(r"^[a-z]", lambda m: m[0].upper(), text)
 
@@ -156,4 +173,5 @@ def order_slip() -> ParseResult | None:
             st.html(_marked_html(result))
             if result.automaton is not None:
                 st.html(_reading_html(result.automaton, result))
+                _full_description(result.automaton)
     return result

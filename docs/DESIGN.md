@@ -129,7 +129,8 @@ applied default).
    overlapping rules for the same state (first wins) -> warning; rules fully shadowed by earlier
    ones -> warning; probabilities outside [0, 1] -> error; states that are never reachable -> info.
 4. **User confirmation** - the GUI shows the interpreted definition as a table *and* as canonical
-   English re-generated from the definition, so the user can see exactly what will be simulated.
+   English re-generated from the definition (section 9), so the user can see exactly what will be
+   simulated.
 
 ## 5. Initial world
 
@@ -326,8 +327,22 @@ because the model stores shares only, and so is a state without a share next to 
 pattern "." is the default state, "#" or "1" the other of two states, and the first letter of a
 state's name works too when no other state starts with it.
 
+**Canonical English** (`model.to_english`, checked by `nlp.in_english`, `nlp/readback.py`): the way
+back, one sentence per fact: name, cell types, grid, neighbours, rules, start. `in_english` parses
+its own text and compares the result with the original by what it does (the next state for every
+count of neighbours), so a text is only given out when it means the same; otherwise it returns the
+reason. Not part of the text: colours, symbols, the free description and capitals in names. A name
+that a sentence can not hold is left out, and so are rules no cell can reach. What can not be said:
+
+- conditions that need both "and" and "or" (two meanings, see *Rules* above);
+- an automaton with one cell type;
+- a default state that the parser would not choose (there is a *dead*, *empty* or *off* besides it);
+- a chance of staying as it is that keeps later rules from being tried;
+- cell type names of more than three words, or with words such as "the" and "with".
+
 Testing: a corpus of description -> expected-definition pairs, plus a round-trip property
-(definition -> canonical English -> parse -> same definition).
+(definition -> canonical English -> parse -> same definition) for the presets, the shorthands,
+every kind of condition and start, and 300 seeded random definitions (same, or a reason).
 
 ## 10. Neural-network experiment (Deliverable 3)
 
@@ -470,9 +485,10 @@ an upright, unjoined print handwriting, so it stays easy to read.
   before anything runs, and *Filled in for you* lists every value the text did not give. A sentence
   that was not understood is an error, shown there with a suggestion, and the description is not
   used until it is fixed. The user's words in messages are shown as typed, never as Markdown. A
-  valid description runs like any other automaton; *Edit in the form* and *Edit as JSON* copy what
-  was read (the text itself is kept and does not follow those edits). The text survives switching
-  the source or the page.
+  valid description runs like any other automaton. *As a complete description* (closed at first)
+  holds its canonical English, with every filled-in value said, ready to copy, or the reason there
+  is none; *Edit in the form* and *Edit as JSON* copy what was read (the text itself is kept and
+  does not follow those edits). The text survives switching the source or the page.
 - **Known automata** are picked from a row of **petri dishes** (a `st.radio` styled with CSS, so
   arrow keys, screen readers and `AppTest` work as for any radio group). Each dish shows the
   automaton's own culture: it is run from its default world and a square patch of the generation

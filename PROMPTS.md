@@ -3393,3 +3393,67 @@ yep, commit, push and open the pr
 
 - **Result:** Committed the chances in rules, pushed `feature/chances-in-rules` and opened a pull
   request into `main`.
+
+### 2026-12-26 14:38 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+sup. read the project, all of the recent commits, and update your context and local handoff
+````
+
+- **Result:** Read the docs, the parser and the recent commits; `main` (d3ee8f7) passes all tests and
+  the ruff and character checks. Wrote a local, git-ignored handoff (`CLAUDE.local.md`). Next open
+  items: canonical English with round-trip tests, `docs/LANGUAGE.md`. No product files changed.
+
+### 2026-12-26 14:43 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+sure, go on mate
+````
+
+- **Result:** Created `feature/canonical-english` and tried which generated sentences the parser reads
+  back. Proposed a plan for canonical English (writer, parser fixes, round-trip tests, a block in
+  the Definition tab); waiting for the go-ahead. No code changed.
+
+### 2026-12-26 14:44 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+have you checked the currently existing plan?
+````
+
+- **Result:** Compared the proposal with `docs/PLANNING.md` and `docs/DESIGN.md` and corrected it: the
+  writer goes in `model/describe.py`, the text on the Describe slip (not the Definition tab), and
+  two-way sync stays separate. Waiting for the go-ahead. No code changed.
+
+### 2026-12-26 14:45 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+right, what's the new revised scope?
+````
+
+- **Result:** Restated the revised scope of canonical English (writer, read-back check with tests, text
+  on the Describe slip, docs). Waiting for the go-ahead. No code changed.
+
+### 2026-12-26 14:45 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+ok, sounds good
+````
+
+- **Result:** Canonical English on `feature/canonical-english`: writer `model.to_english`, checked by
+  `nlp.in_english` (`nlp/readback.py`), "As a complete description" on the Describe slip, parser
+  reads "other than 3", round-trip tests incl. 300 random definitions; docs updated. Not committed.
