@@ -352,6 +352,16 @@ def test_the_described_start_is_the_first_world(app):
     assert "alive<b>1</b>" in re.sub(r"\s+", "", texts(app))
 
 
+def test_a_named_pattern_is_the_first_world(app):
+    life = "Cells are dead or alive. B3/S23. The grid is 30 x 20. Start with "
+    describe(app, life + "a glider at row 5, column 5.")
+    assert "a glider at row 5, column 5" in slip_reading(app).lower()
+    assert "alive<b>5</b>" in re.sub(r"\s+", "", texts(app))
+    describe(app, life + "a glider at (5, 7).")
+    app.button(key=next(b.key for b in app.button if b.label == "Row 7, column 5")).click().run()
+    assert "a glider at row 7, column 5" in slip_reading(app).lower()
+
+
 def test_description_survives_switching_source_and_page(app, streamlit_warnings):
     text = EXAMPLES["Forest fire"]
     describe(app, text)

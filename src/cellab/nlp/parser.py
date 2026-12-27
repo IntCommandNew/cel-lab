@@ -9,6 +9,7 @@ from cellab.nlp.assemble import build_definition
 from cellab.nlp.normalize import Sentence, sentences
 from cellab.nlp.result import UNREAD, ParseResult, Span
 from cellab.nlp.rules import read_rules
+from cellab.nlp.start import pattern_note
 from cellab.nlp.suggest import Explainer, out_of_scope
 from cellab.nlp.world import World, read_world
 
@@ -82,5 +83,7 @@ def parse(text: str) -> ParseResult:
             source = world.said.get("threshold", world.said["known"])
             sources = [source] * len(definition["rules"])
         issues += _in_the_users_words(found_wrong, sources)
+    if automaton and (note := pattern_note(world, automaton)):
+        issues.append(Issue("info", "", note))
     spans = sorted(world.spans, key=lambda s: (s.start, -s.end))
     return ParseResult(automaton, issues, text, spans, world.offers)

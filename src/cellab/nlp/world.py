@@ -418,10 +418,12 @@ class _Reader:
     def read(self, sentence: Sentence, phrases: Iterable[_Phrase]) -> None:
         left = sentence.text
         about_start: list = []
-        if START_CUE.search(left) or self.after_start:
+        cue = START_CUE.search(left) or self.start.names.search(left)
+        if cue or self.after_start:
             masked, about_start = self.start.scan(left)
             only_rest = all(f.kind == "rest" for f in about_start)
-            if about_start and (only_rest or START_CUE.search(sentence.text)):
+            for_rows = any(f.kind == "spot" for f in about_start) and not sentence.rows
+            if about_start and (only_rest or cue) and not for_rows:
                 left = masked
             else:
                 about_start = []

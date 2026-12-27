@@ -22,6 +22,7 @@ from cellab.model.definition import (
     Rule,
 )
 from cellab.model.looks import fill_looks, pattern_symbols
+from cellab.model.patterns import CELL, Piece, drawn_rows, pieces_in, start_cells
 
 _OPPOSITE = {"eq": "ne", "lt": "ge", "gt": "le", "in": "not_in"}
 _OPPOSITE |= {op: other for other, op in _OPPOSITE.items()}
@@ -195,14 +196,40 @@ def describe(a: Automaton) -> str:
     return "\n".join(lines)
 
 
+def _cropped(a: Automaton) -> tuple[list[str], str]:
+    """The rows of the starting world and "" for a pattern in the centre. Of a drawing of the whole
+    grid only the part with something in it, and where that is."""
+    rows = drawn_rows(a)
+    if (len(rows[0]), len(rows)) != (a.grid.width, a.grid.height) or not (cells := start_cells(a)):
+        return rows, ""
+    top, bottom = min(r for r, _ in cells), max(r for r, _ in cells)
+    left, right = min(c for _, c in cells), max(c for _, c in cells)
+    drawn = [row[left : right + 1] for row in rows[top : bottom + 1]]
+    return drawn, f" at row {top + 1}, column {left + 1}"
+
+
+def _piece(a: Automaton, piece: Piece) -> str:
+    """ "a glider at row 5, column 5", with its cell type where there is a choice."""
+    if piece.name == CELL:
+        words = f"one {piece.state} cell"
+    else:
+        an = "an" if piece.name.startswith("R-") else _article(piece.name)
+        of = f" of {piece.state} cells" if len(a.states) > 2 else ""
+        words = f"{an} {piece.name}{of}"
+    return f"{words} at row {piece.top + 1}, column {piece.left + 1}"
+
+
 def describe_initial_world(a: Automaton) -> str:
     world = a.initial_world
     if world.kind == "centre":
         return f"one {world.state} cell in the centre"
     if world.kind == "text":
-        rows = [line for line in world.text.splitlines() if line.strip()]
-        width = len([c for c in rows[0] if not c.isspace()])
-        return f"a {width} x {len(rows)} pattern in the centre, the rest {a.default_state}"
+        rest, (rows, spot) = f"the rest {a.default_state}", _cropped(a)
+        if not spot:
+            return f"a {len(rows[0])} x {len(rows)} pattern in the centre, {rest}"
+        if pieces := pieces_in(start_cells(a)):
+            return f"{_join([_piece(a, p) for p in pieces], 'and')}, {rest}"
+        return f"a {len(rows[0])} x {len(rows)} pattern{spot}, {rest}"
     shares = [f"{_decimal(share * 100)}% {name}" for name, share in world.probabilities if share]
     return (
         f"random, {_join(shares, 'and')} (seed {world.seed}), the rest {a.default_state}"
@@ -290,6 +317,11 @@ def _start_sentence(a: Automaton, names: list[str]) -> str:
         if not shares:
             return f"Start with 100% {a.default_state} cells, seed {world.seed}."
         return f"Start with {_join(shares, 'and')} cells at random, seed {world.seed}."
+    rows, spot = _cropped(a)
+    if spot and (pieces := pieces_in(start_cells(a))):
+        named = " ".join(p.name.lower() for p in pieces if p.name != CELL)
+        if not any(name.lower() in named for name in names):  # a cell type called "glider"
+            return f"Start with {_join([_piece(a, p) for p in pieces], 'and')}."
     # The text has no symbols of its own: use the ones a pattern in a description can have.
     states = fill_looks([{"name": name.lower()} for name in names])
     typed = pattern_symbols(states, a.default_state.lower())
@@ -298,8 +330,9 @@ def _start_sentence(a: Automaton, names: list[str]) -> str:
     if len(names) == 2:
         symbol_of[next(n for n in names if n != a.default_state).lower()] = "#"
     meant = {s.symbol: symbol_of.get(s.name.lower(), "?") for s in a.states}
-    rows = ["".join(meant[c] for c in line if not c.isspace()) for line in world.text.splitlines()]
-    return "Start with this pattern:\n" + "\n".join(row for row in rows if row)
+    return f"Start with this pattern{spot}:\n" + "\n".join(
+        "".join(meant[c] for c in row) for row in rows
+    )
 
 
 def to_english(a: Automaton, name: bool = True) -> str:

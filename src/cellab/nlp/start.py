@@ -1,5 +1,5 @@
-"""The starting world: "start with 20% alive cells at random", "one alive cell in the centre", or
-a pattern drawn as rows of symbols.
+"""The starting world: "start with 20% alive cells at random", "one alive cell in the centre", "a
+glider at row 5, column 5", or a pattern drawn as rows of symbols.
 
 `StartReader` finds the phrases of a sentence; `starting_world` turns what all sentences said into
 the definition's `initial_world`, once the default state and the grid are known.
@@ -10,8 +10,13 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+import numpy as np
+
 from cellab.engine import usual_shares
+from cellab.engine.step import needs_rng, step
+from cellab.model import Automaton
 from cellab.model.looks import pattern_symbols
+from cellab.model.patterns import CELL, SHAPES, Piece, centred
 from cellab.nlp.result import PROBLEM, Span
 from cellab.nlp.words import NUMBER, read_number
 
@@ -23,12 +28,14 @@ _BEGIN = (
 # Words that make a sentence one about the starting world.
 START_CUE = re.compile(
     rf"\b(?:starts?|starting|begins?|beginning|initial(?:ly)?|{_BEGIN}|seed"
-    rf"|first (?:generation|world)|fill (?:the|a) {_WORLD})\b"
+    rf"|first (?:generation|world)|fill (?:the|a) {_WORLD}"
+    r"|^(?:(?:then|also|and) )?(?:place|put|add|draw))\b"
 )
 _FILLER_WORDS = """
     start starts starting begin begins beginning initial initially first generation 0 fill off
     out as from there contains contain consists simulation state configuration pattern but only
     just exactly placed being filled this following below shown use using mix mixture soup
+    place put add draw then also
 """
 FILLER = frozenset(_FILLER_WORDS.split())
 
@@ -51,6 +58,29 @@ _CENTRE = (
     r"(?:in|at) (?:the )?(?:exact |very )?(?:centre|middle)(?: cell)?"
     rf"(?: of (?:the|a) {_WORLD})?\b"
 )
+# How each known pattern is named, longer names first; the plural only to say what is missing.
+_NAMED = {
+    "Gosper glider gun": r"(?:gosper(?:'s)? )?(?:glider )?guns?",
+    "lightweight spaceship": r"(?:light-?weight|light weight) spaceships?|lwss",
+    "R-pentomino": r"r[- ]pentomino(?:e?s)?",
+    "glider": r"gliders?",
+    "blinker": r"blinkers?",
+    "beacon": r"beacons?",
+    "block": r"blocks?",
+    "toad": r"toads?",
+}
+PATTERN_WORDS = "gosper glider gun lightweight spaceship pentomino blinker beacon block toad"
+_ROW, _COLUMN = r"(?:the )?rows? ", r"(?:the )?columns? "
+_AT = r"(?:(?:starting|placed|located|positioned) )?(?:(?:at|in|on|from) )?\(?"
+_SPOT = (
+    rf"(?:{_AT}{_ROW}(?P<row>{N}),?(?: and)? {_COLUMN}(?P<column>{N})\)?"
+    rf"|{_AT}{_COLUMN}(?P<column2>{N}),?(?: and)? {_ROW}(?P<row2>{N})\)?"
+    rf"|(?:at|in|on) {_ROW}(?P<only_row>{N})|(?:at|in|on) {_COLUMN}(?P<only_column>{N})"
+    rf"|at \(?(?P<first>{N}), ?(?P<second>{N})\)?"
+    r"|(?:in|at) the (?P<side>top|upper|bottom|lower)[- ](?P<hand>left|right)"
+    r"(?:[- ]hand)?(?: corner)?"
+    rf"(?: of (?:the|a) {_WORLD})?)"
+)
 _ONE = r"(?:(?:only|just|exactly) )?(?:(?:an?|one|1|the) )?"
 
 
@@ -66,6 +96,30 @@ def read_share(text: str) -> float:
     return read_number(number) / 100
 
 
+@dataclass(frozen=True)
+class Spot:
+    """A place in the grid as it was said, counted from 1: what is None was not said."""
+
+    row: int | None = None
+    column: int | None = None
+    corner: tuple[str, str] | None = None  # ("top" or "bottom", "left" or "right")
+    centre: bool = False
+    pair: tuple[int, int] | None = None  # "at (5, 7)": which one is the row?
+
+
+@dataclass(frozen=True)
+class Told:
+    """A piece of the start as it was said."""
+
+    name: str  # of `SHAPES`
+    state: str | None
+    spot: Spot | None
+    many: bool  # "two gliders"
+    place: tuple[int, int]  # in the text: all of it, up to its name, and its spot
+    named: tuple[int, int]
+    spot_place: tuple[int, int] | None
+
+
 @dataclass
 class Start:
     """What the sentences said; combined by `starting_world`."""
@@ -78,6 +132,9 @@ class Start:
     counts: list[tuple[int, str, tuple[int, int]]] = field(default_factory=list)
     centred: bool = False  # the place of the single cell was said
     scattered: bool = False  # "at random" was said
+    pieces: list[Told] = field(default_factory=list)  # known patterns and cells with a place
+    alone: Told | None = None  # the cell in the centre, in case other pieces follow
+    spot: Spot | None = None  # of the pattern that is drawn
 
 
 @dataclass(frozen=True)
@@ -90,12 +147,41 @@ class Found:
     states: tuple[str, ...] = ()
     share: float = 0.0
     number: int = 0
+    name: str = ""  # of a piece
+    many: bool = False
+    spot: Spot | None = None
+    named_end: int = 0  # where the name of a piece ends
+    spot_start: int = 0
+
+
+def _spot(groups: dict) -> Spot | None:
+    said = {k: read_number(groups[k]) for k in _NUMBERS if groups.get(k)}
+    if "first" in said:
+        return Spot(pair=(said["first"], said["second"]))
+    if groups.get("side"):
+        side = "top" if groups["side"] in ("top", "upper") else "bottom"
+        return Spot(corner=(side, groups["hand"]))
+    if groups.get("middle"):
+        return Spot(centre=True)
+    row = said.get("row", said.get("row2", said.get("only_row")))
+    column = said.get("column", said.get("column2", said.get("only_column")))
+    return None if row is None and column is None else Spot(row, column)
+
+
+_NUMBERS = ("row", "column", "row2", "column2", "only_row", "only_column", "first", "second")
 
 
 class StartReader:
     def __init__(self, words: dict[str, str]) -> None:
         self.words = words
         self.patterns: list[tuple[str, re.Pattern]] = []
+        # a cell type called "block" is not the pattern
+        self.named = {
+            name: pattern
+            for name, pattern in _NAMED.items()
+            if not any(re.fullmatch(pattern, word) for word in words)
+        }
+        self.names = re.compile(rf"\b(?:{'|'.join(self.named.values())})\b")
         if not words:
             return
         names = "|".join(re.escape(w) for w in sorted(words, key=len, reverse=True))
@@ -110,6 +196,23 @@ class StartReader:
         self.patterns = [
             (kind, re.compile(pattern))
             for kind, pattern in (
+                *(
+                    (
+                        f"piece {name}",
+                        rf"(?:\b(?P<how_many>an?|another|one|1|the|single|{N}|some|several|many) )?"
+                        rf"(?:(?P<state>(?:{names})(?![\w-])) )?\b(?P<name>{pattern})\b"
+                        rf"(?: patterns?\b)?(?: (?:made )?(?:up )?of (?P<state2>(?:{names})"
+                        rf"(?![\w-]))(?: cells?\b)?)?"
+                        rf"(?P<spot>,? (?:{_SPOT}|(?P<middle>{_CENTRE})))?",
+                    )
+                    for name, pattern in self.named.items()
+                ),
+                (
+                    f"piece {CELL}",
+                    rf"\b{_ONE}(?:another )?(?:(?:single|lone) )?(?P<name>{state})"
+                    rf"(?P<spot>,? {_SPOT})",
+                ),
+                ("spot", _SPOT),
                 ("rest", rf"\b{others},? {are}{state}"),
                 (
                     "centre",
@@ -167,7 +270,7 @@ class StartReader:
         for kind, pattern in self.patterns:
             for match in pattern.finditer(text):
                 groups = match.groupdict()
-                word = groups.get("state")
+                word = groups.get("state") or groups.get("state2")
                 if match[0] in ("a", "an"):
                     continue  # the article, not a state called "a"
                 states = (self.words[word],) if word else ()
@@ -181,13 +284,25 @@ class StartReader:
                         states=states,
                         share=read_share(groups["share"]) if groups.get("share") else 0.0,
                         number=read_number(groups["number"]) if groups.get("number") else 0,
+                        name=kind.partition(" ")[2],
+                        many=_several(groups),
+                        spot=_spot(groups),
+                        named_end=match.end("name") if "name" in groups else 0,
+                        spot_start=match.start("spot") if groups.get("spot") else 0,
                     )
                 )
                 text = text[: match.start()] + "|" * len(match[0]) + text[match.end() :]
-        kinds = {f.kind for f in found}
+        kinds = {f.kind.partition(" ")[0] for f in found}
         if "mention" in kinds and not kinds & {"random", "equal"}:
             return text, []  # "start with alive cells": how many?
         return text, found
+
+
+def _several(groups: dict) -> bool:
+    count = groups.get("how_many")
+    if count is None:
+        return bool(re.search(r"[^s]s$", groups.get("name") or "")) and "how_many" in groups
+    return count not in ("a", "an", "another", "one", "1", "the", "single")
 
 
 def tell_start(world, found: list[Found], where) -> None:
@@ -197,6 +312,28 @@ def tell_start(world, found: list[Found], where) -> None:
         place = where(f.start, f.end)
         words = world.quote(*place)
         state = f.states[0] if f.states else None
+        if f.kind == "spot":  # of the rows under the sentence
+            start.spot = f.spot
+            world.said.setdefault("start_spot", words)
+            continue
+        told = Told(
+            f.name or CELL,
+            state,
+            f.spot or (Spot(centre=True) if f.kind == "centre" else None),
+            f.many,
+            place,
+            where(f.start, f.named_end) if f.named_end else place,
+            where(f.spot_start, f.end) if f.spot_start else None,
+        )
+        if f.kind.startswith("piece") or (f.kind == "centre" and world.start == "pieces"):
+            if world.start == "centre" and start.alone:
+                world.start = "pieces"
+                start.pieces.append(start.alone)
+            world.tell({"start": "pieces"}, *place)
+            start.pieces.append(told)
+            continue
+        if f.kind == "centre":
+            start.alone = told
         if f.kind == "rest":
             world.tell({"start_rest": state}, *place)
         elif f.kind == "seed":
@@ -310,9 +447,165 @@ def _pattern(world, definition: dict, notice, problem) -> dict | None:
         problem(f"The pattern uses {' '.join(unknown)}, which is no cell type. Use {told}.")
         return None
     symbol = {s["name"]: s["symbol"] for s in definition["states"]}
+    if world.start_facts.spot and len({len(row) for row in rows}) == 1:
+        shape = len(rows[0]), len(rows)
+        words = world.said["start_spot"]
+        corner = _corner(words, shape, world.start_facts.spot, definition, problem, None)
+        if corner is None:
+            return None
+        cells = {
+            (corner[0] + r, corner[1] + c): typed[symbol_typed]
+            for r, row in enumerate(rows)
+            for c, symbol_typed in enumerate(row)
+        }
+        notice(f"The other cells start {_default(definition)}.")
+        return _drawing(cells, definition)
     text = "\n".join("".join(symbol[typed[c]] for c in row) for row in rows)
     notice(f"The pattern is placed in the centre; the other cells start {_default(definition)}.")
     return {"kind": "text", "text": text}
+
+
+def _drawing(cells: dict[tuple[int, int], str], definition: dict) -> dict:
+    """The whole grid as text, like a world painted with Draw."""
+    grid, symbol = definition["grid"], {s["name"]: s["symbol"] for s in definition["states"]}
+    rows = [[symbol[_default(definition)]] * grid["width"] for _ in range(grid["height"])]
+    for (row, column), state in cells.items():
+        rows[row][column] = symbol[state]
+    return {"kind": "text", "text": "\n".join("".join(row) for row in rows)}
+
+
+def _corner(
+    words: str, size: tuple[int, int], spot: Spot, definition: dict, problem, place
+) -> tuple[int, int] | None:
+    """Where (from 0) the top-left cell of something `size` = (width, height) cells big goes."""
+    width, height = size
+    grid = definition["grid"]
+    down, across = grid["height"] - height, grid["width"] - width  # the last row and column it fits
+    if down < 0 or across < 0:
+        problem(
+            f'"{words}" is {width} x {height} cells, but the grid is only {grid["width"]} x '
+            f"{grid['height']}."
+        )
+        return None
+    if spot.centre:
+        return centred(grid["height"], height), centred(grid["width"], width)
+    if spot.corner:
+        side, hand = spot.corner
+        return down if side == "bottom" else 0, across if hand == "right" else 0
+    row, column = spot.row, spot.column
+    if spot.pair:
+        row, column = spot.pair
+        if row != column:
+            offers = [
+                (f"Row {r}, column {c}", [(*place, f" at row {r}, column {c}")])
+                for r, c in (spot.pair, spot.pair[::-1])
+                if place
+            ]
+            problem(f'"{words}": which number is the row?', offers=offers)
+            return None
+    if row is None and grid["height"] == 1:
+        row = 1
+    if row is None or column is None:
+        missing = "row" if row is None else "column"
+        problem(f'"{words}": say the {missing} too, for example "at row 5, column 5".')
+        return None
+    if not (1 <= row <= down + 1 and 1 <= column <= across + 1):
+        what = "It" if width == height == 1 else f"Its {width} x {height} cells"
+        does = "does" if width == height == 1 else "do"
+        problem(
+            f'"{words}": {what[0].lower() + what[1:]} {does} not fit there. On a {grid["width"]} x '
+            f"{grid['height']} grid the row can be 1 to {down + 1} and the "
+            f"column 1 to {across + 1}."
+        )
+        return None
+    return row - 1, column - 1
+
+
+def pattern_note(world, a: Automaton) -> str | None:
+    """What to know about a named pattern when the rules are not the ones it is known from."""
+    names = list(dict.fromkeys(t.name for t in world.start_facts.pieces if t.name != CELL))
+    if world.start != "pieces" or not names or _is_life(a):
+        return None
+    does = "is a pattern" if len(names) == 1 else "are patterns"
+    may = "it may" if len(names) == 1 else "they may"
+    return (
+        f"The {' and the '.join(names)} {does} of the Game of Life: with these rules {may} behave "
+        "differently."
+    )
+
+
+def _is_life(a: Automaton) -> bool:
+    """Whether the rules, however they are written, are B3/S23 for the 8 surrounding cells."""
+    hood = a.neighborhood
+    if len(a.states) != 2 or (hood.type, hood.radius) != ("moore", 1) or needs_rng(a):
+        return False
+    # one 3 x 3 tile for each state of the middle cell and number of living neighbours; the middle
+    # cells are far enough from each other and from the edges
+    around = [0, 1, 2, 3, 5, 6, 7, 8]
+    tiles = np.zeros((18, 3, 3), dtype=np.uint8)
+    for i, tile in enumerate(tiles):
+        tile.flat[around[: i % 9]] = 1
+        tile[1, 1] = i // 9
+    expected = [int(n == 3 or (n == 2 and own)) for own in (0, 1) for n in range(9)]
+    dead = a.state_names.index(a.default_state)
+    after = step(a, np.hstack(tiles ^ dead).astype(np.uint8))
+    return [int(v) ^ dead for v in after[1, 1::3]] == expected
+
+
+def _pieces(world, definition: dict, notice, problem) -> dict | None:
+    """Known patterns and cells, each in its place."""
+    default = _default(definition)
+    others = [s["name"] for s in definition["states"] if s["name"] != default]
+    told: list[Told] = []
+    for t in sorted(world.start_facts.pieces, key=lambda t: t.place):
+        said_before = [(o.name, o.state, o.spot) for o in told]
+        if t.spot is None or (t.name, t.state, t.spot) not in said_before:
+            told.append(t)
+    placed: list[Piece] = []
+    for t in told:
+        words, name = world.quote(*t.place), t.name
+        state = t.state or (others[0] if len(others) == 1 else None)
+        if t.many:
+            problem(
+                f'"{words}": say where each one goes, for example "a {name} at row 2, column 2 and '
+                f'a {name} at row 12, column 12".'
+            )
+        elif state is None:
+            end = t.named[1]
+            offers = [(f"Of {s} cells", [(end, end, f" of {s} cells")]) for s in others]
+            problem(f'"{words}": which cell type is it made of?', offers=offers)
+            if t.spot and t.spot.pair:  # both questions at once, or no answer would help
+                size = SHAPES[name].width, SHAPES[name].height
+                _corner(words, size, t.spot, definition, problem, t.spot_place)
+        elif state == default:
+            problem(f'"{words}": all other cells are {default} too, so it would not be there.')
+        elif t.spot is None and len(told) > 1:
+            problem(f'"{words}": say where it goes, for example "at row 5, column 5".')
+        else:
+            shape, spot = SHAPES[name], t.spot or Spot(centre=True)
+            corner = _corner(
+                words, (shape.width, shape.height), spot, definition, problem, t.spot_place
+            )
+            if corner is not None:
+                placed.append(Piece(name, state, *corner))
+                if t.spot is None:
+                    notice(f"No place given for the {name}: it is in the centre.")
+                continue
+        world.spans.append(Span(*t.place, PROBLEM))
+    if len(placed) < len(told):
+        return None
+    cells: dict[tuple[int, int], str] = {}
+    owner: dict[tuple[int, int], Told] = {}
+    for t, piece in zip(told, placed, strict=True):
+        if under := next((owner[cell] for cell in piece.cells() if cell in owner), None):
+            words = f'"{world.quote(*t.place)}" and "{world.quote(*under.place)}"'
+            problem(f"{words} overlap: move one of them.")
+            world.spans += [Span(*t.place, PROBLEM), Span(*under.place, PROBLEM)]
+            return None
+        owner |= dict.fromkeys(piece.cells(), t)
+        cells |= dict.fromkeys(piece.cells(), piece.state)
+    notice(f"The other cells start {default}.")
+    return _drawing(cells, definition)
 
 
 def _default(definition: dict) -> str:
@@ -338,10 +631,12 @@ def starting_world(world, definition: dict, notice, problem) -> dict | None:
         return _random(world, definition, notice, problem)
     if world.start_rest not in (None, default):
         problem(
-            f'"{world.said["start_rest"]}": around a cell or pattern in the centre all cells are '
+            f'"{world.said["start_rest"]}": around a cell or pattern all cells are '
             f"{default}, the default state."
         )
         return None
+    if kind == "pieces":
+        return _pieces(world, definition, notice, problem)
     if kind == "pattern":
         return _pattern(world, definition, notice, problem)
     if world.start_facts.scattered:
