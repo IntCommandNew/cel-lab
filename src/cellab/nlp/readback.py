@@ -1,7 +1,8 @@
 """An automaton in English, checked: the parser must read the text back as the same automaton.
 
 The sentences can not say everything the JSON form can, so the text is only given out after
-comparing. Colours, symbols, the free description and capitals in names are not part of it.
+comparing. Colours, symbols, the free description and the spelling of names ("Gray", "grey") are
+not part of it.
 """
 
 from __future__ import annotations
@@ -23,6 +24,7 @@ from cellab.model import (
     to_english,
 )
 from cellab.model.describe import is_mixed, simplified
+from cellab.nlp.normalize import normal_name
 from cellab.nlp.parser import parse
 
 MAX_COMBINATIONS = 5_000  # of neighbour counts per state; beyond it rules must be written alike
@@ -60,14 +62,15 @@ def in_english(a: Automaton) -> English:
 
 def difference(a: Automaton, b: Automaton) -> str:
     """What `b`, read from a text about `a`, has different; "" when they do the same."""
-    if set(_lower(a.state_names)) != set(_lower(b.state_names)):
+    mine, theirs = _normal(a.state_names), _normal(b.state_names)
+    if len(mine) != len(theirs) or set(mine) != set(theirs):
         return f"The cell types {', '.join(a.state_names)} can not all be named in a sentence."
-    if a.default_state.lower() != b.default_state.lower():
+    if normal_name(a.default_state) != normal_name(b.default_state):
         return (
             f"In a description {b.default_state} would be the default cell type, not "
             f"{a.default_state}."
         )
-    outside = [(g.fixed_state or "").lower() for g in (a.grid, b.grid)]
+    outside = [normal_name(g.fixed_state or "") for g in (a.grid, b.grid)]
     if (a.grid.width, a.grid.height) != (b.grid.width, b.grid.height) or outside[0] != outside[1]:
         return "The grid can not be said in a sentence."
     if a.neighborhood != b.neighborhood:
@@ -79,8 +82,8 @@ def difference(a: Automaton, b: Automaton) -> str:
     return ""
 
 
-def _lower(names: tuple[str, ...]) -> list[str]:
-    return [name.lower() for name in names]
+def _normal(names: tuple[str, ...]) -> list[str]:
+    return [normal_name(name) for name in names]
 
 
 def _start(a: Automaton) -> object:
@@ -88,12 +91,12 @@ def _start(a: Automaton) -> object:
     if world is None:
         return None
     if world.kind == "centre":
-        return "centre", world.state.lower()
+        return "centre", normal_name(world.state)
     if world.kind == "random":
         default = a.default_state
-        shares = {n.lower(): round(p, 6) for n, p in world.probabilities if p and n != default}
+        shares = {normal_name(n): round(p, 6) for n, p in world.probabilities if p and n != default}
         return "random", shares, world.seed
-    name = {s.symbol: s.name.lower() for s in a.states}
+    name = {s.symbol: normal_name(s.name) for s in a.states}
     rows = [[name[c] for c in line if not c.isspace()] for line in world.text.splitlines()]
     return "text", [row for row in rows if row]
 
@@ -103,8 +106,8 @@ def _start(a: Automaton) -> object:
 
 def _same_rules(a: Automaton, b: Automaton) -> bool:
     if a.is_elementary or b.is_elementary:  # 0 and 1 are the first and the second state
-        return a.rules == b.rules and _lower(a.state_names) == _lower(b.state_names)
-    size, names = a.neighborhood.size, _lower(a.state_names)
+        return a.rules == b.rules and _normal(a.state_names) == _normal(b.state_names)
+    size, names = a.neighborhood.size, _normal(a.state_names)
     for state in names:
         mine, theirs = _rules_of(a, state), _rules_of(b, state)
         if mine == theirs:
@@ -126,17 +129,17 @@ def _same_rules(a: Automaton, b: Automaton) -> bool:
 
 def _rules_of(a: Automaton, state: str) -> list[tuple[str, Condition, float]]:
     return [
-        (rule.to.lower(), _lowered(simplified(rule.when)), rule.probability or 1.0)
+        (normal_name(rule.to), _normalised(simplified(rule.when)), rule.probability or 1.0)
         for rule in a.rules
-        if rule.from_states is None or state in _lower(rule.from_states)
+        if rule.from_states is None or state in _normal(rule.from_states)
     ]
 
 
-def _lowered(cond: Condition) -> Condition:
+def _normalised(cond: Condition) -> Condition:
     if isinstance(cond, Count):
-        return Count(tuple(_lower(cond.states)), cond.op, cond.value)
+        return Count(tuple(_normal(cond.states)), cond.op, cond.value)
     if isinstance(cond, AllOf | AnyOf):
-        return type(cond)(tuple(_lowered(c) for c in cond.items))
+        return type(cond)(tuple(_normalised(c) for c in cond.items))
     return cond
 
 

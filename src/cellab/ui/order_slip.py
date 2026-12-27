@@ -16,6 +16,7 @@ from cellab.model import Automaton, describe_rule
 from cellab.model.describe import describe_grid, describe_initial_world, describe_neighborhood
 from cellab.model.looks import looks_of, with_looks
 from cellab.nlp import PROBLEM, UNREAD, English, ParseResult, Question, in_english, parse, questions
+from cellab.nlp.normalize import normal_name
 from cellab.ui.components import plain, render_issues, showing, swatch
 
 MAX_CHARACTERS = 5000
@@ -75,7 +76,10 @@ def _on_edit() -> None:
 
 @st.cache_data(max_entries=50)
 def english_of(automaton: Automaton) -> English:
-    return in_english(automaton)
+    english = in_english(automaton)
+    if english.text and len(english.text) > MAX_CHARACTERS:  # the field could not be edited
+        return English(None, f"The text would be longer than {MAX_CHARACTERS:,} characters.")
+    return english
 
 
 def _keep_own_text() -> None:
@@ -94,7 +98,7 @@ def write_description(automaton: Automaton, text: str) -> None:
         _keep_own_text()
         ss.describe_replaced = ss.describe_replaced or earlier
     ss.describe_written = text
-    _set_text(text, looks_of(automaton))
+    _set_text(text, looks_of(automaton, normal_name))
 
 
 def _bring_back() -> None:

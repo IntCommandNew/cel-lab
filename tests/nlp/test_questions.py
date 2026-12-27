@@ -203,3 +203,41 @@ def test_every_answer_to_an_unsupported_description_helps():
         for question in questions(result):
             for answer in question.answers:
                 assert len(parse(answer.text).errors) < max(1, len(result.errors))
+
+
+@pytest.mark.parametrize(
+    "typed,label",
+    [
+        ("onfire", 'Change "onfire" to "on fire"'),
+        ("f re", None),
+        ("f\nre", None),
+    ],
+)
+def test_a_typo_can_be_one_word_for_two(typed, label):
+    text = f"{FOREST}A tree cell becomes {typed} if it has 1 fire neighbour."
+    assert parse(text).errors  # and no exception
+    if label:
+        assert parse(ask(text)[label]).ok
+
+
+def test_otherwise_is_only_added_for_the_cells_it_is_about():
+    text = (
+        "Cells are dead, alive or dying.\nAlive and dying cells survive with 2 alive neighbours.\n"
+        + BIRTH
+    )
+    fixed = ask(text)['Add "All other alive cells become dead."']
+    assert [r for r in rules(fixed) if "dead if" in r] == [
+        "An alive cell becomes dead if it has a number of alive neighbours other than 2."
+    ]
+
+
+@pytest.mark.parametrize("joint", [", otherwise they die.", ". Otherwise they die."])
+def test_which_otherwise_after_surviving_with_a_chance(joint):
+    text = f"{LIFE}Alive cells survive with 2 alive neighbours with probability 0.8{joint}\n{BIRTH}"
+    answers = ask(text)
+    draw = "An alive cell becomes dead if it has exactly 2 alive neighbours, with probability 0.2."
+    other = "An alive cell becomes dead if it has a number of alive neighbours other than 2."
+    assert {label: rules(new)[:-1] for label, new in answers.items()} == {
+        "Only when the draw fails": [draw],
+        "Also when the condition does not hold": [draw, other],
+    }

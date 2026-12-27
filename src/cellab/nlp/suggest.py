@@ -132,6 +132,11 @@ class Explainer:
 
     def correction(self, sentence: Sentence) -> str | None:
         """The sentence without its typos, if that makes it readable."""
+        changes = self._typos(sentence)
+        return self._replaced(sentence, changes) if changes else None
+
+    def _typos(self, sentence: Sentence) -> list[tuple[int, int, str]]:
+        """What to replace (as for `_replaced`) so that the sentence is readable."""
         changes, others = [], []
         for match in re.finditer(r"[a-z]{3,}", sentence.text):
             if match[0] in self.vocabulary:
@@ -143,9 +148,9 @@ class Explainer:
         if len(changes) == 1:  # "strat" is as close to "state" as to "start"
             attempts += [[other] for other in others]
         for attempt in attempts:
-            if attempt and self.readable(fixed := self._replaced(sentence, attempt)):
-                return fixed
-        return None
+            if attempt and self.readable(self._replaced(sentence, attempt)):
+                return attempt
+        return []
 
     def unknown_state(self, sentence: Sentence) -> str | None:
         """A word used as a cell type that is not one: with a real one, the sentence is readable."""
@@ -244,14 +249,12 @@ class Explainer:
         if self.mixes_and_with_or(sentence):
             place = sentence.start, sentence.end
             return [(label, [(*place, ". ".join(cases))]) for label, cases in self._cases(sentence)]
-        if fixed := self.correction(sentence):
-            words = self.text[sentence.start : sentence.end].split()
-            changes = [
-                f'"{old}" to "{new}"'
-                for old, new in zip(words, fixed.split(), strict=True)
-                if old != new
-            ]
-            edit = sentence.start, sentence.end, fixed
+        if typos := self._typos(sentence):
+            changes = []
+            for start, end, new in typos:  # one word can become two ("onfire": "on fire")
+                a, b = sentence.source(start, end)
+                changes.append(f'"{" ".join(self.text[a:b].split())}" to "{new}"')
+            edit = sentence.start, sentence.end, self._replaced(sentence, typos)
             return [(f"Change {', '.join(changes)}", [edit])]
         return []
 

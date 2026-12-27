@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import replace
 
 from cellab.model.definition import Automaton, State
@@ -43,16 +44,19 @@ def pattern_symbols(states: list[dict], default: str, own: bool = False) -> dict
         for symbol, name in (("#", other), ("0", default), ("1", other)):
             typed.setdefault(symbol, name)
     for s in states:
-        if s["name"] not in typed.values():
-            typed.setdefault(s["symbol"], s["name"])
+        if s["name"] not in typed.values():  # its own symbol, or a free one if that is taken
+            free = (c for c in (s["symbol"], *SYMBOLS, *_VISIBLE) if c and c not in typed)
+            if symbol := next(free, None):
+                typed[symbol] = s["name"]
     return typed
 
 
 Looks = dict[str, tuple[str, str]]  # state name in lower case -> (symbol, colour)
 
 
-def looks_of(a: Automaton) -> Looks:
-    return {s.name.lower(): (s.symbol, s.color) for s in a.states}
+def looks_of(a: Automaton, key: Callable[[str], str] = str.lower) -> Looks:
+    """`key` turns a state's name into the one it will be looked up by."""
+    return {key(s.name): (s.symbol, s.color) for s in a.states}
 
 
 def with_looks(a: Automaton, looks: Looks) -> Automaton:

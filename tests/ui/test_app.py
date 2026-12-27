@@ -1387,3 +1387,37 @@ def test_numbers_too_large_for_a_default_do_not_crash(app):
     run_button(app).click().run()
     type_question(app, f"How many alive cells after {10**20} steps?")
     assert len(app.session_state["run"].analyses) == 1  # type_question: and no exception
+
+
+def test_a_definition_whose_symbols_clash_in_a_description(app):
+    data = json.loads(preset_path("game-of-life").read_text(encoding="utf-8"))
+    looks = {"dead": "d", "alive": "a", "ash": "."}
+    data["states"] = [
+        {"name": n, "symbol": s, "color": f"#11111{i}"} for i, (n, s) in enumerate(looks.items())
+    ]
+    data["initial_world"] = {"kind": "text", "text": "da."}
+    use_json(app, json.dumps(data))
+    button(app, "Edit in English").click().run()
+    assert not app.exception and "ash" in app.session_state["describe_draft"]
+
+
+def test_edit_in_english_keeps_the_colour_of_gray(app):
+    data = json.loads(preset_path("game-of-life").read_text(encoding="utf-8"))
+    data |= {"rules": [], "default_state": "White"}
+    data["states"] = [
+        {"name": "White", "symbol": ".", "color": "#FFFFFF"},
+        {"name": "Gray", "symbol": "g", "color": "#808080"},
+    ]
+    data.pop("initial_world", None)
+    use_json(app, json.dumps(data))
+    button(app, "Edit in English").click().run()
+    assert app.session_state["describe_looks"]["grey"] == ("g", "#808080")
+    assert "#808080" in "".join(h.value for h in app.get("html"))
+
+
+def test_a_text_too_long_for_the_field_is_not_written(app, monkeypatch):
+    monkeypatch.setattr("cellab.ui.order_slip.MAX_CHARACTERS", 50)
+    data = json.loads(preset_path("game-of-life").read_text(encoding="utf-8"))
+    use_json(app, json.dumps(data | {"name": "Not cached yet"}))
+    edit = button(app, "Edit in English")
+    assert edit.disabled and "longer than 50 characters" in edit.help
