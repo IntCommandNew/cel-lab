@@ -222,6 +222,7 @@ the quality of the parser is what counts.
 - [ ] End-to-end check of every example automaton through the GUI
 - [ ] Performance limits (max grid size / generations) and clear messages when hit
 - [ ] *Stretch:* Langton's Ant or Sandpile
-- [ ] README: complete installation, configuration and usage; screenshots
+- [x] README: complete installation, configuration and usage; features of Sprint 4
+- [ ] README screenshots: retake the changed ones, add the *Describe* page (close to the deadline)
 - [ ] PROMPTS.md complete for every member; AI usage section final
 - [ ] Presentation slides + live demo script

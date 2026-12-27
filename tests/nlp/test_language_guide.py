@@ -66,6 +66,14 @@ def test_complete_descriptions(text):
     assert result.ok and not result.warnings, result.issues
 
 
+def test_the_example_in_the_readme():
+    readme = (Path(__file__).resolve().parents[2] / "README.md").read_text(encoding="utf-8")
+    result = parse(re.search(r"^```text\n(Cells are .*?)^```$", readme, re.M | re.S)[1])
+    assert result.ok and not result.warnings, result.issues
+    assert describe_grid(result.automaton) == "60 x 40, cells outside the grid count as dead"
+    assert "gun at row 3, column 3" in describe_initial_world(result.automaton)
+
+
 @pytest.mark.parametrize("kind,context,sentence,meaning", rows(*SAYS))
 def test_a_sentence_means_what_the_guide_says(kind, context, sentence, meaning):
     assert SAYS[kind](read(context, sentence)) == meaning

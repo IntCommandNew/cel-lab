@@ -9,7 +9,9 @@ every generation and answers questions about its behaviour.
 > models.** Natural language is interpreted with deterministic rules, regular expressions and
 > templates only.
 
-**Status:** in development - currently in **Sprint 3** (see [planning](docs/PLANNING.md)).
+**Status:** all planned parts work: descriptions in English, simulation, analysis, saved runs and the
+neural-network experiment. What is left before the final presentation is in
+[planning](docs/PLANNING.md).
 
 ## What it looks like
 
@@ -34,6 +36,23 @@ design system is [DESIGN.md](DESIGN.md).
 ![The Experiment page: Game of Life, 4 generations ahead; the network predicts an empty world and
 its mistakes are marked in red](docs/screenshots/experiment-prediction.png)
 
+## An example
+
+Type this in the *Describe* field of the Lab page:
+
+```text
+Cells are dead or alive. The grid is 60 x 40. Cells outside the grid are dead.
+A dead cell becomes alive if it has exactly 3 alive neighbours.
+An alive cell with fewer than 2 or more than 3 alive neighbours dies.
+Start with a Gosper glider gun at row 3, column 3.
+```
+
+CelLab marks what it read each phrase as and shows the result in its own words: two cell types, the
+grid, the rules and the starting world. It also lists what it filled in, here the neighbours: the 8
+surrounding cells. Run it and the gun fires a glider every 30 generations.
+
+Everything you can write, with examples, is in the **[language guide](docs/LANGUAGE.md)**.
+
 ## Team
 
 | Member | Group |
@@ -43,17 +62,27 @@ its mistakes are marked in red](docs/screenshots/experiment-prediction.png)
 | Iacob David-Gabriel | 3B4 |
 | Zavincu Sergiu-Constantin | 3B4 |
 
-## Features (planned)
+## Features
 
 - **Natural-language descriptions** - e.g. *"A dead cell becomes alive if it has exactly 3 alive
   neighbours. An alive cell with fewer than 2 or more than 3 alive neighbours dies."* - parsed
-  deterministically into a formal definition you can review and edit before simulating.
+  deterministically into a formal definition you can review and edit before simulating. Nothing is
+  guessed: a sentence that is not understood is reported, and what was filled in is listed.
+  - **Corrections and questions with buttons:** "Did you mean ..." for typing mistakes, and a choice
+    where words have several meanings ("adjacent cells": 8 or 4 neighbours?), with undo.
+  - **Known rules by name:** "Conway's Game of Life", `B3/S23`, "rule 110", "cyclic automaton with 5
+    states and threshold 2", "the majority of its neighbours".
+  - **Named patterns:** "Start with a glider at row 5, column 5"; also block, blinker, toad, beacon,
+    lightweight spaceship, R-pentomino and Gosper glider gun.
+  - **Back to English:** a known, built or JSON automaton can be turned into a description and
+    edited as text.
+- **Other ways in:** ready-made automata, a form (*Build*) and JSON.
 - **Validation** with clear errors and warnings (unknown states, impossible conditions, overlapping
   rules).
 - **Initial worlds** typed as text or drawn on the grid, generated randomly (seeded, with
-  probabilities per state) or built from patterns - and combinable.
-- **Simulation** of any number of generations, with configurable history: keep all, every *k*-th, or
-  only the final generation.
+  probabilities per state) or built from patterns. A generated world can be edited by drawing.
+- **Simulation** on grids of up to 1000 x 1000 cells, with playback and configurable
+  history: keep all, every *k*-th, or only the final generation.
 - **Analysis - all five questions:**
   1. What is the state after *N* iterations?
   2. When does the system become stable?
@@ -67,7 +96,9 @@ its mistakes are marked in red](docs/screenshots/experiment-prediction.png)
 - **Save & resume** experiments; every run is reproducible from its definition, seed and parameters.
 - **Built-in examples:** Game of Life, Brian's Brain, Rule 30, Cyclic CA, Forest Fire, Voter model,
   Crystal growth, SIR epidemic; Forest Fire and SIR also in versions with chances.
-- **NN experiment:** a dataset of generations and a neural network that learns automaton rules.
+- **NN experiment:** a dataset of generations and a neural network that learns automaton rules, with
+  its predictions next to the simulation on the *Experiment* page
+  ([report](docs/EXPERIMENTS.md)).
 
 ## Tech stack
 
@@ -117,10 +148,10 @@ cel-lab/
 |   |-- ui/            # Streamlit application
 |   `-- presets/       # ready-made definitions of known automata
 |-- experiments/       # Deliverable 3: dataset generation + neural-network experiment
-|-- examples/automata/ # natural-language descriptions of the presets (Sprint 4)
+|-- examples/automata/ # natural-language descriptions of the presets
 |-- tests/             # pytest suite
 |-- data/              # generated runs and datasets (git-ignored)
-|-- docs/              # specification summary, design, sprint planning
+|-- docs/              # user guide, specification summary, design, planning, experiment report
 |-- tools/             # developer tooling: prompt-logging hook, character checker
 |-- .streamlit/        # GUI theme (colours, fonts)
 |-- .claude/           # shared Claude Code settings (permissions, hooks)
@@ -160,10 +191,30 @@ pip install -e ".[dev,ml]"     # ... plus PyTorch for the NN experiment
 
 ### Usage
 
-> The commands below become available as the corresponding sprints are completed.
+Start the application; it opens in your browser (otherwise go to <http://localhost:8501>):
 
 ```bash
-streamlit run src/cellab/ui/app.py   # start the graphical interface
+streamlit run src/cellab/ui/app.py
+```
+
+1. **Automaton:** describe it in English, or choose a known one, fill in the form or paste JSON.
+2. **Initial world:** random, one cell in the centre, text or drawn. A start in the description is
+   already filled in.
+3. **Run** a number of generations and play them back. *Continue* adds more.
+4. **Analysis:** ask a question, for example "How many alive cells after 50 steps?".
+5. **Save run** keeps the automaton, the settings, the generations and the answers. *Saved runs*
+   opens it again, to look at or to continue.
+
+CelLab needs no configuration. Two optional environment variables change where it looks for files:
+
+| Variable | Meaning | Default |
+| --- | --- | --- |
+| `CELLAB_RUNS_DIR` | folder of the saved runs | `data/runs` |
+| `CELLAB_NN_DIR` | folder of the trained networks | `experiments/nn/runs` |
+
+Other commands:
+
+```bash
 python experiments/make_dataset.py   # build the Deliverable 3 dataset (experiments/DATASET.md)
 python experiments/baselines.py      # score the trivial baselines on it
 python experiments/evaluate_cnn.py   # accuracy of the trained models on the cells that change
