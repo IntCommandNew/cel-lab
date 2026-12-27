@@ -496,7 +496,11 @@ Streamlit's own.
   the end of the run to the next grid line. Ink is an SVG image stretched over the plot (lines
   keep their width); pen, nibs and labels are HTML, so they keep their size on a phone, where
   every other time label is hidden. No hover values: the slider and the counts line give them.
-- **Notebook** (Analysis tab): a page under the question bench. Paper `{colors.paper}` ruled in
+- **Notebook** (Analysis tab): a page under the question bench. The bench has the text field *Ask in
+  English* with its secondary key *Ask this* on one line, then the same question as a form (*Or
+  choose a question*). Buttons that settle an unclear question sit under a message tag, as on the
+  order slip. A typed question is quoted in its entry in `{typography.hand-body}`, muted, under the
+  title it was read as. Paper `{colors.paper}` ruled in
   1.25rem squares (`{colors.paper-ruling}`), a 1.1rem cloth spine (`{colors.spine}`) with dashed
   stitching on the left, a double margin rule (`{colors.margin-rule}`) 2.5rem in; small shadow.
   Nothing is written on or left of the margin rule. Header: *Experiment* and *Date*, then *Run* and

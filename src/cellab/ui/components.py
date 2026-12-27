@@ -666,6 +666,11 @@ textarea[aria-label="World as text"] { padding: 0.6rem; background-color: #FDFCF
   font-size: 1.6rem; line-height: 1.25; text-wrap: pretty; }
 [class*="st-key-entry_"] [data-testid="stMarkdown"] p:not(:has(.cl-step-n)) {
   font-family: var(--cl-hand); font-size: 1.15rem; }
+/* the hint "Press Enter to submit form" lies over the typed question on a phone */
+[data-testid="stForm"] [data-testid="InputInstructions"] { display: none; }
+/* the question in the user's own words, under the title it was read as */
+.cl-entry-asked { margin: -0.4rem 0 0.2rem; color: #5C6178; font-family: var(--cl-hand);
+  font-size: 1.15rem; overflow-wrap: anywhere; }
 /* a print of the slide, taped in slightly askew */
 .cl-taped { position: relative; display: inline-block; margin: 0.8rem 0 0.4rem;
   padding: 0.4rem; background: #FFFFFF; rotate: -0.8deg;
