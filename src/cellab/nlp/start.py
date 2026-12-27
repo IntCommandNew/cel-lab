@@ -306,7 +306,7 @@ def _pattern(world, definition: dict, notice, problem) -> dict | None:
         use = {name: symbol for symbol, name in reversed(typed.items())}
         if len(use) == 2 and {".", "#"} <= set(typed):
             use = {typed["."]: ".", typed["#"]: "#"}
-        told = ", ".join(f"{symbol} for {name}" for name, symbol in ((n, use[n]) for n in names))
+        told = ", ".join(f"{use[name]} for {name}" for name in names if name in use)
         problem(f"The pattern uses {' '.join(unknown)}, which is no cell type. Use {told}.")
         return None
     symbol = {s["name"]: s["symbol"] for s in definition["states"]}

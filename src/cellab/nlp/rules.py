@@ -342,6 +342,10 @@ class RuleReader:
         else:
             return []
         end = max(e.place[1] for e in stays)
+        if any(e.place == s.place and e.state != state for e in self.events for s in stays):
+            # "it" would be every cell type the clause is about
+            words = f"All other {state} cells become {others[0] if len(others) == 1 else 'dead'}"
+            return [(f'Add "{words}."', [(end, end, f". {words}")])]
         return [(f'Add "{words}"', [(end, end, f", {words}")])]
 
     def _stays_before(self, event: _Event) -> list[Condition]:
@@ -413,6 +417,8 @@ def _which_otherwise(event: _Event, events: list[_Event], text: str) -> list:
         return []
     when = condition_from_dict(next(iter(conditions.values())))
     start, end = event.place
+    if any(e.to == e.state for e in drawn):
+        return _which_death(event, drawn, when, tuple(states), text)
     before = text[:start].rstrip(" \t,")
     before = re.sub(r"[ ,]+(?:and|but)$", "", before)
     joint = "" if not before or before[-1] in ".;!?\n" else ". "
@@ -431,6 +437,27 @@ def _which_otherwise(event: _Event, events: list[_Event], text: str) -> list:
             ("When the condition does not hold", Not(when)),
             ("When the draw fails", when),
         )
+    ]
+
+
+def _which_death(
+    event: _Event, drawn: list[_Event], when: Condition, states: tuple[str, ...], text: str
+) -> list:
+    """The same for "survives with a chance if ..., otherwise it dies". What the cells do that are
+    drawn not to stay has to be said, so the sentences take the place of both clauses."""
+    first, end = drawn[0], event.place[1]
+    alike = all((e.place, e.chance, e.to) == (first.place, first.chance, e.state) for e in drawn)
+    between = text[first.place[1] : event.place[0]]
+    if not alike or re.sub(r"\b(?:and|but)\b", "", between).strip(" \t\n,.;"):
+        return []
+    fails = describe_rule(Rule(event.to, states, when, float(f"{1 - first.chance:.6g}")))
+    never = describe_rule(Rule(event.to, states, Not(when)))
+    return [
+        ("Only when the draw fails", [(first.place[0], end, fails.rstrip("."))]),
+        (
+            "Also when the condition does not hold",
+            [(first.place[0], end, f"{fails} {never}".rstrip("."))],
+        ),
     ]
 
 

@@ -13,7 +13,7 @@ from dataclasses import dataclass, field, replace
 from difflib import SequenceMatcher
 
 from cellab.model import Automaton
-from cellab.nlp.normalize import Sentence, sentences
+from cellab.nlp.normalize import Sentence, normal_name, sentences
 from cellab.nlp.questions import Answer
 from cellab.nlp.suggest import Explainer
 from cellab.nlp.words import NUMBER, SMALL_NUMBERS, read_number, state_words
@@ -77,6 +77,7 @@ _COUNT = re.compile(
     rf"\bhow many (?!{_UNIT})|\b(?:number|count|amount|population) of (?!{_UNIT})"
     r"|^(?:please )?count\b"
 )
+_ARTICLE = re.compile(r"\b(in|of|have|has|contains?) a(?= (?!cells?\b)[a-z])")
 _STABLE = re.compile(
     r"\b(?:stable|stability|stabili[sz]es?|static|steady|settles?(?: down)?|freezes?|frozen"
     r"|stops? changing|no longer changes?|not change any ?more|stays? the same)\b"
@@ -141,17 +142,11 @@ def _number(text: str) -> int:
     return read_number(text.replace(",", ""))
 
 
-def _normal(name: str) -> str:
-    """A state's name with the wording of a normalised question ("Gray" -> "grey")."""
-    found = sentences(name)
-    return found[0].text if len(found) == 1 else name.lower()
-
-
 class _Reader:
     def __init__(self, automaton: Automaton, last: int) -> None:
         self.last = last
         self.names = automaton.state_names
-        normal = [_normal(n) for n in self.names]
+        normal = [normal_name(n) for n in self.names]
         # names that only differ in capitals can not be told apart: neither is understood
         self.name_of = {
             n: name for n, name in zip(normal, self.names, strict=True) if normal.count(n) == 1
@@ -239,6 +234,7 @@ class _Reader:
     def _count(
         self, text: str, sentence: Sentence, left: str, times: list[tuple[str, int]]
     ) -> tuple[Asked | None, list[tuple[int, int]]]:
+        left = _ARTICLE.sub(lambda m: f"{m[1]} |", left)  # not the Voter model's state "a"
         said = [self.name_of[self.states[m[0]]] for m in self.state.finditer(left)]
         left = self.state.sub(_bars, left)
         if unread := _unread(sentence, left.replace(" and ", " | "), "count"):

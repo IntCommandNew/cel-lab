@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, replace
+from functools import lru_cache
 
 # Typed or pasted characters with a keyboard equivalent of the same length.
 _CHARACTERS = str.maketrans(
@@ -202,3 +203,10 @@ def sentences(text: str) -> list[Sentence]:
         rows = tuple(text[start:end].splitlines())
         result[at] = replace(result[at], rows=rows, rows_at=(start, end))
     return result
+
+
+@lru_cache(maxsize=1000)
+def normal_name(name: str) -> str:
+    """A state's name as it is in normalised text ("Gray" -> "grey")."""
+    found = sentences(name)
+    return found[0].text if len(found) == 1 else name.lower()

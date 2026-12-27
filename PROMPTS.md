@@ -3658,3 +3658,16 @@ yep, start with the first-click fix
 - **Result:** Fixed the first-click bug on `fix/first-click-values`: every field's value is now also
   sent as its default (`showing` in `ui/components.py`). Checked in Edge with each field type's code
   held back, `main` against the fix; tests added. The review findings follow in their own branch.
+
+### 2026-12-27 14:33 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+i checked and merged it, check main.
+````
+
+- **Result:** `main` (fb1fe6c, PR #65) equals the branch, all checks pass. Then fixed the seven review
+  findings on `fix/review-findings`, as agreed before: two crashes, three wrong answers or buttons,
+  two limits of *Edit in English*; each with a test that fails on the old code.

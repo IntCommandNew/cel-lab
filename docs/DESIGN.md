@@ -516,8 +516,9 @@ an upright, unjoined print handwriting, so it stays easy to read.
   used until it is fixed. The user's words in messages are shown as typed, never as Markdown. A
   valid description runs like any other automaton. *As a complete description* (closed at first)
   holds its canonical English, with every filled-in value said, ready to copy, or the reason there
-  is none; *Edit in the form* and *Edit as JSON* copy what was read (the text itself is kept and
-  does not follow those edits). The text survives switching the source or the page.
+  is none (a text longer than the field's 5,000 characters is one); *Edit in the form* and *Edit as
+  JSON* copy what was read (the text itself is kept and does not follow those edits). The text
+  survives switching the source or the page.
 - **Questions on the slip**: a message with answers (section 9, *Questions*) gets a tag of its own,
   titled *Which do you mean?* or, with one answer, *Quick fix*, and its answers as buttons under
   it; the other messages stay together in one tag. A click changes the text in the field. *Undo the

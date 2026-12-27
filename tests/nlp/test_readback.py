@@ -279,3 +279,37 @@ def test_the_definition_is_not_changed():
     before = automaton_to_dict(a)
     in_english(a)
     assert automaton_to_dict(a) == before and automaton_from_dict(before) == a
+
+
+def test_names_the_parser_spells_its_own_way():
+    gray = build(states=states("White", "Gray"), default_state="White", rules=[])
+    assert "Gray" in in_english(gray).text
+    color = build(
+        states=states("Center", "Color"),
+        default_state="Center",
+        rules=[{"from": "Center", "to": "Color", "when": {"count": "Color", "eq": 3}}],
+    )
+    assert in_english(color).text
+    assert not in_english(build(states=states("grey", "Gray"), default_state="grey", rules=[])).text
+
+
+@pytest.mark.parametrize("symbol", [".", "d", "#", "a"])
+def test_a_pattern_with_symbols_that_are_taken(symbol):
+    others = iter("xyz")
+    looks = {"dead": next(others), "alive": next(others), "ash": symbol}
+    a = build(
+        states=[{"name": n, "symbol": s, "color": "#111111"} for n, s in looks.items()],
+        rules=[],
+        initial_world={"kind": "text", "text": f"xy{symbol}"},
+    )
+    text = in_english(a).text
+    world = parse(text)
+    assert text and world.ok
+    name = {s.symbol: s.name for s in world.automaton.states}
+    assert [name[c] for c in world.automaton.initial_world.text] == ["dead", "alive", "ash"]
+
+
+def test_an_unknown_pattern_symbol_names_one_for_every_type():
+    text = "Cells are dead, alive or ash.\nStart with this pattern:\n.q."
+    (error,) = parse(text).errors
+    assert all(f"for {name}" in error.message for name in ("dead", "alive", "ash"))

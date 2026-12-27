@@ -204,3 +204,12 @@ def test_the_examples_are_read(preset, last):
     asked = [read(q, automaton, last) for q in example_questions(automaton, last)]
     assert [a.question for a in asked] == ["count", "state_after", "stable", "cycle"]
     assert {a.question for a in asked} < set(QUESTIONS) and not any(a.notes for a in asked)
+
+
+def test_the_article_is_not_a_cell_type():
+    voter = load_preset("voter").automaton  # a and b
+    asked = read("How many cells are there in a world?", voter)
+    assert asked.question is None and "Which cell type" in asked.problem
+    assert read("How many cells have a b state after 5 steps?", voter).inputs["state"] == "b"
+    for text in ("How many a cells after 5 steps?", "How many cells are in state a after 5 steps?"):
+        assert read(text, voter).inputs == {"n": 5, "state": "a"}
