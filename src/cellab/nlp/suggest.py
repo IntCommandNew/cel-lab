@@ -110,10 +110,16 @@ def closest_example(text: str, names: list[str]) -> str:
 class Explainer:
     """`readable(text)` tells whether a sentence would be understood in this description."""
 
-    def __init__(self, text: str, names: list[str], readable: Callable[[str], bool]) -> None:
+    def __init__(
+        self,
+        text: str,
+        names: list[str],
+        readable: Callable[[str], bool],
+        vocabulary: frozenset[str] = _VOCABULARY,
+    ) -> None:
         self.text, self.names, self.readable = text, names, readable
         self.states = state_words(names)
-        self.vocabulary = sorted({*self.states, *_VOCABULARY})
+        self.vocabulary = sorted({*self.states, *vocabulary})
 
     def _replaced(self, sentence: Sentence, changes: list[tuple[int, int, str]]) -> str:
         """The user's sentence with some words (positions in the normalised text) replaced."""
