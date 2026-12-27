@@ -1,5 +1,7 @@
 """Lab page, Analysis tab: ask the five questions about the run shown in the World tab.
 
+A question is typed in English (`cellab.nlp.read_question`) or put together with the inputs under
+it, which are set to whatever was read from the typed one.
 Answers are added to the run (`Run.analyses`), so they are listed here and saved with Save run.
 Asking never changes the run: generations after its last one come from a private continuation.
 """
@@ -7,6 +9,7 @@ Asking never changes the run: generations after its last one come from a private
 from __future__ import annotations
 
 import html
+from dataclasses import replace
 
 import streamlit as st
 
@@ -23,6 +26,8 @@ from cellab.analysis import (
 from cellab.analysis.answer import plural
 from cellab.engine import Run, SimulationError
 from cellab.model import Automaton
+from cellab.nlp import Asked, example_questions, read_question
+from cellab.nlp.ask import MAX_LENGTH
 from cellab.ui.answer_view import (
     answer_grid,
     highlight_state,
@@ -33,7 +38,7 @@ from cellab.ui.answer_view import (
     thumb_cell,
     timeline_svg,
 )
-from cellab.ui.components import empty_bench
+from cellab.ui.components import empty_bench, plain
 from cellab.ui.run_logic import png_data_uri, render
 from cellab.ui.run_panel import (
     keep,
@@ -112,7 +117,103 @@ def _show_button(run: Run, answer: Answer, key: str) -> None:
     )
 
 
-# --- asking ---------------------------------------------------------------------------------
+# --- asking in English ----------------------------------------------------------------------
+
+# Session keys: "ask_text", the field; "ask_draft", its text, kept while the field is not drawn;
+# "ask_pending", a text that was just sent; "ask_reading", (the run it was about, how it was read).
+
+
+def _send(text: str | None = None) -> None:
+    ss = st.session_state
+    if text is not None:
+        ss.ask_text = text
+    ss.ask_draft = ss.ask_pending = ss.ask_text
+
+
+def _run_key(run: Run) -> tuple[int, int]:
+    return id(run), run.last_generation
+
+
+def _fill_inputs(asked: Asked) -> None:
+    """Set the form under the field to the question as it was read."""
+    ss = st.session_state
+    ss["_saved_q_kind"] = asked.question
+    # the same words always mean the same, so a limit set for an earlier question does not stay
+    ss["_saved_q_limit"] = asked.inputs.get("limit", DEFAULT_LIMIT)
+    for name in ("n", "state"):
+        if name in asked.inputs:
+            ss[f"_saved_q_{name}"] = asked.inputs[name]
+
+
+def _answer_pending(run: Run) -> None:
+    """Read and answer the question that was just sent, before the form is drawn."""
+    ss = st.session_state
+    text = ss.pop("ask_pending", None)
+    if text is None:
+        return
+    ss.pop("ask_reading", None)
+    if not text.strip():
+        return
+    asked = read_question(text, run.automaton, run.last_generation)
+    if asked.question:
+        _fill_inputs(asked)
+        limit = asked.inputs.get("limit", DEFAULT_LIMIT)
+        kwargs = asked.inputs | {"limit": limit}
+        if error := _ask(run, asked.question, kwargs, asked.text):
+            asked = replace(asked, question=None, problem=error)
+    ss.ask_reading = (_run_key(run), asked)
+
+
+def _reading(run: Run) -> None:
+    """What the field has to say about the last question: what was assumed, or what to choose."""
+    key, asked = st.session_state.get("ask_reading", (None, None))
+    if asked is None or key != _run_key(run):
+        return
+    for note in asked.notes if asked.question else ():
+        st.caption(note)
+    if asked.problem:
+        choice = len(asked.answers) > 1
+        with st.container(key="ask_choices", gap="small"):
+            title = "Which do you mean?" if choice else "Not answered"
+            st.warning(plain(asked.problem), title=title)
+            with st.container(horizontal=True, gap="small"):
+                for i, answer in enumerate(asked.answers):
+                    st.button(
+                        plain(answer.label),
+                        key=f"ask_choice_{i}",
+                        on_click=_send,
+                        args=(answer.text,),
+                        help=None if answer.label == answer.text else plain(answer.text),
+                    )
+
+
+def _question_field(run: Run) -> None:
+    ss = st.session_state
+    if "ask_text" not in ss:
+        ss.ask_text = ss.get("ask_draft", "")
+    with (
+        st.form("ask_words", border=False),
+        st.container(horizontal=True, vertical_alignment="bottom"),
+    ):
+        st.text_input(
+            "Ask in English",
+            key="ask_text",
+            max_chars=MAX_LENGTH,
+            placeholder="How many ... cells after 50 generations?",
+            help="One question about this run: how many cells of a type there are, what the world "
+            "looks like, when it becomes stable or whether it repeats. Patterns are asked about "
+            "with the form below.",
+        )
+        st.form_submit_button("Ask this", on_click=_send)
+    _reading(run)
+    if not ss.get("ask_draft", "").strip():
+        st.caption("For example:")
+        with st.container(horizontal=True, gap="small", key="ask_examples"):
+            for i, example in enumerate(example_questions(run.automaton, run.last_generation)):
+                st.button(plain(example), key=f"ask_example_{i}", on_click=_send, args=(example,))
+
+
+# --- asking with the form -------------------------------------------------------------------
 
 
 def _pattern_inputs(run: Run) -> dict:
@@ -175,13 +276,16 @@ ASK = {
 }
 
 
-def _ask(run: Run, question: str, kwargs: dict) -> str | None:
-    """Answer the question and add the answer to the run; the error message if it can't be."""
+def _ask(run: Run, question: str, kwargs: dict, words: str | None = None) -> str | None:
+    """Answer the question and add the answer to the run; the error message if it can't be.
+    `words` is the question as it was typed, kept with the answer."""
     try:
         with st.spinner("Looking through the generations..."):
             answer = ASK[question](run, **kwargs)
     except (AnalysisError, SimulationError) as exc:
         return str(exc)
+    if words:
+        answer = replace(answer, params=answer.params | {"words": words})
     run.analyses.append(answer)
     return None
 
@@ -237,6 +341,8 @@ def _entry(run: Run, index: int) -> None:
                 f"{badges_line(answer)}",
                 unsafe_allow_html=True,
             )
+            if words := answer.params.get("words"):
+                st.html(f'<p class="cl-entry-asked">"{html.escape(str(words))}"</p>')
             st.html(f'<p class="cl-entry-lead">{html.escape(lead)}</p>')
             if rest:
                 st.markdown(rest)
@@ -262,8 +368,8 @@ def _notebook(run: Run) -> None:
         )
         if not count:
             st.markdown(
-                "Nothing written yet. Pick a question above and press **Ask**: each answer is "
-                "written here, with the generation it is about."
+                "Nothing written yet. Type a question above, or choose one and press **Ask**: each "
+                "answer is written here, with the generation it is about."
             )
             return
         for i in range(count - 1, -1, -1):
@@ -289,8 +395,10 @@ def analysis_tab(automaton: Automaton | None, setting: dict | None) -> None:
             )
         return
     run: Run = ss.run
+    _answer_pending(run)
+    _question_field(run)
     question = st.segmented_control(
-        "Question",
+        "Or choose a question",
         list(QUESTIONS),
         format_func=QUESTIONS.get,
         required=True,

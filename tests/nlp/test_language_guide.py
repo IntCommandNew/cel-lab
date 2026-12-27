@@ -11,11 +11,13 @@ from pathlib import Path
 
 import pytest
 
+from cellab.analysis import DEFAULT_LIMIT
 from cellab.model import Automaton, describe_rule
 from cellab.model.describe import describe_grid, describe_initial_world, describe_neighborhood
-from cellab.nlp import parse
+from cellab.nlp import parse, read_question
 from cellab.nlp.assemble import BACKGROUND, DEFAULT_HEIGHT, DEFAULT_WIDTH
 from cellab.nlp.words import STATE_SYNONYMS
+from cellab.presets import load_preset
 
 GUIDE = (Path(__file__).resolve().parents[2] / "docs" / "LANGUAGE.md").read_text(encoding="utf-8")
 BLOCKS = re.findall(r"^```text\n(.*?)^```$", GUIDE, re.MULTILINE | re.DOTALL)
@@ -52,7 +54,7 @@ def read(context: str, sentence: str) -> Automaton:
 
 def test_every_table_with_examples_is_checked():
     kinds = {kind for kind, _, _ in TABLE.findall(GUIDE)}
-    assert kinds == {*SAYS, "conditions", "refused"}
+    assert kinds == {*SAYS, "conditions", "refused", "questions", "unanswered"}
     assert len(TABLE.findall(GUIDE)) == GUIDE.count("<!-- examples:")
     unchecked = re.sub(TABLE, "", GUIDE)
     assert not re.findall(r"^\| `", unchecked, re.MULTILINE)
@@ -133,3 +135,30 @@ def test_survival_alone_and_rule_order():
 def test_naming():
     assert "`Call it Night Sky.`" in GUIDE
     assert read("Cells are dead or alive.", "Call it Night Sky.").name == "Night Sky"
+
+
+def ask(text):
+    return read_question(text, load_preset("game-of-life").automaton, last_generation=50)
+
+
+@pytest.mark.parametrize("kind,context,text,meaning", rows("questions"))
+def test_questions_about_a_run(kind, context, text, meaning):
+    asked = ask(text)
+    said = {
+        "count": "count of {state} in generation {n}",
+        "state_after": "world in generation {n}",
+        "stable": "stability",
+        "cycle": "cycle",
+    }[asked.question]
+    if "limit" in asked.inputs:
+        said += ", searched up to generation {limit}"
+    assert said.format(**asked.inputs) == meaning
+
+
+@pytest.mark.parametrize("kind,context,text,why", rows("unanswered"))
+def test_questions_without_an_answer(kind, context, text, why):
+    assert ask(text).question is None and ask(text).problem
+
+
+def test_questions_without_a_limit():
+    assert f"looks at the first {DEFAULT_LIMIT:,} generations" in GUIDE

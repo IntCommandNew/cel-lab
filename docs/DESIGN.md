@@ -303,6 +303,19 @@ condition with a chance; two values for the same thing. One known correction: a 
 number of cells as a share, "otherwise it dies" after survival alone. What only the user knows (how
 likely, how many, an undeclared cell type) gets no offer.
 
+**Questions about a run** (`nlp/ask.py`): `read_question(text, automaton, last_generation)` reads
+one sentence as *state after N*, *cell count*, *stability* or *cycle* with its inputs, or returns
+the problem and possible answers, each one a whole question that was read before it is offered. The
+generation is found first, then a cue for the kind of question ("how many", "stable", "repeat"),
+then the cell type; any other word that is not filler makes the question unread, so "alive cells in
+the top row" is not answered as if it were all of them. Decided readings: generations count from the
+start of the run, "more" and "next" from its end; no generation, or "now", is the run's last one,
+with a note; "within N" is a limit for a search and refused for a count; "is it stable after 50
+steps" is refused, because the search finds a generation and does not test one. Without a limit the
+default is used, not the last one entered, so the same words always mean the same. Patterns are not
+asked for in words (too vague: the form takes the exact cells). The product has no function for
+comparing counts or for when a cell type dies out, so those are refused too.
+
 **Rules** (`nlp/rules.py`, `nlp/conditions.py`): every clause says that cells of some states change
 or stay, under some condition. "Otherwise" and "all other live cells" are worked out last, as the
 opposite of what was said to stay, so "2 or 3 survive, otherwise it dies" becomes one rule (`not_in
@@ -594,22 +607,26 @@ an upright, unjoined print handwriting, so it stays easy to read.
 - **Tabs follow the action**: *Run*, *Continue*, *Open run* and *Show generation g* switch the
   right column to the *World* tab, so the result is always in view.
 - **Analysis tab** (`ui/analysis_panel.py`): questions about the run shown in the *World* tab.
-  A segmented control picks the question (*State after N*, *Stability*, *Pattern*, *Cell count*,
-  *Cycle*), with one line saying what it asks; then only that question's inputs (generation *N*,
-  state, pattern with `?` and "rotated or reflected", and *Search up to generation*) and *Ask*.
-  *Ask* is a secondary button: *Run N generations* stays the page's one primary action. Answers
-  are written into a **lab notebook** page under the inputs (squared paper, spine, margin, a
-  header with experiment, run and date), newest first, one numbered entry each: the
-  question with its status as a badge (*Answered*, green; *Not found within N generations*,
-  orange; *Not applicable*, grey; plus *This seed only* for random rules), the answer's first
-  sentence set large, the rest of the answer, and a figure (`ui/answer_view.py`). *State after
-  N* shows a print of that generation's slide, taped in; *Cell count* the same with every other
-  state faded; *Pattern* with the first match outlined in the accent colour and the rest faded.
-  *Stability*, *Cycle* and searches that found nothing get a timeline instead: a diagram, not to
-  scale, of the generations before the repeat and then one tick per period, with the real
-  numbers as text. *Show generation g in the World tab* jumps the viewer to the generation an
-  entry points to; a state computed past the end of the run is shown in its entry instead.
-  Answers belong to the run: they are saved with *Save run* and come back with *Open run*.
+  *Ask in English* takes a typed question (section 9, *Questions about a run*); what was read sets
+  the inputs under it, so it can be checked and changed, and the typed words are kept with the
+  answer. A note says what was assumed. An unclear question adds no answer: a message tag asks, with
+  buttons that send the question in other words. Four example questions are offered while nothing
+  has been typed. Under the field, a segmented control picks the question (*State after N*,
+  *Stability*, *Pattern*, *Cell count*, *Cycle*), with one line saying what it asks; then only that
+  question's inputs (generation *N*, state, pattern with `?` and "rotated or reflected", and *Search
+  up to generation*) and *Ask*. *Ask* is a secondary button: *Run N generations* stays the page's
+  one primary action. Answers are written into a **lab notebook** page under the inputs (squared
+  paper, spine, margin, a header with experiment, run and date), newest first, one numbered entry
+  each: the question with its status as a badge (*Answered*, green; *Not found within N
+  generations*, orange; *Not applicable*, grey; plus *This seed only* for random rules), the
+  answer's first sentence set large, the rest of the answer, and a figure (`ui/answer_view.py`).
+  *State after N* shows a print of that generation's slide, taped in; *Cell count* the same with
+  every other state faded; *Pattern* with the first match outlined in the accent colour and the rest
+  faded. *Stability*, *Cycle* and searches that found nothing get a timeline instead: a diagram, not
+  to scale, of the generations before the repeat and then one tick per period, with the real numbers
+  as text. *Show generation g in the World tab* jumps the viewer to the generation an entry points
+  to; a state computed past the end of the run is shown in its entry instead. Answers belong to the
+  run: they are saved with *Save run* and come back with *Open run*.
   Before a run, or when the settings no
   longer match the run, the tab says what to do instead of showing old answers. Errors (an empty
   pattern, an unknown symbol, a limit too high) appear next to the inputs and add nothing.

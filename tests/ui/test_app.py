@@ -1214,3 +1214,111 @@ def test_experiment_without_models_says_where_they_belong(app, monkeypatch, tmp_
     at = open_experiment(app)
     assert "No trained models found" in texts(at)
     assert not at.metric
+
+
+# --- Analysis tab: questions in English -----------------------------------------------------
+
+
+def type_question(at, text):
+    at.text_input(key="ask_text").input(text)
+    button(at, "Ask this").click().run()
+    assert not at.exception
+    return at
+
+
+def test_a_typed_question_is_answered_and_fills_the_form(app):
+    run_button(app).click().run()
+    type_question(app, "How many dead cells after 7 steps?")
+    (answer,) = app.session_state["run"].analyses
+    assert (answer.question, answer.generation) == ("count", 7)
+    assert group(app, "q_kind").value == "count"
+    assert app.number_input(key="q_n").value == 7
+    assert app.selectbox(key="q_state").value == "dead"
+    assert "Cells in state 'dead' after 7 generations" in texts(app)
+    assert '"How many dead cells after 7 steps?"' in texts(app)
+    by_key(app, "ask").click().run()  # the form asks the same question: the same answer
+    typed, picked = app.session_state["run"].analyses
+    assert (typed.text, typed.value) == (picked.text, picked.value)
+    assert "words" not in picked.params
+
+
+@pytest.mark.parametrize(
+    "text,question",
+    [
+        ("What does the world look like after 60 steps?", "state_after"),
+        ("When does it stop changing?", "stable"),
+        ("Does it repeat?", "cycle"),
+    ],
+)
+def test_typed_questions_get_the_answer_of_the_form(app, text, question):
+    run_button(app).click().run()
+    type_question(app, text)
+    by_key(app, "ask").click().run()
+    typed, picked = app.session_state["run"].analyses
+    assert typed.question == picked.question == question
+    assert typed.params == picked.params | {"words": text}
+    assert (typed.status, typed.text, typed.value) == (picked.status, picked.text, picked.value)
+
+
+def test_the_limit_of_one_question_is_not_used_for_the_next(app):
+    run_button(app).click().run()
+    type_question(app, "Does it repeat within 60 steps?")
+    assert app.number_input(key="q_limit").value == 60
+    type_question(app, "Does it repeat?")
+    assert [a.params["limit"] for a in app.session_state["run"].analyses] == [60, 10_000]
+
+
+def test_an_unclear_question_is_settled_with_a_button(app):
+    run_button(app).click().run()
+    type_question(app, "How many cells after 5 steps?")
+    assert app.session_state["run"].analyses == []
+    assert "Which cell type should be counted?" in texts(app)
+    button(app, "alive").click().run()
+    assert app.session_state["run"].analyses[0].params["state"] == "alive"
+    assert (
+        app.text_input(key="ask_text").value
+        == "How many alive cells are there after 5 generations?"
+    )
+    assert "Which cell type" not in texts(app)
+
+
+def test_what_a_typed_question_can_not_do(app):
+    run_button(app).click().run()
+    for text, said in [
+        ("Does a glider appear?", "Choose Pattern below"),
+        ("How many alive cells in the top row?", '"top row"'),
+        ("Does it repeat within 500000 steps?", "at most 100,000 generations"),
+    ]:
+        type_question(app, text)
+        assert said in texts(app)
+        assert app.session_state["run"].analyses == []
+    type_question(app, "")
+    assert not app.warning
+
+
+def test_a_note_says_what_was_assumed_until_the_run_changes(app):
+    run_button(app).click().run()
+    type_question(app, "How many alive cells?")
+    assert "the run's last one, 50." in texts(app)
+    button(app, "Continue").click().run()
+    assert "the run's last one" not in texts(app)
+
+
+def test_example_questions_are_offered_until_something_is_typed(app):
+    run_button(app).click().run()
+    by_key(app, "ask_example_0").click().run()
+    assert app.session_state["run"].analyses[0].question == "count"
+    assert not [b for b in app.button if str(b.key).startswith("ask_example_")]
+
+
+def test_the_typed_words_are_saved_with_the_run(app, tmp_path, monkeypatch, streamlit_warnings):
+    monkeypatch.setenv("CELLAB_RUNS_DIR", str(tmp_path))
+    run_button(app).click().run()
+    type_question(app, "Does it <b>repeat</b>")
+    type_question(app, "Does it repeat?")
+    button(app, "Save run").click().run()
+    app.session_state["run"] = None
+    open_saved_runs(app)
+    button(app, "Open run").click().run()
+    assert '"Does it repeat?"' in texts(app)
+    assert not app.exception and streamlit_warnings == []

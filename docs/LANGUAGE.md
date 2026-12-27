@@ -302,6 +302,47 @@ some have to be said differently:
 "The most common state" is only understood with two cell types, because CelLab can not compare two
 counts. With more types use "the majority", which is more than half.
 
+## Asking about a run
+
+After a run, the *Analysis* tab takes questions in English too. One sentence is one question, and
+the inputs under the field change to what was read. These examples are about a Game of Life run of
+50 generations:
+
+<!-- examples: questions -->
+
+| You ask | Read as |
+| --- | --- |
+| `How many alive cells after 50 steps?` | count of alive in generation 50 |
+| `After 1,000 generations, how many living cells are there?` | count of alive in generation 1000 |
+| `How many cells are dead at the end?` | count of dead in generation 50 |
+| `How many alive cells after 50 more steps?` | count of alive in generation 100 |
+| `What does the world look like after 100 generations?` | world in generation 100 |
+| `Show me generation 7.` | world in generation 7 |
+| `When does it stop changing?` | stability |
+| `Does it become stable within 5000 steps?` | stability, searched up to generation 5000 |
+| `Does the simulation enter a cycle?` | cycle |
+| `What is the period?` | cycle |
+
+- **Generations are counted from the start of the run**, unless you write "more" or "next". Steps,
+  iterations, ticks, turns and rounds are the same as generations.
+- **Without a generation** the question is about the run's last one, and a note says so.
+- **Without a limit** ("within 5000 steps") a search looks at the first 10,000 generations.
+- **The words for cell types** are the same as in descriptions: *living* for alive, *burning* for
+  fire.
+- **Unclear questions get buttons**: "how many cells after 50 steps?" asks which type to count.
+
+Patterns are asked about with the *Pattern* form, because words describe a shape too vaguely. Some
+questions have no answer in CelLab yet, and are never answered as if they were another one:
+
+<!-- examples: unanswered -->
+
+| Not answered | Why |
+| --- | --- |
+| `Does a glider ever appear?` | Use the *Pattern* form. |
+| `How many alive cells are in the top row?` | Cells are counted in the whole world. |
+| `When do the alive cells die out?` | Only one generation is counted at a time. |
+| `Are there more alive cells than dead cells?` | Counts are not compared; ask for each type. |
+
 ## Starting from an existing automaton
 
 *Edit in English*, under a known automaton, the form or a JSON definition, writes that automaton as

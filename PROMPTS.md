@@ -3568,3 +3568,42 @@ yep, go ahead with both parts
 - **Result:** Describe asks where a text has several meanings and offers one-click fixes
   (`nlp/questions.py`, buttons on the slip, undo); every answer is parsed before it is offered.
   Tests and docs; two commits on `feature/clarifying-questions`, not pushed.
+
+### 2026-12-26 16:30 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+i checked and merged it, check main
+````
+
+- **Result:** Checked the merge of PR #63: `main` (82618b4) equals the branch. All tests and the ruff
+  and character checks pass on it. Merged local branch deleted. No code changed.
+
+### 2026-12-27 13:33 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+alright could you tell me in more detail what that would entail? also how would you go about implementing it
+````
+
+- **Result:** Read the analysis code and explained the plan for analysis questions in English (what
+  it covers, a new `nlp/ask.py`, a text field in the *Analysis* tab, tests). No code written; waiting
+  for the go-ahead.
+
+### 2026-12-27 13:35 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+ok sounds cool, but avoid the pattern question type for now as i feel like it would be highly ambigous/vague
+````
+
+- **Result:** Built questions about a run in English on `feature/analysis-questions`, without
+  patterns: reader `nlp/ask.py`, *Ask in English* in the *Analysis* tab, guide section, tests. Found
+  that the Generations counter bug (1 instead of 50 after a quick first click) is also on `main`;
+  not fixed here.
