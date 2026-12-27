@@ -3709,3 +3709,53 @@ ok sounds good. you can build it like that, ive got no objections
 - **Result:** Built named patterns: `model/patterns.py` (eight shapes), places in `nlp/start.py`, the way
   back to English in `describe.py` and `readback.py`, tests and docs. Decided: no limit for large
   grids, since a pattern on 1000 x 1000 loads as fast as a random start. All checks pass.
+
+### 2026-12-27 15:11 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+i checked and merged it, check main
+````
+
+- **Result:** Checked the merge of PR #67: `main` equals the branch. All tests and the ruff and
+  character checks pass on it. Merged local branch deleted. No code changed.
+
+### 2026-12-27 15:13 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+right, what exactly do you mean by release list? elaborate further?
+````
+
+- **Result:** Explained the "Release" section of `docs/PLANNING.md` item by item: what is there and
+  what is missing. Proposed the order and one branch per part. No code changed.
+
+### 2026-12-27 15:16 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+hmmm honestly i think the project is fine for now. items 5 and 6 should certainly be skipped for now, for item 4 there's no need for changes from this part, and item 1 and 2 should be done very close to the deadline. item 3 is the only one i think that we could do right now. what do you think?
+````
+
+- **Result:** Agreed to do only the README now and sent a plan for it; the GUI and limits checks move
+  close to the deadline, slides and the stretch goal are skipped for now. No code changed; waiting for
+  the go-ahead.
+
+### 2026-12-27 15:18 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+ok sounds good. we won't add screenshots to the readme for now, i will leave that closer to the deadline as well, but we should certainly note down some of the new features in the readme.
+````
+
+- **Result:** README on `docs/readme`: status, features of Sprint 4, an example (checked by a test),
+  usage steps and the two environment variables. Screenshots left for later, as asked, and noted in
+  `docs/PLANNING.md`. Install steps tried in a fresh copy.
