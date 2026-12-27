@@ -257,9 +257,32 @@ If you say nothing, choose it in step 2 of the Lab.
 | `Half of the cells start as trees.` | random, 50% tree (seed 1), the rest empty |
 | `Start randomly.` | random, 15% tree and 15% fire (seed 1), the rest empty |
 | `Start with one tree in the centre.` | one tree cell in the centre |
+| `Start with one fire cell at row 5, column 8.` | one fire cell at row 5, column 8, the rest empty |
+| `Start with a glider of fire cells at row 5, column 5.` | a glider of fire cells at row 5, column 5, the rest empty |
+| `Start with a fire block in the top left corner and a tree block in the bottom right corner.` | a block of fire cells at row 1, column 1 and a block of tree cells at row 29, column 39, the rest empty |
 
-The same seed always gives the same world. You can also draw a pattern, which is placed in the
-centre. With two cell types use `.` for the default one and `#` for the other:
+The same seed always gives the same world.
+
+**Known patterns.** These patterns of the Game of Life have a name: *block*, *blinker*, *toad*,
+*beacon*, *glider*, *lightweight spaceship* (or *LWSS*), *R-pentomino* and *Gosper glider gun*.
+
+- Rows and columns are counted from 1, from the top left corner. The place is where the top left
+  cell of the pattern goes, as in the answers of *Analysis*.
+- One pattern without a place goes in the centre. With several, say where each one goes.
+- A pattern that does not fit, or that overlaps another one, is not moved: you get a message.
+- With more than two cell types say which one the pattern is made of.
+- The shapes also work with other rules, but may behave differently.
+
+<!-- examples: start; Cells are dead or alive. B3/S23. The grid is 40 x 30. -->
+
+| You write | Start |
+| --- | --- |
+| `Start with a glider at row 5, column 5.` | a glider at row 5, column 5, the rest dead |
+| `Start with a Gosper glider gun.` | a Gosper glider gun at row 12, column 3, the rest dead |
+| `Start with a glider at row 5, column 5 and a blinker at row 20, column 10.` | a glider at row 5, column 5 and a blinker at row 20, column 10, the rest dead |
+
+**Your own pattern.** Draw it in rows. It goes in the centre, or where you say: "Start with this
+pattern at row 2, column 3:". With two cell types use `.` for the default one and `#` for the other:
 
 ```text
 Cells are dead or alive. B3/S23.
@@ -296,7 +319,10 @@ some have to be said differently:
 | `A dead cell sometimes becomes alive.` | Say how likely it is: `A dead cell becomes alive with probability 0.1.` |
 | `Neighbours are the adjacent cells.` | Say which ones: `Neighbours are the 8 surrounding cells.` or `Only the 4 orthogonal neighbours count.` |
 | `Start with 10 alive cells.` | Only shares work, not exact numbers: `Start with 1% alive cells at random.` |
-| `Start with one alive cell at row 5.` | A cell or pattern is always placed in the centre: `Start with one alive cell in the centre.` You can paint any world with *Draw* in step 2. |
+| `Start with one alive cell at row 5.` | A place needs a row and a column: `Start with one alive cell at row 5, column 8.` |
+| `Start with two gliders.` | Say where each one goes: `Start with a glider at row 2, column 2 and a glider at row 12, column 12.` |
+| `Start with a rotated glider.` | Named patterns can not be turned or mirrored: draw it in rows, or paint it with *Draw* in step 2. |
+| `Start with a glider and 20% alive cells at random.` | A pattern can not be put on a random world: `Start with a glider.` or `Start with 20% alive cells at random.` |
 | `A dead cell becomes alive if it has exactly 9 alive neighbours.` | A cell has 8 neighbours, unless you choose a larger neighbourhood. |
 
 "The most common state" is only understood with two cell types, because CelLab can not compare two

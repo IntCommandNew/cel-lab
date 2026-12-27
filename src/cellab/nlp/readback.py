@@ -24,6 +24,7 @@ from cellab.model import (
     to_english,
 )
 from cellab.model.describe import is_mixed, simplified
+from cellab.model.patterns import start_cells
 from cellab.nlp.normalize import normal_name
 from cellab.nlp.parser import parse
 
@@ -96,9 +97,7 @@ def _start(a: Automaton) -> object:
         default = a.default_state
         shares = {normal_name(n): round(p, 6) for n, p in world.probabilities if p and n != default}
         return "random", shares, world.seed
-    name = {s.symbol: normal_name(s.name) for s in a.states}
-    rows = [[name[c] for c in line if not c.isspace()] for line in world.text.splitlines()]
-    return "text", [row for row in rows if row]
+    return "text", {cell: normal_name(state) for cell, state in start_cells(a).items()}
 
 
 # --- Rules compared by what they do ---------------------------------------------------------

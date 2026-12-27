@@ -145,8 +145,9 @@ applied default).
   rows of state symbols - always the whole grid, without spaces - so a saved run's `world_source`
   (`{"kind": "draw", "text": ...}`) stays readable and loads with the same text parser. The GUI's
   *Text* and *Draw* options share this text: each shows (and edits) what the other made.
-- **Patterns:** named patterns (single centre cell, glider, blinker, ...) placed at coordinates on
-  top of a background (default state or random).
+- **Patterns:** named patterns (`model/patterns.py`: glider, blinker, Gosper glider gun, ...) and
+  single cells placed at coordinates by a description; the rest is in the default state. They are
+  stored like a drawing, as the rows of the whole grid.
 - Combinable: generate, then edit by hand. The result must match the grid size and declared states.
 - **Default world in the GUI:** the definition's `initial_world` if it has one; otherwise one centre
   cell for 1D automata and 30% non-default cells, shared equally, for the others. No single
@@ -274,8 +275,9 @@ example in it and compares the result with what the guide says.
      its neighbours", "each cell advances to the next state when at least 2 neighbours have it"
    - *name:* "Call it Night Sky" (otherwise the known automaton's name or "Described automaton")
    - *initial world* (`nlp/start.py`): "start with 20% alive cells at random, seed 7", "start with
-     one alive cell in the centre", "start with this pattern:" and rows of symbols. Such rows are
-     taken out before the text is split into sentences, because "." is also a cell
+     one alive cell in the centre", "a glider at row 5, column 5", "start with this pattern:" and
+     rows of symbols. Such rows are taken out before the text is split into sentences, because "."
+     is also a cell
 4. **Assemble** a definition (`nlp/assemble.py`). A known automaton supplies whatever was not said,
    and rules given with it replace its own. Only documented settings get defaults (grid size,
    boundary, neighbourhood), and every applied default is reported at level `info`, never as a
@@ -347,7 +349,19 @@ states it is an error. "Start randomly" gives the GUI's usual 30% of non-default
 (`engine.usual_shares`), reported as filled in. With no sentence about the start `initial_world` is
 left out and the GUI chooses. An exact number of cells is an error that gives the matching share,
 because the model stores shares only, and so is a state without a share next to one that has it
-("20% trees and fire"); a cell or pattern is always placed in the centre. In a drawn
+("20% trees and fire").
+
+A named pattern (`model/patterns.py`), a single cell or drawn rows can have a place: a row and a
+column, counted from 1, of its top-left cell, a corner, or the centre. One thing without a place
+goes in the centre, which is reported; with several, each needs a place. The result is stored as the
+rows of the whole grid, so the engine, the JSON form and saved runs know nothing about names.
+Errors, never guesses: a pattern that does not fit or overlaps another one, "two gliders" without
+places, a row without a column, a turned pattern, a pattern on a random world. Buttons settle "at
+(5, 7)" (which one is the row?) and the cell type when there are more than two. If the rules do not
+do what B3/S23 does, however they are written, a notice says that the pattern may behave
+differently. The way back (`patterns.pieces_in`) finds the named patterns in a drawing of the whole
+grid: up to 6 pieces, at most 2 of them single cells; anything else is told as the rows of the part
+that is not empty, and its place. In a drawn
 pattern "." is the default state, "#" or "1" the other of two states, and the first letter of a
 state's name works too when no other state starts with it.
 

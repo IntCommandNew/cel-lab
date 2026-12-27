@@ -13,7 +13,7 @@ from itertools import product
 
 from cellab.nlp import chances
 from cellab.nlp.normalize import Sentence, sentences
-from cellab.nlp.start import START_CUE
+from cellab.nlp.start import PATTERN_WORDS, START_CUE
 from cellab.nlp.words import NUMBER, state_words
 
 # Sentences the parser reads, for hints; {a} and {b} are two of the user's cell types.
@@ -31,6 +31,7 @@ EXAMPLES = (
     "Each cell takes the state of the majority of its neighbours",
     "Start with 20% {b} cells at random",
     "Start with one {b} cell in the centre",
+    "Start with a glider at row 5, column 5",
 )
 # Words worth correcting a typo to, besides the state names and the words of the examples.
 _MORE_WORDS = """
@@ -40,7 +41,9 @@ _MORE_WORDS = """
     than the three threshold tie turns two types unless von when world wraps zero five six seven
     nine ten twelve twenty
 """
-_VOCABULARY = frozenset(re.findall(r"[a-z]+", _MORE_WORDS + " ".join(EXAMPLES).lower()))
+_VOCABULARY = frozenset(
+    re.findall(r"[a-z]+", _MORE_WORDS + PATTERN_WORDS + " ".join(EXAMPLES).lower())
+)
 
 # What a model of cells that only count neighbours can not do: words -> why.
 _OUT_OF_SCOPE = (
@@ -74,6 +77,18 @@ _OUT_OF_SCOPE = (
 
 MAX_CASES = 6  # sentences one condition is split into
 _IF = re.compile(r"\b(?:if|when|whenever|unless|with|has|have) ")
+# Words a pattern in the start can not have -> what to write.
+_PLACING = (
+    (
+        r"(?:rotated|turned|flipped|mirrored|reversed|upside)",
+        "A named pattern can not be turned or mirrored: draw it as rows under "
+        '"Start with this pattern:"',
+    ),
+    (r"(?:in|at) (?:the|a|one) corner", 'Say which corner, for example "in the top left corner"'),
+)
+_NO_STATE = frozenset(
+    ["a", "an", "and", "at", "in", "of", "on", "or", "the", "with"]
+)  # never a wrong cell type
 _VAGUE = re.compile(r"\b(?:lots|many|few|some|several|most|mostly)\b")
 
 
@@ -157,7 +172,7 @@ class Explainer:
         if not self.names:
             return None
         for match in re.finditer(r"[a-z][a-z0-9_-]*", sentence.text):
-            if match[0] in self.states or re.fullmatch(NUMBER, match[0]):
+            if match[0] in self.states or match[0] in _NO_STATE or re.fullmatch(NUMBER, match[0]):
                 continue
             if self.readable(self._replaced(sentence, [(*match.span(), self.names[0])])):
                 start, end = sentence.source(*match.span())
@@ -269,6 +284,10 @@ class Explainer:
             return f'Not understood: "{words}". Did you mean "{fixed}"?'
         if START_CUE.search(sentence.text) and _VAGUE.search(sentence.text):
             return f'Not understood: "{words}". Say how many cells, for example "20%".'
+        if START_CUE.search(sentence.text):
+            for pattern, reason in _PLACING:
+                if re.search(rf"\b{pattern}\b", sentence.text):
+                    return f'Not understood: "{words}". {reason}.'
         if word := self.unknown_state(sentence):
             return f'"{word}" in "{words}" is not one of the cell types: {", ".join(self.names)}.'
         if reason := out_of_scope(sentence):

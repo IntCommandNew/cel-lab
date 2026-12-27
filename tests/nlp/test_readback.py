@@ -158,6 +158,51 @@ def test_starting_worlds(world):
 
 
 @pytest.mark.parametrize(
+    ("start", "sentence"),
+    [
+        ("a glider at row 2, column 3", "Start with a glider of alive cells at row 2, column 3."),
+        (
+            "an old block at row 1, column 1 and one alive cell at row 9, column 9",
+            "Start with a block of old cells at row 1, column 1 and one alive cell at row 9, "
+            "column 9.",
+        ),
+        ("this pattern at row 2, column 3:\n#.#\n..#", None),
+        ("this pattern at row 2, column 3:\n#\n.\n#\n#", None),
+        ("this pattern at row 2, column 3:\n#.##", None),
+    ],
+)
+def test_patterns_at_a_place(start, sentence):
+    """A drawing of the whole grid is told as what is in it, not as all its rows."""
+    if sentence:
+        start = start.replace("a glider", "a glider of alive cells")
+        states = "dead, alive or old"
+    else:
+        states = "dead or alive"
+    a = parse(f"The grid is 20 x 12. Cells are {states}. Start with {start}\n").automaton
+    text = in_english(a).text
+    assert text.endswith(sentence or f"Start with {start}")
+    assert parse(text).automaton.initial_world == a.initial_world
+
+
+def test_a_pattern_named_like_a_cell_type_is_drawn():
+    a = parse("Cells are air or glider. Start with one glider at row 2, column 3.").automaton
+    assert "Start with one glider cell at row 2, column 3." in in_english(a).text
+    a = parse("Cells are air or glider. Start with this pattern at row 2, column 3:\n.#.\n..#\n###")
+    assert (
+        "Start with this pattern at row 2, column 3:\n.#.\n..#\n###" in in_english(a.automaton).text
+    )
+
+
+def test_an_empty_drawing_of_the_whole_grid():
+    check(
+        build(
+            grid={"width": 3, "height": 2, "boundary": "wrap"},
+            initial_world={"kind": "text", "text": "---\n---"},
+        )
+    )
+
+
+@pytest.mark.parametrize(
     "changes",
     [
         {"grid": {"width": 7, "height": 1000, "boundary": {"fixed": "alive"}}},
