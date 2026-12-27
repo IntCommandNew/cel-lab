@@ -490,6 +490,11 @@ an upright, unjoined print handwriting, so it stays easy to read.
 - **Moving between pages** keeps the Lab as it was: Streamlit forgets the widgets of a page that
   is not shown, so the choices live in plain session keys and are put back when the Lab opens
   again (the form is reloaded from its saved values).
+- **A field's value is sent twice**: through session state and as the field's own default
+  (`showing` in `ui/components.py`, used by `keep`). Streamlit sends a session state value to the
+  browser once, so a click before the browser had loaded the code of that kind of field reset it
+  (on a first visit: 1 generation, seed 0). Every new field with a starting value needs it too; the
+  `.streamlit/config.toml` option that silences Streamlit's warning about this is on purpose.
 - The left column holds the definition steps in order; they are a real sequence, so they are
   numbered, each number in a circle that fills once the step is valid (polish round 2). When the
   World tab has nothing to show, its empty bench says which step to finish: choose or fix the

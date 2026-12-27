@@ -3607,3 +3607,54 @@ ok sounds cool, but avoid the pattern question type for now as i feel like it wo
   patterns: reader `nlp/ask.py`, *Ask in English* in the *Analysis* tab, guide section, tests. Found
   that the Generations counter bug (1 instead of 50 after a quick first click) is also on `main`;
   not fixed here.
+
+### 2026-12-27 13:58 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+i checked and merged it, check main
+````
+
+- **Result:** Checked the merge of PR #64: `main` (135007e) equals the branch. All tests and the ruff
+  and character checks pass on it. Merged local branch deleted. No code changed.
+
+### 2026-12-27 14:00 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yeah we should fix that. check it first before doing any changes, and let me know what the problem is
+````
+
+- **Result:** Found the cause of the Generations bug, no code changed: `keep()` sends a starting
+  value once; a click while the browser still loads the number field replaces it with the minimum.
+  Generations, seed and shares are all affected. Reproduced every time; a trial fix works.
+
+### 2026-12-27 14:09 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+hmmm ok, can you do a broader code-review over the last few commits and notice if there's any other fixes that need to be made? tell me in advance before fixing them, we will do a separate branch
+````
+
+- **Result:** Reviewed PRs #60 to #64, no code changed. Seven problems besides the first-click bug:
+  two crashes (some typos in Describe, a symbol clash in JSON definitions), three wrong or useless
+  answers and buttons, two limits of *Edit in English*. Reported; fixes wait for the go-ahead.
+
+### 2026-12-27 14:24 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yep, start with the first-click fix
+````
+
+- **Result:** Fixed the first-click bug on `fix/first-click-values`: every field's value is now also
+  sent as its default (`showing` in `ui/components.py`). Checked in Edge with each field type's code
+  held back, `main` against the fix; tests added. The review findings follow in their own branch.

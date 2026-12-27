@@ -27,6 +27,7 @@ from cellab.ui.builder import (
     definition_from_form,
     renamed_states,
 )
+from cellab.ui.components import showing
 
 # widget key -> form field
 FIELDS = {
@@ -65,6 +66,12 @@ def load_form(form: dict) -> None:
     ss.form_version = ss.get("form_version", 0) + 1
     for widget, field in FIELDS.items():
         ss[widget] = form[field]
+
+
+def _field(widget: str, arg: str = "value", options: list | None = None) -> dict:
+    """The widget's value as it is: what the user entered, or what `load_form` put there."""
+    ss = st.session_state
+    return showing(widget, ss.get(widget, ss.form[FIELDS[widget]]), arg, options)
 
 
 def _clear_form() -> None:
@@ -183,18 +190,18 @@ def builder_section() -> tuple[ValidationResult, dict]:
         "<span>Fill in A to E; the stage and the Definition tab follow as you write.</span></div>"
     )
     _section("A", "Specimen")
-    st.text_input("Name", key="f_name")
-    st.text_area("Description (optional)", key="f_description", height=68)
+    st.text_input("Name", **_field("f_name"))
+    st.text_area("Description (optional)", **_field("f_description"), height=68)
 
     _section("B", "Grid")
     with st.container(horizontal=True, vertical_alignment="bottom"):
-        st.number_input("Grid width", min_value=1, max_value=1000, step=1, key="f_width")
+        st.number_input("Grid width", min_value=1, max_value=1000, step=1, **_field("f_width"))
         st.number_input(
             "Grid height",
             min_value=1,
             max_value=1000,
             step=1,
-            key="f_height",
+            **_field("f_height"),
             disabled=elementary,
             help="One-dimensional automata always use a single row." if elementary else None,
         )
@@ -213,14 +220,23 @@ def builder_section() -> tuple[ValidationResult, dict]:
 
     _keep_choice("f_default", names)
     _keep_choice("f_fixed", names)
-    st.selectbox("Empty cells are", names, key="f_default", help="The default state of the grid.")
+    st.selectbox(
+        "Empty cells are",
+        names,
+        **_field("f_default", "index", names),
+        help="The default state of the grid.",
+    )
     _section("D", "Edges and neighbours")
     with st.container(horizontal=True, vertical_alignment="bottom"):
         st.segmented_control(
-            "Edges", list(BOUNDARIES), format_func=BOUNDARIES.get, required=True, key="f_boundary"
+            "Edges",
+            list(BOUNDARIES),
+            format_func=BOUNDARIES.get,
+            required=True,
+            **_field("f_boundary", "default"),
         )
         if ss.f_boundary == "fixed":
-            st.selectbox("State outside the grid", names, key="f_fixed")
+            st.selectbox("State outside the grid", names, **_field("f_fixed", "index", names))
 
     with st.container(horizontal=True, vertical_alignment="bottom"):
         st.segmented_control(
@@ -228,10 +244,10 @@ def builder_section() -> tuple[ValidationResult, dict]:
             list(NEIGHBOURHOODS),
             format_func=NEIGHBOURHOODS.get,
             required=True,
-            key="f_neighborhood",
+            **_field("f_neighborhood", "default"),
         )
         if not elementary:
-            st.number_input("Radius", min_value=1, max_value=5, step=1, key="f_radius")
+            st.number_input("Radius", min_value=1, max_value=5, step=1, **_field("f_radius"))
 
     if elementary:
         _section("E", "Rule")
@@ -240,7 +256,7 @@ def builder_section() -> tuple[ValidationResult, dict]:
             min_value=0,
             max_value=255,
             step=1,
-            key="f_code",
+            **_field("f_code"),
             help="Wolfram code 0-255: the new state for each left/self/right combination.",
         )
         rules = ss.form["rules"]

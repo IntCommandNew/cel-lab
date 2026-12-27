@@ -2,6 +2,11 @@
 # Palette from histology stains: slide glass, hematoxylin, methylene blue. Fonts load from Google Fonts;
 # without internet Streamlit falls back to the default sans-serif.
 
+[global]
+# Fields get their value twice on purpose: through session state and as their own default (see
+# `showing` in src/cellab/ui/components.py).
+disableWidgetStateDuplicationWarning = true
+
 [theme]
 base = "light"
 # Methylene blue: the only accent (primary buttons, selected controls, focus). Not red, so a

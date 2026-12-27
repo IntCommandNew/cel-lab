@@ -167,7 +167,7 @@ def experiment_page() -> None:
             trained,
             format_func=lambda i: BY_ID[i].name,
             required=True,
-            **keep("nn_automaton", trained[0]),
+            **keep("nn_automaton", trained[0], "default"),
         )
     horizons = available_horizons(automaton_id)
     if ss.get("_saved_nn_horizon") not in horizons:
@@ -179,8 +179,10 @@ def experiment_page() -> None:
             horizons,
             required=True,
             help="One network per n: each was trained to jump exactly n generations.",
-            **keep("nn_horizon", HORIZONS[0]),
+            **keep("nn_horizon", HORIZONS[0], "default"),
         )
+        if ss.get("_saved_nn_start", 0) > STEPS - n:
+            ss["_saved_nn_start"] = 0
         t = st.number_input(
             "Start at generation",
             min_value=0,

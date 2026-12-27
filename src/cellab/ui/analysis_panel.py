@@ -38,7 +38,7 @@ from cellab.ui.answer_view import (
     thumb_cell,
     timeline_svg,
 )
-from cellab.ui.components import empty_bench, plain
+from cellab.ui.components import empty_bench, plain, showing
 from cellab.ui.run_logic import png_data_uri, render
 from cellab.ui.run_panel import (
     keep,
@@ -189,15 +189,14 @@ def _reading(run: Run) -> None:
 
 def _question_field(run: Run) -> None:
     ss = st.session_state
-    if "ask_text" not in ss:
-        ss.ask_text = ss.get("ask_draft", "")
+    text = ss.get("ask_text", ss.get("ask_draft", ""))
     with (
         st.form("ask_words", border=False),
         st.container(horizontal=True, vertical_alignment="bottom"),
     ):
         st.text_input(
             "Ask in English",
-            key="ask_text",
+            **showing("ask_text", text),
             max_chars=MAX_LENGTH,
             placeholder="How many ... cells after 50 generations?",
             help="One question about this run: how many cells of a type there are, what the world "
@@ -251,7 +250,9 @@ def _inputs(run: Run, question: str) -> tuple[dict, bool]:
             first = next((s for s in reversed(names) if s != a.default_state), names[0])
             if st.session_state.get("_saved_q_state") not in names:
                 st.session_state["_saved_q_state"] = first
-            kwargs["state"] = st.selectbox("State", names, width=200, **keep("q_state", first))
+            kwargs["state"] = st.selectbox(
+                "State", names, width=200, **keep("q_state", first, "index", names)
+            )
         kwargs["limit"] = int(
             st.number_input(
                 "Search up to generation",
@@ -402,7 +403,7 @@ def analysis_tab(automaton: Automaton | None, setting: dict | None) -> None:
         list(QUESTIONS),
         format_func=QUESTIONS.get,
         required=True,
-        **keep("q_kind", "state_after"),
+        **keep("q_kind", "state_after", "default"),
     )
     st.caption(WHAT[question])
     kwargs, asked = _inputs(run, question)

@@ -26,7 +26,7 @@ from cellab.ui.build_form import (
     load_form,
 )
 from cellab.ui.builder import definition_from_form, form_from_definition
-from cellab.ui.components import empty_bench, render_issues
+from cellab.ui.components import empty_bench, render_issues, showing
 from cellab.ui.order_slip import english_of, order_slip, write_description
 from cellab.ui.run_logic import culture_png
 from cellab.ui.specimen import specimen_html
@@ -70,8 +70,8 @@ def dish_css(preset_ids: tuple[str, ...]) -> str:
 # Streamlit forgets a widget's value while the widget is not shown (e.g. the JSON editor while a
 # known automaton is selected, or every Lab widget while another page is open). The user's
 # choices therefore live in plain keys ("source_choice", "preset_choice", "json_draft");
-# `restore()` puts them back into the widget keys ("source", "preset_id", "json_text") right
-# before the widget is drawn.
+# `showing()` puts them back into the widget keys ("source", "preset_id", "json_text") when the
+# widget is drawn.
 
 
 def init_state() -> None:
@@ -92,11 +92,6 @@ def enter_lab() -> None:
     forgotten there, so the form is loaded again from its saved values."""
     if current_source() == "build":
         load_form(st.session_state.form)
-
-
-def restore(widget_key: str, saved_key: str) -> None:
-    if st.session_state.get(widget_key) != st.session_state[saved_key]:
-        st.session_state[widget_key] = st.session_state[saved_key]
 
 
 def _set_source(source: str) -> None:
@@ -189,14 +184,13 @@ def _english_button(result: ValidationResult) -> None:
 
 def automaton_section() -> ValidationResult | None:
     """Draw the source picker and the chosen source; return the checked definition."""
-    restore("source", "source_choice")
     with st.container(horizontal=True, vertical_alignment="center"):
         source = st.segmented_control(
             "Where the automaton comes from",
             options=list(SOURCES),
             format_func=SOURCES.get,
             required=True,
-            key="source",
+            **showing("source", st.session_state.source_choice, "default"),
             on_change=_on_source_change,
             label_visibility="collapsed",
         )
@@ -226,12 +220,12 @@ def automaton_section() -> ValidationResult | None:
         return result
 
     if source == "preset":
-        restore("preset_id", "preset_choice")
+        known = preset_ids()
         st.radio(
             "Known automaton",
-            preset_ids(),
+            known,
             format_func=preset_name,
-            key="preset_id",
+            **showing("preset_id", st.session_state.preset_choice, "index", known),
             on_change=_on_preset_change,
             horizontal=True,
         )
@@ -267,10 +261,9 @@ def automaton_section() -> ValidationResult | None:
     st.file_uploader(
         "Upload a definition", type="json", key="upload", on_change=_on_upload, max_upload_size=1
     )
-    restore("json_text", "json_draft")
     st.text_area(
         "Definition (JSON)",
-        key="json_text",
+        **showing("json_text", st.session_state.json_draft),
         on_change=_on_json_edit,
         height=380,
         placeholder=JSON_PLACEHOLDER,
