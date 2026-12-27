@@ -16,7 +16,7 @@ from cellab.model import Automaton, describe_rule
 from cellab.model.describe import describe_grid, describe_initial_world, describe_neighborhood
 from cellab.model.looks import looks_of, with_looks
 from cellab.nlp import PROBLEM, UNREAD, English, ParseResult, Question, in_english, parse, questions
-from cellab.ui.components import plain, render_issues, swatch
+from cellab.ui.components import plain, render_issues, showing, swatch
 
 MAX_CHARACTERS = 5000
 EXAMPLES = {
@@ -216,11 +216,9 @@ def order_slip() -> ParseResult | None:
     """Draw the slip; return what was read, or None while nothing is written."""
     ss = st.session_state
     with st.container(key="slip"):
-        if ss.get("describe_text") != ss.describe_draft:
-            ss.describe_text = ss.describe_draft
         st.text_area(
             "Describe the automaton in English",
-            key="describe_text",
+            **showing("describe_text", ss.describe_draft),
             on_change=_on_edit,
             height=230,
             max_chars=MAX_CHARACTERS,

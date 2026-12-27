@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import html
 import re
-from collections.abc import Callable, Collection
+from collections.abc import Callable, Collection, Sequence
 
 import streamlit as st
 
@@ -699,6 +699,28 @@ textarea[aria-label="World as text"] { padding: 0.6rem; background-color: #FDFCF
   margin-left: 0.35em; }
 </style>
 """
+
+
+LARGEST_DEFAULT = 2**53 - 1  # JavaScript's largest exact number; Streamlit refuses larger ones
+
+
+def showing(key: str, value: object, arg: str = "value", options: Sequence | None = None) -> dict:
+    """Arguments that make the widget `key` show `value`; `arg` is its parameter for the default,
+    and `options` are its choices when that is an index.
+
+    Session state alone is not enough: Streamlit sends a value set there to the browser once. If
+    the user clicks something before the browser has loaded the code of that kind of field, the
+    next message replaces it, without the value, and the field starts at its own default (0, the
+    minimum, empty). The default is sent every time.
+    """
+    ss = st.session_state
+    if key not in ss or ss[key] != value:
+        ss[key] = value
+    if options is not None:
+        return {"key": key, arg: options.index(value) if value in options else 0}
+    if isinstance(value, int) and value > LARGEST_DEFAULT:
+        return {"key": key}
+    return {"key": key, arg: value}
 
 
 def empty_bench(thing: str, message_html: str) -> None:

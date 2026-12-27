@@ -7,6 +7,7 @@ import math
 import os
 import re
 import secrets
+from collections.abc import Sequence
 
 import numpy as np
 import streamlit as st
@@ -29,7 +30,7 @@ from cellab.storage import (
     load_run,
     save_run,
 )
-from cellab.ui.components import empty_bench, swatch
+from cellab.ui.components import empty_bench, showing, swatch
 from cellab.ui.draw_widget import draw_widget
 from cellab.ui.recorder import recorder_html
 from cellab.ui.run_logic import (
@@ -76,14 +77,12 @@ def _save(key: str) -> None:
     st.session_state[f"_saved_{key}"] = st.session_state[key]
 
 
-def keep(key: str, default) -> dict:
-    """Widget kwargs that keep the value across reruns where the widget is not drawn."""
-    ss = st.session_state
+def keep(key: str, default, arg: str = "value", options: Sequence | None = None) -> dict:
+    """Widget kwargs that keep the value across reruns where the widget is not drawn. `arg` and
+    `options` are for `showing`."""
     saved = f"_saved_{key}"
-    ss.setdefault(saved, default)
-    if ss.get(key) != ss[saved]:
-        ss[key] = ss[saved]
-    return {"key": key, "on_change": _save, "args": (key,)}
+    value = st.session_state.setdefault(saved, default)
+    return {"on_change": _save, "args": (key,), **showing(key, value, arg, options)}
 
 
 def _world_owner(automaton: Automaton) -> str:
@@ -292,7 +291,7 @@ def world_section(automaton: Automaton) -> tuple[np.ndarray | None, dict]:
         format_func=lambda k: f"{WORLD_ICONS[k]} {WORLD_KINDS[k]}",
         required=True,
         label_visibility="collapsed",
-        **keep("w_kind", default["kind"]),
+        **keep("w_kind", default["kind"], "default"),
     )
     others = [s for s in automaton.state_names if s != automaton.default_state]
     setting: dict = {"kind": kind}
@@ -332,7 +331,9 @@ def world_section(automaton: Automaton) -> tuple[np.ndarray | None, dict]:
     elif kind == "centre":
         names = others or [automaton.default_state]
         first = _centre_state(automaton, default)
-        state = st.selectbox("State of the centre cell", names, **keep("w_centre", first))
+        state = st.selectbox(
+            "State of the centre cell", names, **keep("w_centre", first, "index", names)
+        )
         colors = {s.name: s.color for s in automaton.states}
         st.html(
             f'<p class="cl-world-note">One {swatch(colors[state])}<b>{html.escape(state)}</b> '
@@ -405,7 +406,7 @@ def _run_options(automaton: Automaton) -> RunSettings:
             required=True,
             help="Which generations are stored. Counts per state are recorded for every "
             "generation either way.",
-            **keep("r_history", "all"),
+            **keep("r_history", "all", "default"),
         )
         every = 1
         if history == "every":
@@ -747,7 +748,7 @@ def _stage_controls(options: list[int], g: int, playing: bool) -> None:
                 format_func=lambda d: f"{d:g} s",
                 required=True,
                 disabled=playing,
-                **keep("play_delay", DEFAULT_PLAY_DELAY),
+                **keep("play_delay", DEFAULT_PLAY_DELAY, "default"),
             )
 
 

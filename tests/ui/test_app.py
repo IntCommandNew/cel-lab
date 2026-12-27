@@ -1322,3 +1322,68 @@ def test_the_typed_words_are_saved_with_the_run(app, tmp_path, monkeypatch, stre
     button(app, "Open run").click().run()
     assert '"Does it repeat?"' in texts(app)
     assert not app.exception and streamlit_warnings == []
+
+
+# --- values survive a click before the browser has loaded a field ----------------------------
+
+
+def sent_defaults(at):
+    """(key, value shown, default sent with the field) of every field that is drawn. The browser
+    falls back to the default if it missed the message that set the value."""
+    found = []
+    for field in [*at.number_input, *at.text_input, *at.text_area, *at.checkbox]:
+        found.append((field.key, field.value, field.proto.default))
+    for field in [*at.selectbox, *at.radio]:
+        options = list(field.options)
+        shown = options.index(field.format_func(field.value)) if field.value is not None else 0
+        found.append((field.key, shown, field.proto.default))
+    for field in at.get("button_group"):
+        shown = [field.options.index(field.format_func(field.value))] if field.value else []
+        found.append((field.key, shown, list(field.proto.default)))
+    return {key: (value, default) for key, value, default in found}
+
+
+@pytest.mark.parametrize(
+    "steps,expected",
+    [
+        ([], ["r_generations", "w_seed", "w_p_alive", "w_kind", "source", "preset_id"]),
+        (["Edit in English"], ["describe_text"]),
+        (["Edit as JSON"], ["json_text"]),
+        (["Edit in the form"], ["f_name", "f_width", "f_default", "f_boundary", "f_neighborhood"]),
+    ],
+)
+def test_fields_send_their_value_as_the_default(app, steps, expected, streamlit_warnings):
+    for step in steps:
+        button(app, step).click().run()
+    run_button(app).click().run()  # the values are not new any more: only the defaults carry them
+    found = sent_defaults(app)
+    assert set(expected) <= set(found)
+    wrong = {key: pair for key, pair in found.items() if pair[0] != pair[1]}
+    assert not wrong and not app.exception and streamlit_warnings == []
+
+
+@pytest.mark.parametrize("question", ["state_after", "count", "pattern", "stable"])
+def test_analysis_fields_send_their_value_as_the_default(app, question):
+    run_button(app).click().run()
+    ask(app, question, **({"q_pattern": "#."} if question == "pattern" else {}))
+    app.run()
+    assert not {k: p for k, p in sent_defaults(app).items() if p[0] != p[1]}
+
+
+def test_changed_fields_send_the_new_value(app):
+    app.number_input(key="r_generations").set_value(80).run()
+    group(app, "w_kind").set_value("centre").run()
+    app.run()
+    found = sent_defaults(app)
+    assert found["r_generations"] == (80, 80)
+    assert found["w_centre"][0] == found["w_centre"][1]
+
+
+def test_numbers_too_large_for_a_default_do_not_crash(app):
+    data = json.loads(preset_path("game-of-life").read_text(encoding="utf-8"))
+    data["initial_world"] = {"kind": "random", "probabilities": {"alive": 0.3}, "seed": 10**20}
+    use_json(app, json.dumps(data))
+    assert app.number_input(key="w_seed").value == 10**20
+    run_button(app).click().run()
+    type_question(app, f"How many alive cells after {10**20} steps?")
+    assert len(app.session_state["run"].analyses) == 1  # type_question: and no exception
