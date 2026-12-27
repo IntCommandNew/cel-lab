@@ -3671,3 +3671,41 @@ i checked and merged it, check main.
 - **Result:** `main` (fb1fe6c, PR #65) equals the branch, all checks pass. Then fixed the seven review
   findings on `fix/review-findings`, as agreed before: two crashes, three wrong answers or buttons,
   two limits of *Edit in English*; each with a test that fails on the old code.
+
+### 2026-12-27 14:46 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+i checked and merged it, check main
+````
+
+- **Result:** Checked the merge of PR #66: `main` equals the branch. All tests and the ruff and
+  character checks pass on it. Merged local branch deleted. No code changed.
+
+### 2026-12-27 14:47 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yep, create the branch and send me the plan first
+````
+
+- **Result:** Created `feature/named-patterns` and sent the plan: eight known patterns by name, placed
+  by row and column, corner or centre; stored as a full text world. No code written; waiting for the
+  go-ahead.
+
+### 2026-12-27 14:48 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+ok sounds good. you can build it like that, ive got no objections
+````
+
+- **Result:** Built named patterns: `model/patterns.py` (eight shapes), places in `nlp/start.py`, the way
+  back to English in `describe.py` and `readback.py`, tests and docs. Decided: no limit for large
+  grids, since a pattern on 1000 x 1000 loads as fast as a random start. All checks pass.

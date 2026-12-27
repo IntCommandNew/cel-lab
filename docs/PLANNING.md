@@ -214,7 +214,7 @@ the quality of the parser is what counts.
       surrounding cells or the 4 orthogonal ones?"), answered with buttons
 - [x] Analysis questions asked in natural language ("how many alive cells after 50 steps?"); not
       for patterns, which are asked about with the form
-- [ ] Named patterns in the initial world ("a glider at row 5, column 5")
+- [x] Named patterns in the initial world ("a glider at row 5, column 5")
 - [ ] Typo tolerance: fuzzy matching of keywords and state names ("neighbors", "alvie")
 
 ## Release - Final presentation (L14, 15 Jan 2027)
