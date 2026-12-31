@@ -37,6 +37,9 @@ tried from top to bottom.
   correction, the message comes with buttons under it: "adjacent cells", for example, can be the 8
   surrounding cells or the 4 orthogonal ones. A click changes your text, and *Undo the last answer*
   changes it back.
+- **You can leave a sentence out.** Under a sentence that is not understood, *Leave this sentence out*
+  takes it out of your text, and *Undo the last answer* brings it back. The button says *Leave it out
+  anyway* when the sentence may be a rule or a setting, because that can change the automaton.
 - **Check the reading.** *Your text* marks what every phrase was read as. *How it was read* says the
   result in CelLab's own words, the same words as in the tables below.
 - **Capitals do not matter**, and neither do British or American spellings.

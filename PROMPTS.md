@@ -3813,3 +3813,54 @@ yeah sure, it sounds good for now.
   others), clearer messages, `test_wording.py`, `readings.json`, docs. 55 of 75 new descriptions are
   read (20 before); on the last set, unseen, 11 of 25 at first try (9 before). Also fixed: "Fire stays
   fire. All other cells become empty." removed the fire.
+
+### 2026-12-31 14:38 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+i checked and merged it, check main. let me know what else we need to do
+````
+
+- **Result:** Checked `main` after PR #69: identical to the branch, all tests and checks pass, the old
+  texts are read as before. Listed what is left before the two deadlines. No code changed.
+
+### 2026-12-31 14:42 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yep, create the branch and send me the plan first. also ignore those two prompts from 27 dec, they didnt result in any modifications other than prompts.md, so i've discarded them. similarly, no need for teammates' prompt log.
+````
+
+- **Result:** Created `feature/leave-sentence-out` and sent the plan: a button that takes an unread
+  sentence out of the description, and says so when that may lose a rule. No code changed; waiting
+  for the go-ahead.
+
+### 2026-12-31 14:46 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yep, go ahead, show it for possible rules too
+````
+
+- **Result:** Button that takes an unread sentence out of a description (`nlp/leave_out.py`,
+  `questions.py`, `ui/order_slip.py`), with a note when it may be a rule or a setting; tests and docs.
+  Checked in a browser at 1440 and 390 px and with random texts.
+
+### 2026-12-31 14:58 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+ok beforehand, can you check everything works? also, a check in browser to see if all the button show up properly (and also look ok according the current design) would be useful
+````
+
+- **Result:** Checked every page and button state in a browser at 1440 and 390 px. Fixed: long answers
+  were cut off on a phone, clearer wording of the leave-out note, "it" no longer called a wrong cell
+  type. All tests pass. Seen, not changed: the World title is hard to read on a phone.

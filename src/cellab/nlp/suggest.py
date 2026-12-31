@@ -103,7 +103,7 @@ _PLACING = (
     (r"(?:in|at) (?:the|a|one) corner", 'Say which corner, for example "in the top left corner"'),
 )
 _NO_STATE = frozenset(
-    ["a", "an", "and", "at", "in", "of", "on", "or", "the", "with"]
+    ["a", "an", "and", "at", "in", "it", "of", "on", "or", "the", "they", "with"]
 )  # never a wrong cell type
 _VAGUE = re.compile(r"\b(?:lots|many|few|some|several|most|mostly)\b")
 

@@ -364,6 +364,7 @@ def offered(text):
             [text[: offer.edits[0][0]], offer.edits[0][2], text[offer.edits[0][1] :]]
         )
         for offer in result.offers
+        if not offer.leaves_out
     }
 
 

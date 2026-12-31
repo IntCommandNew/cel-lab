@@ -11,19 +11,21 @@ from dataclasses import dataclass
 from cellab.nlp.parser import parse
 from cellab.nlp.result import Offer, ParseResult
 
-MAX_TRIED = 12  # answers; each is one more reading of the whole text
+MAX_TRIED = 12  # answers of each sort; each is one more reading of the whole text
 
 
 @dataclass(frozen=True)
 class Answer:
     label: str
     text: str  # the description once this is chosen
+    note: str = ""  # what to know before choosing it
 
 
 @dataclass(frozen=True)
 class Question:
     message: str  # of the issue it settles
     answers: tuple[Answer, ...]
+    leave_out: Answer | None = None  # do without the sentence
 
 
 def _edited(text: str, offer: Offer) -> str:
@@ -40,12 +42,19 @@ def questions(result: ParseResult) -> list[Question]:
     """The questions the text leaves open, in the order of its issues."""
     before = _trouble(result)
     found: dict[str, list[Answer]] = {}
-    for offer in result.offers[:MAX_TRIED]:
+    without: dict[str, Answer] = {}
+    settling = [offer for offer in result.offers if not offer.leaves_out]
+    leaving = [offer for offer in result.offers if offer.leaves_out]
+    for offer in settling[:MAX_TRIED] + leaving[:MAX_TRIED]:
         text = _edited(result.text, offer)
-        if _trouble(parse(text)) < before:
-            found.setdefault(offer.message, []).append(Answer(offer.label, text))
+        if _trouble(parse(text, explain=not offer.leaves_out)) < before:
+            answer = Answer(offer.label, text, offer.note)
+            if offer.leaves_out:
+                without.setdefault(offer.message, answer)
+            else:
+                found.setdefault(offer.message, []).append(answer)
     return [
-        Question(issue.message, tuple(found[issue.message]))
-        for issue in result.issues
-        if issue.message in found
+        Question(message, tuple(found.get(message, ())), without.get(message))
+        for message in (issue.message for issue in result.issues)
+        if message in found or message in without
     ]

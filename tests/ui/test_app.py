@@ -453,6 +453,24 @@ def test_other_errors_are_shown_next_to_questions(app):
     assert len(app.error) == 1 and slip_reading(app) == ""
 
 
+def test_fix_by_leaving_an_unread_sentence_out_and_undo(app):
+    intro = "I want to simulate a fire in a forest. "
+    rest = "Cells are empty, tree or fire. Fire becomes empty."
+    describe(app, intro + rest)
+    assert app.error[0].proto.title == "Can't read this sentence"
+    button(app, "Leave this sentence out").click().run()
+    assert app.text_area(key="describe_text").value == rest
+    assert not app.exception and not app.error and not run_button(app).disabled
+    button(app, "Undo the last answer").click().run()
+    assert app.text_area(key="describe_text").value == intro + rest
+
+
+def test_fix_that_may_lose_a_rule_says_so(app):
+    describe(app, "Cells are ready, firing or tired. After firing, a cell is tired.")
+    assert "Leaving it out can change the automaton" in app.error[0].value
+    assert "Leave it out anyway" in [b.label for b in app.button]
+
+
 # --- edit in English ------------------------------------------------------------------------
 
 

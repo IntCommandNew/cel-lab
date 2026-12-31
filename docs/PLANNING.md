@@ -217,6 +217,7 @@ the quality of the parser is what counts.
 - [x] Named patterns in the initial world ("a glider at row 5, column 5")
 - [x] Freer wording: requests, more ways to list cell types, `->` rules, "people" for cells, Wikipedia's
       Life rules, clearer messages; tested with descriptions written beforehand
+- [x] Leaving out a sentence that is not understood, with a button and a warning when it may be a rule
 - [ ] Typo tolerance: fuzzy matching of keywords and state names ("neighbors", "alvie")
 
 ## Release - Final presentation (L14, 15 Jan 2027)

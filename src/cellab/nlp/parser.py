@@ -6,6 +6,7 @@ import re
 
 from cellab.model import Issue, validate
 from cellab.nlp.assemble import build_definition
+from cellab.nlp.leave_out import leave_out
 from cellab.nlp.normalize import Sentence, sentences
 from cellab.nlp.result import UNREAD, ParseResult, Span
 from cellab.nlp.rules import read_rules
@@ -17,18 +18,25 @@ MAX_EXPLAINED_LENGTH = 200  # characters; every trial reads the sentence again
 MAX_EXPLAINED = 10  # unread sentences that get a tried-out suggestion; the rest are only quoted
 
 
-def _explain(world: World, found: list[Sentence], unread: list[Sentence]) -> None:
-    """Report the sentences nothing could read."""
+def _explain(world: World, found: list[Sentence], unread: list[Sentence], explained: int) -> None:
+    """Report the sentences nothing could read, the first `explained` with a suggestion."""
     names = world.state_names
     known_types = f"States: {', '.join(names)}.\n" if len(names) > 1 else ""
+
+    def may_leave_out(sentence: Sentence) -> None:
+        """After its message was added: the user can also do without the sentence."""
+        offer = leave_out(world.text, world.issues[-1].message, sentence, found, names)
+        if names and offer:  # without cell types it would not help
+            world.offers.append(offer)
 
     for number, sentence in enumerate(unread):
         world.spans.append(Span(sentence.start, sentence.end, UNREAD))
         words = world.quote(sentence.start, sentence.end)
         if len(sentence.text) > MAX_EXPLAINED_LENGTH:
             world.problem(f'Not understood: "{words[:80]}...". Try splitting it into sentences.')
+            may_leave_out(sentence)
             continue
-        if number >= MAX_EXPLAINED:
+        if number >= explained:
             world.problem(f'Not understood: "{words}".')
             continue
         # "Otherwise it dies" is only readable after the sentence it continues.
@@ -43,6 +51,7 @@ def _explain(world: World, found: list[Sentence], unread: list[Sentence]) -> Non
         explainer = Explainer(world.text, names, readable)
         if names:
             world.problem(explainer.explain(sentence), offers=explainer.offers(sentence))
+            may_leave_out(sentence)
         elif fixed := explainer.correction(sentence):
             message = f'Not understood: "{words}". Did you mean "{fixed}"?'
             world.problem(message, offers=explainer.offers(sentence))
@@ -64,11 +73,12 @@ def _in_the_users_words(issues: list[Issue], sources: list[str]) -> list[Issue]:
     return result
 
 
-def parse(text: str) -> ParseResult:
+def parse(text: str, explain: bool = True) -> ParseResult:
+    """`explain=False` is quicker: unread sentences are only quoted, without a suggestion."""
     found = sentences(text)
     world = read_world(text, found)
     rules, unread = read_rules(world)
-    _explain(world, found, unread)
+    _explain(world, found, unread, MAX_EXPLAINED if explain else 0)
     definition, notices = build_definition(world, [rule for rule, _ in rules])
     issues = world.issues + notices
     automaton = None

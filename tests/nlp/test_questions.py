@@ -89,7 +89,7 @@ def test_and_with_or_the_other_way_round_and_with_lists_of_numbers():
 )
 def test_no_answer_where_separate_sentences_would_mean_something_else(sentence):
     result = parse(LIFE + sentence)
-    assert result.errors and questions(result) == []
+    assert result.errors and not any(q.answers for q in questions(result))
 
 
 @pytest.mark.parametrize(
@@ -127,7 +127,7 @@ def test_contradictions_keep_one_or_the_other():
 
 def test_a_contradiction_never_drops_something_else():
     result = parse(f"{LIFE}{BIRTH}The grid is 40 by 30. The grid is 60 wide.")
-    assert result.errors and questions(result) == []
+    assert result.errors and not any(q.answers for q in questions(result))
 
 
 @pytest.mark.parametrize(
@@ -178,7 +178,7 @@ def test_quick_fixes(text, label, new):
 )
 def test_what_only_the_user_knows_is_not_guessed(text):
     result = parse(text)
-    assert (result.errors or result.warnings) and questions(result) == []
+    assert (result.errors or result.warnings) and not any(q.answers for q in questions(result))
 
 
 def test_answers_settle_one_problem_at_a_time():
@@ -194,14 +194,14 @@ def test_answers_settle_one_problem_at_a_time():
 def test_words_with_one_meaning_ask_nothing():
     assert CORPUS_DIR.exists()
     for block in all_blocks(unsupported=False):
-        assert not parse(block.text).offers, block.text
+        assert all(o.leaves_out for o in parse(block.text).offers), block.text
 
 
 def test_every_answer_to_an_unsupported_description_helps():
     for block in all_blocks(unsupported=True):
         result = parse(block.text)
         for question in questions(result):
-            for answer in question.answers:
+            for answer in (*question.answers, *filter(None, [question.leave_out])):
                 assert len(parse(answer.text).errors) < max(1, len(result.errors))
 
 

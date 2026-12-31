@@ -305,6 +305,15 @@ condition with a chance; two values for the same thing. One known correction: a 
 number of cells as a share, "otherwise it dies" after survival alone. What only the user knows (how
 likely, how many, an undeclared cell type) gets no offer.
 
+**Leaving a sentence out** (`nlp/leave_out.py`): an unread sentence can also be taken out of the text,
+by the user and never by the parser. This offer is kept apart from the answers (`Question.leave_out`),
+because it does not settle what the sentence means. Many unread sentences are real rules, so one with
+a number, a cell type, a condition or another word of rules and settings gets a note that the
+automaton can be different; only a plain introduction does not. There is no offer when the next
+sentence depends on it ("otherwise it dies" would be about other cells) or when the cell types are
+missing. The cut takes the full stop, the list mark, the line and drawn rows along; the rest stays
+as typed.
+
 **Questions about a run** (`nlp/ask.py`): `read_question(text, automaton, last_generation)` reads
 one sentence as *state after N*, *cell count*, *stability* or *cycle* with its inputs, or returns
 the problem and possible answers, each one a whole question that was read before it is offered. The
@@ -549,7 +558,8 @@ an upright, unjoined print handwriting, so it stays easy to read.
 - **Questions on the slip**: a message with answers (section 9, *Questions*) gets a tag of its own,
   titled *Which do you mean?* or, with one answer, *Quick fix*, and its answers as buttons under
   it; the other messages stay together in one tag. A click changes the text in the field. *Undo the
-  last answer* goes back one answer at a time, until the text is edited by hand.
+  last answer* goes back one answer at a time, until the text is edited by hand. The key that leaves
+  an unread sentence out comes last; alone, its tag is titled *Can't read this sentence*.
 - **Edit in English** (*Known automata*, *Build* and *JSON*) writes the definition as sentences
   (canonical English, section 9) into *Describe* and switches there. Like the other *Edit* buttons
   it copies: later edits do not change where it came from. When the automaton can not be said in
