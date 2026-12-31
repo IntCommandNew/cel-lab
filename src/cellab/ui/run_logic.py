@@ -19,6 +19,7 @@ import io
 import numpy as np
 from PIL import Image
 
+from cellab.analysis.walk import walk
 from cellab.engine import (
     Run,
     centre_cell,
@@ -198,18 +199,13 @@ def run_dish(run: Run) -> np.ndarray:
         return square(run.current)
     width = run.automaton.grid.width
     first = max(0, run.last_generation - width // 2 + 1)
-    gens = [
-        g
-        for g in range(first, run.last_generation + 1)
-        if run.is_deterministic or g in run.stored or g == run.last_generation
-    ]
-    rows = [run.current if g == run.last_generation else run.generation(g) for g in gens]
+    rows = [grid for _, grid in walk(run, first, run.last_generation, skip_missing=True)]
     return square(np.concatenate(rows, axis=0), top=True)
 
 
 def space_time(run: Run, upto: int) -> np.ndarray:
     """1D automata: generations 0..upto stacked as rows (time runs downwards)."""
-    return np.concatenate([run.generation(g) for g in range(upto + 1)], axis=0)
+    return np.concatenate([grid for _, grid in walk(run, 0, upto)], axis=0)
 
 
 def _luminance(color: str) -> float:

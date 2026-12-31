@@ -6,6 +6,9 @@ State handling (see the developing-with-streamlit skill, session state and data 
   the user opens the builder, and copies the form into the widget keys. The two tables are
   `st.data_editor`s whose input (`form_base`) stays fixed while the user edits; their key changes
   (`form_version`) each time a form is loaded, so they start fresh from the loaded values.
+- When a state is added, deleted or renamed, the rules table must offer the new names, and
+  Streamlit forgets the edits of a table whose options change. So the rules are read first, then
+  shown again from what was read (`rules_version`); the states table itself is left alone.
 """
 
 from __future__ import annotations
@@ -25,7 +28,8 @@ from cellab.ui.builder import (
     blank_form,
     copy_form,
     definition_from_form,
-    renamed_states,
+    rename_states,
+    state_rows,
 )
 from cellab.ui.components import showing
 
@@ -53,17 +57,23 @@ NEIGHBOURHOODS = {
 def init_form_state() -> None:
     ss = st.session_state
     if "form" not in ss:
-        ss.form = blank_form()
-        ss.form_base = blank_form()
-        ss.form_version = 0
+        _set_form(blank_form())
+
+
+def _set_form(form: dict) -> None:
+    ss = st.session_state
+    ss.form = copy_form(form)
+    ss.form_base = copy_form(form)
+    ss.form_version = ss.rules_version = ss.get("form_version", 0) + 1
+    rows = state_rows(form["states"], len(form["states"]), [])
+    ss.state_names = rename_states({}, rows)[1]  # what the rules call each row of the states table
+    ss.shown_names = _names(form["states"])  # the names the lists of states offer
 
 
 def load_form(form: dict) -> None:
     """Show `form` in the builder. Call from a callback, before the widgets are drawn."""
     ss = st.session_state
-    ss.form = copy_form(form)
-    ss.form_base = copy_form(form)
-    ss.form_version = ss.get("form_version", 0) + 1
+    _set_form(form)
     for widget, field in FIELDS.items():
         ss[widget] = form[field]
 
@@ -94,12 +104,24 @@ def _keep_choice(widget: str, options: list[str]) -> None:
         st.session_state[widget] = options[0]
 
 
-def _states_editor() -> dict[int, dict]:
-    """The states table; returns the edited rows by row label (labels of new rows are new)."""
+def _names(states: list[dict]) -> list[str]:
+    """The names given in the states table, each once."""
+    names = (str(s["name"]).strip() for s in states if not pd.isna(s["name"]))
+    return list(dict.fromkeys(name for name in names if name))
+
+
+def _deleted_rows(key: str) -> list[int]:
+    """Places of the rows deleted from a table since it was loaded."""
+    return (st.session_state.get(key) or {}).get("deleted_rows", [])
+
+
+def _states_editor() -> tuple[list[dict], dict]:
+    """The states table: its rows, and the name of each row by what identifies the row."""
+    key = f"states_{st.session_state.form_version}"
     base = pd.DataFrame(st.session_state.form_base["states"], columns=list(STATE_COLUMNS))
     edited = st.data_editor(
         base.astype("string"),
-        key=f"states_{st.session_state.form_version}",
+        key=key,
         num_rows="dynamic",
         hide_index=True,
         width="stretch",
@@ -116,16 +138,18 @@ def _states_editor() -> dict[int, dict]:
             ),
         },
     )
-    return edited.to_dict("index")
+    states = edited.to_dict("records")
+    return states, state_rows(states, len(base), _deleted_rows(key))
 
 
 def _rules_editor(names: list[str]) -> list[dict]:
     base = pd.DataFrame(st.session_state.form_base["rules"], columns=list(RULE_COLUMNS))
     base = base.astype({c: "string" for c in RULE_COLUMNS if c != "probability"})
-    base["probability"] = pd.to_numeric(base["probability"], errors="coerce")
+    # an empty column would become whole numbers, and a chance of 0.5 typed there would become 0
+    base["probability"] = pd.to_numeric(base["probability"], errors="coerce").astype("float64")
     edited = st.data_editor(
         base,
-        key=f"rules_{st.session_state.form_version}",
+        key=f"rules_{st.session_state.form_version}_{st.session_state.rules_version}",
         num_rows="dynamic",
         hide_index=True,
         width="stretch",
@@ -160,7 +184,7 @@ def _rules_editor(names: list[str]) -> list[dict]:
                 RULE_LABELS["probability"],
                 min_value=0.0,
                 max_value=1.0,
-                step=0.01,
+                format="plain",  # every decimal as typed: 0.005 is a usual chance
                 help="Probability (0 to 1) that the rule applies. Leave empty when it always does.",
             ),
         },
@@ -178,11 +202,21 @@ def _section(letter: str, title: str, hint: str = "") -> None:
     )
 
 
+def _show_new_names(names: list[str]) -> None:
+    """Offer the states' new names in the rules and the lists, keeping what was entered. The
+    states table stays as it is, so the user can go on typing in it."""
+    ss = st.session_state
+    ss.shown_names = names
+    ss.form_base["rules"] = copy_form(ss.form)["rules"]
+    ss.rules_version += 1
+    ss.f_default, ss.f_fixed = ss.form["default_state"], ss.form["fixed_state"]
+
+
 def builder_section() -> tuple[ValidationResult, dict]:
     """Draw the form; return the validation result and the definition data it produced."""
     ss = st.session_state
-    if "pending_form" in ss:  # set by a rename on the previous run, loaded before any widget
-        load_form(ss.pop("pending_form"))
+    if "pending_names" in ss:  # the states table changed on the previous run
+        _show_new_names(ss.pop("pending_names"))
     elementary = ss.get("f_neighborhood") == "elementary"
 
     st.html(
@@ -207,16 +241,10 @@ def builder_section() -> tuple[ValidationResult, dict]:
         )
 
     _section("C", "States", "One row per cell type. Renaming a state also renames it in the rules.")
-    edited_states = _states_editor()
-    renames = renamed_states(ss.form_base["states"], edited_states)
-    if renames:
-        # reload the whole form with the new names (widgets cannot change once drawn)
-        ss.pending_form = apply_renames(ss.form, renames) | {"states": list(edited_states.values())}
-        st.rerun()
-    states = list(edited_states.values())
-    names = [
-        str(s["name"]).strip() for s in states if not pd.isna(s["name"]) and str(s["name"]).strip()
-    ]
+    states, rows = _states_editor()
+    # the names as they were until this run: widgets drawn with other options lose their values,
+    # so after a change the rest of the form is read first and then drawn again
+    names = ss.shown_names
 
     _keep_choice("f_default", names)
     _keep_choice("f_fixed", names)
@@ -275,6 +303,12 @@ def builder_section() -> tuple[ValidationResult, dict]:
     for field, value in blank_form().items():
         ss.form.setdefault(field, value)
 
+    renames, ss.state_names = rename_states(ss.state_names, rows)
+    if renames or _names(states) != names:
+        ss.form = apply_renames(ss.form, renames)
+        ss.pending_names = _names(states)
+        st.rerun()
+
     data, form_issues = definition_from_form(ss.form)
     result = validate(data)
     # the form already explains these fields in its own words; drop the JSON-worded twin
@@ -283,4 +317,3 @@ def builder_section() -> tuple[ValidationResult, dict]:
     if any(i.level == "error" for i in form_issues):
         return ValidationResult(None, form_issues + rest), data
     return ValidationResult(result.automaton, form_issues + rest), data  # warnings never block
-    return result, data

@@ -327,7 +327,8 @@ def world_section(automaton: Automaton) -> tuple[np.ndarray | None, dict]:
                 on_click=_new_seed,
                 args=(int(seed),),
             )
-        st.html(_mix_html(automaton, probabilities))
+        if mix := _mix_html(automaton, probabilities):
+            st.html(mix)
         setting |= {"probabilities": probabilities, "seed": int(seed)}
     elif kind == "centre":
         names = others or [automaton.default_state]
@@ -893,17 +894,21 @@ def _open_run(folder: str) -> bool:
 
 
 @st.cache_data(max_entries=200)
-def _shelf_dish_css(position: int, folder: str, saved: float) -> str:
-    """One saved run's dish: its last generation grown on the agar (`saved`, the folder's
-    modification time, renews the picture when the run is saved again). A run that cannot be
-    read gets an empty dish; opening it shows why."""
+def _shelf_dish(folder: str, saved: float) -> str | None:
+    """The picture in a saved run's dish: its last generation grown on the agar (`saved`, the
+    folder's modification time, renews it when the run is saved again). None for a run that
+    cannot be read: its dish stays empty, its label says so and opening it shows why."""
     try:
         run = load_run(folder)
     except StorageError:
-        return ""
+        return None
+    return dish_png(run.automaton, run_dish(run))
+
+
+def _shelf_dish_css(position: int, picture: str) -> str:
     return (
         f".st-key-open_choice [role=radiogroup] > div:nth-child({position}) label::before "
-        f'{{ --culture: url("{dish_png(run.automaton, run_dish(run))}"); }}'
+        f'{{ --culture: url("{picture}"); }}'
     )
 
 
@@ -914,14 +919,17 @@ def _saved_time(folder) -> float:
         return 0.0
 
 
-def shelf_labels(runs) -> dict[str, str]:
-    """Each saved run's name on the shelf: automaton, generations and date on separate lines.
+def shelf_labels(runs, unreadable=()) -> dict[str, str]:
+    """Each saved run's name on the shelf: automaton, generations and date on separate lines, and
+    a word on the runs whose folder is in `unreadable`.
     The browser tells options apart by their text, so a repeated label gets a number."""
     labels: dict[str, str] = {}
     for r in runs:
         label = (
             f"{r.automaton}  \n{generations_label(r.last_generation)}  \n{friendly_date(r.created)}"
         )
+        if str(r.folder) in unreadable:
+            label += "  \nDamaged"
         n, unique = 2, label
         while unique in labels.values():
             unique, n = f"{label} ({n})", n + 1
@@ -991,7 +999,8 @@ def saved_runs_page() -> None:
     if not shown:
         st.markdown("No saved run matches. Clear the search or pick other automata.")
         return
-    labels = shelf_labels(shown)
+    dishes = {str(r.folder): _shelf_dish(str(r.folder), _saved_time(r.folder)) for r in shown}
+    labels = shelf_labels(shown, [folder for folder, picture in dishes.items() if not picture])
     if ss.get("open_choice") not in labels:  # filtered out, or just discarded
         ss.open_choice = next(iter(labels))
     choice = st.radio(
@@ -1005,7 +1014,7 @@ def saved_runs_page() -> None:
     st.html(
         "<style>"
         + "".join(
-            _shelf_dish_css(i, str(r.folder), _saved_time(r.folder)) for i, r in enumerate(shown, 1)
+            _shelf_dish_css(i, picture) for i, picture in enumerate(dishes.values(), 1) if picture
         )
         + "</style>"
     )

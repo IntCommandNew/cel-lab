@@ -3981,3 +3981,42 @@ ok can you do some more in-browser testing beforehand?
 - **Result:** Tested the GIF menu in a browser in 13 situations (speeds, continued and reopened runs,
   random rules, playback, keyboard, long and large runs); downloads compared with the simulation. No
   problem in the app found, no code changed.
+
+### 2026-12-31 16:38 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+ok, before that, i want you to use multiple agents to fully test the application (try as many features as possible), make a as-thorough check of the app as possible. let me know of your findings
+````
+
+- **Result:** Six agents tested the parser, forms, running, analysis, layout and every example. Engine,
+  answers and storage are correct; about 25 bugs in the GUI and the parser, the main ones confirmed
+  and ranked for the user. No code changed; which to fix is open.
+
+### 2026-12-31 17:20 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+i merged the gif branch, check main. also check the other leftover branch and check that all is well. afterwards, we will build the three branches for the fixes
+````
+
+- **Result:** Checked `main` after PR #72: all tests and checks pass; deleted the merged local branch,
+  the only one left. Created `fix/build-form-and-crashes` and sent its plan; nothing built yet.
+
+### 2026-12-31 17:24 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+1. the plan seems good. 2. i think its best if we consider it as adding and replacing the contradicting one, but how exactly do you intend to implement that?
+````
+
+- **Result:** Built `fix/build-form-and-crashes`: the Build form keeps rule edits, chances and ranges;
+  damaged runs, shares over 100% and odd JSON no longer crash; 1D runs drawn in one pass; *Continue*
+  respects 512 MB. Tests and docs updated. Decided: extra rules are added to a known automaton's
+  own; explained how (parser branch).

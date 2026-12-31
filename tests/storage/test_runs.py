@@ -205,3 +205,60 @@ def test_delete_run_refuses_folders_that_are_not_only_a_run(tmp_path):
     with pytest.raises(StorageError, match="no saved run"):
         delete_run(tmp_path / "missing")
     assert (other / "a.png").exists()
+
+
+@pytest.mark.parametrize("cut", [0, 1, 40, 300, 600, -200, -30, -1])
+def test_a_history_cut_short_is_damaged_not_a_crash(saved, cut):
+    history = saved / "history.npz"
+    history.write_bytes(history.read_bytes()[:cut])
+    with pytest.raises(StorageError, match="damaged"):
+        load_run(saved)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda e: e.pop("settings"),
+        lambda e: e.update(settings={"history": "every", "every": 0, "seed": None}),
+        lambda e: e.update(rng_state={"bit_generator": "PCG64"}),
+        lambda e: e.update(last_generation="4"),
+    ],
+    ids=["no settings", "impossible settings", "bad random state", "text for a number"],
+)
+def test_a_damaged_experiment_file_is_reported(saved, change):
+    path = saved / "experiment.json"
+    experiment = json.loads(path.read_text())
+    change(experiment)
+    path.write_text(json.dumps(experiment))
+    with pytest.raises(StorageError, match="damaged"):
+        load_run(saved)
+
+
+def test_files_that_hold_no_object_are_skipped_in_the_list(saved):
+    (saved / "definition.json").write_text("[]")
+    assert list_runs(saved.parent) == []
+    with pytest.raises(StorageError):
+        load_run(saved)
+
+
+def test_a_save_that_fails_leaves_the_saved_run_as_it_was(saved, monkeypatch):
+    before = {p.name: p.read_bytes() for p in saved.iterdir()}
+    run = load_run(saved).advance(3)
+
+    def disk_full(path, **arrays):
+        path.write_bytes(b"half")
+        raise OSError("No space left on device")
+
+    monkeypatch.setattr(np, "savez_compressed", disk_full)
+    with pytest.raises(OSError, match="No space"):
+        save_run(run, saved)
+    assert {p.name: p.read_bytes() for p in saved.iterdir()} == before
+    with pytest.raises(OSError, match="No space"):
+        save_run(run, saved.parent / "new")
+    assert not (saved.parent / "new").exists()
+
+
+def test_a_very_long_name_can_be_saved(tmp_path):
+    life = replace(small("game-of-life"), name="A long name " * 40)
+    run = simulate(life, random_world(life, {"alive": 0.3}, seed=1), 2)
+    assert load_run(save_run(run, root=tmp_path)).automaton.name == life.name

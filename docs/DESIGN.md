@@ -169,7 +169,8 @@ Implemented in `cellab.engine` (`neighbors.py`, `step.py`, `simulate.py`).
   never reads cells already updated in the same step.
 - **Generations computed != generations stored.** History modes: `all`, `every` k-th
   (checkpoints), `final`. Generation 0 (the initial world) and the latest generation are always
-  stored. Storing more than about 512 MB of grids is refused with advice to keep fewer.
+  stored. Storing more than about 512 MB of grids is refused with advice to keep fewer, before
+  anything is computed; continuing a run counts the grids it already has.
 - For **every** generation, whatever the history mode, the run records a hash (`blake2b` of the
   grid bytes) and the number of cells in each state, so stability / cycle detection and population
   charts work even when intermediate grids are not kept.
@@ -236,12 +237,16 @@ data/runs/2026-11-06_093012_game-of-life/
 ```
 
 A run can be reloaded to browse it, recompute missing generations, re-run analyses, or **resume**
-the simulation exactly where it stopped. Damaged or incomplete folders give a clear error and are
-skipped in run listings. As an indication, 1001 generations of a 40 x 30 Game of Life take about
-35 KB. Answers to analysis questions are kept in `experiment.json` (`"analyses"`, oldest first;
-their grids are recomputed, not saved); folders saved before that load with no answers.
-`delete_run` removes a run's folder, but only one that holds a run and nothing else (its three
-files): any other content makes it refuse, so a wrong path never deletes other data.
+the simulation exactly where it stopped. Damaged or incomplete folders give a clear error; a folder
+whose JSON files cannot be read is skipped in run listings, one whose other data is damaged is
+listed as *Damaged* with an empty dish. A save writes the new files next to the old ones and gives
+them their names only when all are complete, so a save that fails leaves the saved run as it was.
+The automaton's name is cut to 60 characters in the folder's name. As an indication, 1001
+generations of a 40 x 30 Game of Life take about 35 KB. Answers to analysis questions are kept in
+`experiment.json` (`"analyses"`, oldest first; their grids are recomputed, not saved); folders saved
+before that load with no answers. `delete_run` removes a run's folder, but only one that holds a run
+and nothing else (its three files): any other content makes it refuse, so a wrong path never deletes
+other data.
 
 ## 9. Natural-language parser (Deliverable 4)
 
@@ -691,7 +696,11 @@ an upright, unjoined print handwriting, so it stays easy to read.
   conditions stay in the JSON editor ("Edit in the form" is disabled there, with the reason).
   A new rule row counts at once; a missing *becomes* is explained by the form, and values that
   *always* ignores are pointed out (warning). Renaming a state renames it in the rules, default
-  and edge state. *Clear the form* (with a
+  and edge state. A name that is empty or used twice for a moment is not followed, so passing
+  through another state's name never merges the two in the rules. Rules that use a deleted state
+  keep its name and the error says it is not declared: an emptied *cell in state* would mean any
+  state. In *number*, *one of* and *none of* take ranges (2-4 is 2, 3, 4). Automata with left and
+  right neighbours but ordinary rules stay in the JSON editor too. *Clear the form* (with a
   confirmation) resets only the form; known automata and the JSON draft keep their own state.
   Elementary automata ask for a rule number instead of a rules table. The form logic
   (`ui/builder.py`) is pure Python and unit-tested; any definition the form can show survives

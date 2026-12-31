@@ -116,6 +116,12 @@ def form_from_definition(data: dict) -> tuple[dict | None, str | None]:
         "rules": [],
         "initial_world": copy.deepcopy(data.get("initial_world")),
     }
+    numbered = [rule.get("kind") == "elementary" for rule in data["rules"]]
+    if form["neighborhood"] == "elementary" and numbered != [True]:
+        return None, (
+            "These rules count the left and right neighbours; with those neighbours the form only "
+            "takes a rule number. Edit it as JSON."
+        )
     for i, rule in enumerate(data["rules"], 1):
         if rule.get("kind") == "elementary":
             form["elementary_code"] = rule["code"]
@@ -155,8 +161,22 @@ def form_from_definition(data: dict) -> tuple[dict | None, str | None]:
 # --- form -> definition ---------------------------------------------------------------------
 
 
-def _numbers(text: str) -> list[int]:
-    return [int(n) for n in re.findall(r"\d+", text)]
+_RANGE = re.compile(r"(\d+)\s*-\s*(\d+)")
+_LIST = re.compile(r"\d+(?:(?:\s*-\s*|(?:[\s,;]|\band\b|\bor\b|\bto\b)+)\d+)*[\s,;]*")
+
+
+def _numbers(text: str, ranges: bool = False) -> list[int]:
+    """The whole numbers in a cell of the rules table; none when it holds anything else (-3 is
+    not 3). With `ranges`, 2-4 stands for 2, 3, 4."""
+    if not _LIST.fullmatch(text):
+        return []
+
+    def every(found: re.Match) -> str:
+        low, high = sorted(int(n) for n in found.groups())
+        # far more than any neighbourhood has: enough for the validator to refuse it
+        return " ".join(str(n) for n in range(low, min(high, low + 200) + 1))
+
+    return [int(n) for n in re.findall(r"\d+", _RANGE.sub(every, text) if ranges else text)]
 
 
 def _fill_states(rows: list[dict]) -> list[dict]:
@@ -195,7 +215,7 @@ def _rule_from_row(row: dict, number: int) -> tuple[dict, list[Issue]]:
     elif COMPARISONS[comparison] is not None:
         op = COMPARISONS[comparison]
         counted = _text(row.get("count"))
-        numbers = _numbers(_text(row.get("value")))
+        numbers = _numbers(_text(row.get("value")), ranges=op in ("in", "not_in"))
         if not counted:
             issues.append(
                 Issue("error", f"{path}.count", f"{label}: choose which neighbours to count.")
@@ -203,7 +223,7 @@ def _rule_from_row(row: dict, number: int) -> tuple[dict, list[Issue]]:
         if op in ("in", "not_in"):
             value = numbers
             ok = len(numbers) >= 1
-            example = "one or more numbers, e.g. 2, 3"
+            example = "one or more numbers, e.g. 2, 3 or 2-4"
         elif op == "between":
             value = numbers[:2]
             ok = len(numbers) == 2
@@ -302,20 +322,35 @@ def copy_form(form: dict) -> dict:
 # --- renaming states ------------------------------------------------------------------------
 
 
-def renamed_states(before: list[dict], after: dict[int, dict]) -> dict[str, str]:
-    """{old name: new name} for state rows whose name was changed in the table.
+def state_rows(rows: list[dict], loaded: int, deleted: list[int]) -> dict[tuple, str]:
+    """The name in each row of the states table, by what identifies the row: its place among the
+    `loaded` rows the table started from (some `deleted` since), or among the added ones."""
+    keys = [("loaded", i) for i in range(loaded) if i not in deleted]
+    keys += [("added", i) for i in range(len(rows) - len(keys))]
+    return {key: _text(row.get("name")) for key, row in zip(keys, rows, strict=True)}
 
-    `before` are the rows the table started from (row label = position); `after` maps the row
-    labels still present to their edited values. Rows added or deleted are not renames.
+
+def rename_states(known: dict[tuple, str], rows: dict[tuple, str]) -> tuple[dict, dict]:
+    """({old name: new name}, the names now known) after an edit of the states table.
+
+    `known` is what the rules call each row. A row that is empty or named like another one keeps
+    its known name: following it at once would merge the two states in every rule, and typing the
+    old name again could not take that back.
     """
-    renames = {}
-    for label, row in after.items():
-        if not isinstance(label, int) or not 0 <= label < len(before):
-            continue
-        old, new = _text(before[label].get("name")), _text(row.get("name"))
-        if old and new and old != new:
-            renames[old] = new
-    return renames
+    if sum(key[0] == "added" for key in known) > sum(key[0] == "added" for key in rows):
+        # an added row was deleted: the ones after it moved up, they were not renamed
+        known = {key: name for key, name in known.items() if key[0] == "loaded"}
+    shown = list(rows.values())
+    renames, names = {}, {}
+    for key, name in rows.items():
+        old = known.get(key)
+        if name and shown.count(name) == 1:
+            names[key] = name
+            if old and old != name:
+                renames[old] = name
+        elif old:
+            names[key] = old
+    return renames, names
 
 
 def apply_renames(form: dict, renames: dict[str, str]) -> dict:
