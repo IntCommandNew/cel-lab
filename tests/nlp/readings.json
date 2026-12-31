@@ -1,0 +1,634 @@
+[
+ {
+  "text": "Consider a 25x25 grid where every cell is black or white. A white cell turns black when exactly three of its neighbours are black. A black cell stays black if two or three neighbours are black; otherwise it turns white.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are black or white.",
+   "The grid is 25 x 25, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "A white cell becomes black if it has exactly 3 black neighbours.",
+   "A black cell becomes white if it has fewer than 2 or more than 3 black neighbours."
+  ]
+ },
+ {
+  "text": "Build me a world of 100 by 60 cells. The cells are either sand, water or stone. Sand turns to stone if it touches water. Stone and water never change.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are sand, water or stone.",
+   "The grid is 100 x 60, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "A sand cell becomes stone if it has at least 1 water neighbour."
+  ]
+ },
+ {
+  "text": "Let's simulate Conway's Game of Life on a 80x80 torus. Put a glider in the top left corner.",
+  "read": [
+   "Call it Game of Life.",
+   "Cells are dead or alive.",
+   "The grid is 80 x 80, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "An alive cell becomes dead if it has fewer than 2 or more than 3 alive neighbours.",
+   "A dead cell becomes alive if it has exactly 3 alive neighbours.",
+   "Start with a glider at row 1, column 1."
+  ]
+ },
+ {
+  "text": "My automaton has three states: idle, active and resting. Idle cells become active if at least one neighbour is active. Active cells go to resting. Resting cells go back to idle.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are idle, active or resting.",
+   "The grid is 40 x 30, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "An idle cell becomes active if it has at least 1 active neighbour.",
+   "An active cell always becomes resting.",
+   "A resting cell always becomes idle."
+  ]
+ },
+ {
+  "text": "The world is a square grid of 32 x 32 cells. Every cell is on or off. An off cell switches on if it has exactly two on neighbours. An on cell always switches off.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are off or on.",
+   "The grid is 32 x 32, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "An off cell becomes on if it has exactly 2 on neighbours.",
+   "An on cell always becomes off."
+  ]
+ },
+ {
+  "text": "Take a grid of 40 rows and 60 columns. Cells may be empty, tree, or burning. Burning cells become empty in the next generation. A tree with at least one burning neighbour becomes burning. Trees grow back on empty cells with a probability of 2%.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are empty, tree or burning.",
+   "The grid is 60 x 40, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "A burning cell always becomes empty.",
+   "A tree cell becomes burning if it has at least 1 burning neighbour.",
+   "An empty cell becomes tree with probability 0.02."
+  ]
+ },
+ {
+  "text": "A disease spreads on a 50 x 50 grid. Each person is healthy, infected or immune. Healthy people become infected if they have 2 or more infected neighbours. Infected people become immune. Immune people stay immune.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are healthy, infected or immune.",
+   "The grid is 50 x 50, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "A healthy cell becomes infected if it has at least 2 infected neighbours.",
+   "An infected cell always becomes immune."
+  ]
+ },
+ {
+  "text": "Game of Life, but on a 30x30 grid and with 25% living cells at the start.",
+  "read": [
+   "Call it Game of Life.",
+   "Cells are dead or alive.",
+   "The grid is 30 x 30, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "An alive cell becomes dead if it has fewer than 2 or more than 3 alive neighbours.",
+   "A dead cell becomes alive if it has exactly 3 alive neighbours.",
+   "Start with 25% alive cells at random, seed 1."
+  ]
+ },
+ {
+  "text": "We have a 20x20 grid. Cells can have the values 0 and 1. A 0 becomes 1 if it has exactly 2 neighbours equal to 1. A 1 becomes 0 if it has more than 3 neighbours equal to 1.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are 0 or 1.",
+   "The grid is 20 x 20, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "A 0 cell becomes 1 if it has exactly 2 1 neighbours.",
+   "A 1 cell becomes 0 if it has more than 3 1 neighbours."
+  ]
+ },
+ {
+  "text": "Simulate Brian's Brain with a 70 x 50 grid and a random start.",
+  "read": [
+   "Call it Brian's Brain.",
+   "Cells are off, firing or dying.",
+   "The grid is 70 x 50, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "A firing cell always becomes dying.",
+   "A dying cell always becomes off.",
+   "An off cell becomes firing if it has exactly 2 firing neighbours.",
+   "Start with 15% firing and 15% dying cells at random, seed 1."
+  ]
+ },
+ {
+  "text": "Use rule 90 on 151 cells, starting from a single live cell in the middle.",
+  "read": [
+   "Call it Rule 90.",
+   "Cells are dead or alive.",
+   "The grid is 151 x 1, cells outside the grid count as dead.",
+   "Neighbours are the left and right cell.",
+   "Rule 90.",
+   "Start with one alive cell in the centre."
+  ]
+ },
+ {
+  "text": "The cells are arranged in a 15 x 15 grid and can be red or blue. Red cells turn blue if most of their neighbours are blue. Blue cells turn red if most of their neighbours are red.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are red or blue.",
+   "The grid is 15 x 15, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "A red cell becomes blue if it has at least 5 blue neighbours.",
+   "A blue cell becomes red if it has at least 5 red neighbours."
+  ]
+ },
+ {
+  "text": "Grid size: 45x45. Cell states: empty, plant, herbivore. Rules: an empty cell becomes plant if it has at least 2 plant neighbours. A plant becomes herbivore if it has at least 1 herbivore neighbour. A herbivore becomes empty if it has no plant neighbours.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are empty, plant or herbivore.",
+   "The grid is 45 x 45, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "An empty cell becomes plant if it has at least 2 plant neighbours.",
+   "A plant cell becomes herbivore if it has at least 1 herbivore neighbour.",
+   "A herbivore cell becomes empty if it has exactly 0 plant neighbours."
+  ]
+ },
+ {
+  "text": "There is a 30x30 board with cells that are alive or dead. If a live cell has less than two live neighbours, it dies. If a live cell has more than three live neighbours, it dies. If a dead cell has exactly three live neighbours, it becomes alive.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are dead or alive.",
+   "The grid is 30 x 30, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "An alive cell becomes dead if it has fewer than 2 alive neighbours.",
+   "An alive cell becomes dead if it has more than 3 alive neighbours.",
+   "A dead cell becomes alive if it has exactly 3 alive neighbours."
+  ]
+ },
+ {
+  "text": "A cell can be asleep or awake. Asleep cells wake up if they have 3 awake neighbours. Awake cells fall asleep if they have more than 4 awake neighbours.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are asleep or awake.",
+   "The grid is 40 x 30, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "An asleep cell becomes awake if it has exactly 3 awake neighbours.",
+   "An awake cell becomes asleep if it has more than 4 awake neighbours."
+  ]
+ },
+ {
+  "text": "The grid has 64 columns and 48 rows and does not wrap around. Cells are dead or alive. Cells die if they have fewer than 2 or more than 3 live neighbours. Dead cells with 3 live neighbours become alive.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are dead or alive.",
+   "The grid is 64 x 48, cells outside the grid count as dead.",
+   "Neighbours are the 8 surrounding cells.",
+   "An alive cell becomes dead if it has fewer than 2 alive neighbours or it has more than 3 alive neighbours.",
+   "A dead cell becomes alive if it has exactly 3 alive neighbours."
+  ]
+ },
+ {
+  "text": "States: healthy, infected, dead. Healthy -> infected if at least 1 infected neighbour, with probability 0.4. Infected -> dead with probability 0.1. Infected -> healthy with probability 0.3.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are dead, healthy or infected.",
+   "The grid is 40 x 30, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "A healthy cell becomes infected if it has at least 1 infected neighbour, with probability 0.4.",
+   "An infected cell becomes dead with probability 0.1.",
+   "An infected cell becomes healthy with probability 0.3."
+  ]
+ },
+ {
+  "text": "In this automaton, a cell is either occupied or free. A free cell becomes occupied if it has exactly 3 occupied neighbours. An occupied cell becomes free unless it has 2 or 3 occupied neighbours.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are occupied or free.",
+   "The grid is 40 x 30, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "A free cell becomes occupied if it has exactly 3 occupied neighbours.",
+   "An occupied cell becomes free if it has fewer than 2 or more than 3 occupied neighbours."
+  ]
+ },
+ {
+  "text": "I'd like a 12x12 grid with grass and rabbits. Grass becomes rabbits if there are at least 2 rabbits next to it. Rabbits become grass if there are more than 4 rabbits next to them.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are grass or rabbits.",
+   "The grid is 12 x 12, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "A grass cell becomes rabbits if it has at least 2 rabbits neighbours.",
+   "A rabbits cell becomes grass if it has more than 4 rabbits neighbours."
+  ]
+ },
+ {
+  "text": "Cyclic cellular automaton with 6 colours on a 100x100 grid, threshold 1.",
+  "read": [
+   "Call it Cyclic (6 states, threshold 1).",
+   "Cells are zero, one, two, three, four or five.",
+   "The grid is 100 x 100, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "A zero cell becomes one if it has at least 1 one neighbour.",
+   "A one cell becomes two if it has at least 1 two neighbour.",
+   "A two cell becomes three if it has at least 1 three neighbour.",
+   "A three cell becomes four if it has at least 1 four neighbour.",
+   "A four cell becomes five if it has at least 1 five neighbour.",
+   "A five cell becomes zero if it has at least 1 zero neighbour.",
+   "Start with 16.67% one, 16.67% two, 16.67% three, 16.67% four and 16.67% five cells at random, seed 1."
+  ]
+ },
+ {
+  "text": "A 1D automaton with 100 cells that can be 0 or 1. It follows rule 184. Half of the cells are 1 at the start.",
+  "read": [
+   "Call it Rule 184.",
+   "Cells are 0 or 1.",
+   "The grid is 100 x 1, cells outside the grid count as 0.",
+   "Neighbours are the left and right cell.",
+   "Rule 184.",
+   "Start with 50% 1 cells at random, seed 1."
+  ]
+ },
+ {
+  "text": "The automaton lives on a 60x60 board. Cells are either dead or alive. A dead cell with exactly 3 living neighbours is born. A living cell with fewer than 2 or more than 3 living neighbours dies.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are dead or alive.",
+   "The grid is 60 x 60, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "A dead cell becomes alive if it has exactly 3 alive neighbours.",
+   "An alive cell becomes dead if it has fewer than 2 alive neighbours or it has more than 3 alive neighbours."
+  ]
+ },
+ {
+  "text": "There are three kinds of cells: empty, wolf and sheep. The grid measures 40 by 40. A sheep becomes a wolf if it has at least 1 wolf neighbour. A wolf becomes empty if it has no sheep neighbours. An empty cell becomes a sheep if it has at least 3 sheep neighbours.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are empty, wolf or sheep.",
+   "The grid is 40 x 40, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "A sheep cell becomes wolf if it has at least 1 wolf neighbour.",
+   "A wolf cell becomes empty if it has exactly 0 sheep neighbours.",
+   "An empty cell becomes sheep if it has at least 3 sheep neighbours."
+  ]
+ },
+ {
+  "text": "Generate a 100x100 world where 40% of the cells are alive. Use the rules of Conway's Game of Life.",
+  "read": [
+   "Call it Game of Life.",
+   "Cells are dead or alive.",
+   "The grid is 100 x 100, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "An alive cell becomes dead if it has fewer than 2 or more than 3 alive neighbours.",
+   "A dead cell becomes alive if it has exactly 3 alive neighbours.",
+   "Start with 40% alive cells at random, seed 1."
+  ]
+ },
+ {
+  "text": "Size 30x30. Two states, 0 and 1. A cell with state 0 becomes 1 when it has exactly 3 neighbours with state 1. A cell with state 1 stays 1 when it has 2 or 3 neighbours with state 1, otherwise it becomes 0.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are 0 or 1.",
+   "The grid is 30 x 30, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "A 0 cell becomes 1 if it has exactly 3 1 neighbours.",
+   "A 1 cell becomes 0 if it has fewer than 2 or more than 3 1 neighbours."
+  ]
+ },
+ {
+  "text": "In a 50 by 50 world, each cell is healthy or infected. A healthy cell gets infected with probability 0.3 if it has at least one infected neighbour. An infected cell becomes healthy with probability 0.1.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are healthy or infected.",
+   "The grid is 50 x 50, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "A healthy cell becomes infected if it has at least 1 infected neighbour, with probability 0.3.",
+   "An infected cell becomes healthy with probability 0.1."
+  ]
+ },
+ {
+  "text": "Every cell has one of the colours red, yellow or green. Red becomes green, green becomes yellow and yellow becomes red.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are red, yellow or green.",
+   "The grid is 40 x 30, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "A red cell always becomes green.",
+   "A green cell always becomes yellow.",
+   "A yellow cell always becomes red."
+  ]
+ },
+ {
+  "text": "Cells are alive or dead. Birth: a dead cell with 3 live neighbours becomes alive. Survival: a live cell with 2 or 3 live neighbours stays alive. Death: all other live cells die.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are dead or alive.",
+   "The grid is 40 x 30, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "A dead cell becomes alive if it has exactly 3 alive neighbours.",
+   "An alive cell becomes dead if it has fewer than 2 or more than 3 alive neighbours."
+  ]
+ },
+ {
+  "text": "The Game of Life with a glider in the centre.",
+  "read": [
+   "Call it Game of Life.",
+   "Cells are dead or alive.",
+   "The grid is 40 x 30, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "An alive cell becomes dead if it has fewer than 2 or more than 3 alive neighbours.",
+   "A dead cell becomes alive if it has exactly 3 alive neighbours.",
+   "Start with a glider at row 15, column 20."
+  ]
+ },
+ {
+  "text": "Cells are white or black on a 41x41 grid, starting with a single black cell in the middle. A white cell becomes black if exactly 1 of its four orthogonal neighbours is black.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are white or black.",
+   "The grid is 41 x 41, edges wrap around.",
+   "Neighbours are the 4 cells above, below, left and right.",
+   "A white cell becomes black if it has exactly 1 black neighbour.",
+   "Start with one black cell in the centre."
+  ]
+ },
+ {
+  "text": "The world consists of land and water cells on a 64x64 grid. Land turns into water if at least 5 neighbours are water. Water turns into land if at least 5 neighbours are land. All other cells remain unchanged.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are land or water.",
+   "The grid is 64 x 64, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "A land cell becomes water if it has at least 5 water neighbours.",
+   "A water cell becomes land if it has at least 5 land neighbours."
+  ]
+ },
+ {
+  "text": "Lava and rock on a 30x30 grid. Lava cools down to rock if it has fewer than 3 lava neighbours. Rock melts into lava if it has more than 5 lava neighbours.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are lava or rock.",
+   "The grid is 30 x 30, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "A lava cell becomes rock if it has fewer than 3 lava neighbours.",
+   "A rock cell becomes lava if it has more than 5 lava neighbours."
+  ]
+ },
+ {
+  "text": "Make a 20 by 20 grid. Each cell is empty or full. An empty cell becomes full if it has between 2 and 4 full neighbours. A full cell becomes empty if it has 5 or more full neighbours.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are empty or full.",
+   "The grid is 20 x 20, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "An empty cell becomes full if it has between 2 and 4 full neighbours.",
+   "A full cell becomes empty if it has at least 5 full neighbours."
+  ]
+ },
+ {
+  "text": "Epidemic model with states susceptible, infected and recovered on a 60x60 grid. Susceptible cells become infected with probability 0.5 if any neighbour is infected. Infected cells recover with probability 0.2. Start with 1% infected.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are susceptible, infected or recovered.",
+   "The grid is 60 x 60, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "A susceptible cell becomes infected if it has at least 1 infected neighbour, with probability 0.5.",
+   "An infected cell becomes recovered with probability 0.2.",
+   "Start with 1% infected cells at random, seed 1."
+  ]
+ },
+ {
+  "text": "States are A, B and C. A changes to B if at least 3 neighbours are B. B changes to C if at least 3 neighbours are C. C changes to A if at least 3 neighbours are A. The size of the grid is 70 x 70.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are a, b or c.",
+   "The grid is 70 x 70, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "An a cell becomes b if it has at least 3 b neighbours.",
+   "A b cell becomes c if it has at least 3 c neighbours.",
+   "A c cell becomes a if it has at least 3 a neighbours."
+  ]
+ },
+ {
+  "text": "Voter model with two opinions on a 40x40 grid. Each cell adopts the opinion of the majority of its neighbours.",
+  "read": [
+   "Call it Voter model.",
+   "Cells are a or b.",
+   "The grid is 40 x 40, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "A b cell becomes a if it has at least 5 a neighbours.",
+   "An a cell becomes b if it has at least 5 b neighbours.",
+   "Start with 50% b cells at random, seed 1."
+  ]
+ },
+ {
+  "text": "The grid wraps around at the edges and has 50 rows and 80 columns. Cells are dead or alive. Live cells die if they have 4 or more live neighbours. Live cells die if they have 1 or 0 live neighbours. Dead cells become alive if they have 3 live neighbours.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are dead or alive.",
+   "The grid is 80 x 50, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "An alive cell becomes dead if it has at least 4 alive neighbours.",
+   "An alive cell becomes dead if it has exactly 0 or 1 alive neighbours.",
+   "A dead cell becomes alive if it has exactly 3 alive neighbours."
+  ]
+ },
+ {
+  "text": "A cell is either a predator or prey. Prey becomes predator if at least 2 of the surrounding cells are predators. Predators become prey if fewer than 2 of the surrounding cells are prey.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are predator or prey.",
+   "The grid is 40 x 30, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "A prey cell becomes predator if it has at least 2 predator neighbours.",
+   "A predator cell becomes prey if it has fewer than 2 prey neighbours."
+  ]
+ },
+ {
+  "text": "HighLife on a 100 by 100 grid, starting from a random configuration.",
+  "read": [
+   "Call it HighLife (B36/S23).",
+   "Cells are dead or alive.",
+   "The grid is 100 x 100, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "An alive cell becomes dead if it has fewer than 2 or more than 3 alive neighbours.",
+   "A dead cell becomes alive if it has exactly 3 or 6 alive neighbours.",
+   "Start with 30% alive cells at random, seed 1."
+  ]
+ },
+ {
+  "text": "A cellular automaton on a 45x45 grid. Cells are dead or alive. Dead cells become alive if they have 3 or 6 live neighbours. Live cells with 2 or 3 live neighbours survive, all others die.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are dead or alive.",
+   "The grid is 45 x 45, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "A dead cell becomes alive if it has exactly 3 or 6 alive neighbours.",
+   "An alive cell becomes dead if it has fewer than 2 or more than 3 alive neighbours."
+  ]
+ },
+ {
+  "text": "The world is 100 wide and 80 high. There are four types of cells: soil, seed, flower and weed. Soil becomes seed if at least 2 neighbours are flowers. A seed becomes a flower. A flower becomes soil if more than 3 neighbours are weeds.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are soil, seed, flower or weed.",
+   "The grid is 100 x 80, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "A soil cell becomes seed if it has at least 2 flower neighbours.",
+   "A seed cell always becomes flower.",
+   "A flower cell becomes soil if it has more than 3 weed neighbours."
+  ]
+ },
+ {
+  "text": "Please simulate the Game of Life for me on a 50x50 grid.",
+  "read": [
+   "Call it Game of Life.",
+   "Cells are dead or alive.",
+   "The grid is 50 x 50, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "An alive cell becomes dead if it has fewer than 2 or more than 3 alive neighbours.",
+   "A dead cell becomes alive if it has exactly 3 alive neighbours."
+  ]
+ },
+ {
+  "text": "Brian's Brain, 80 columns and 60 rows, edges do not wrap.",
+  "read": [
+   "Call it Brian's Brain.",
+   "Cells are off, firing or dying.",
+   "The grid is 80 x 60, cells outside the grid count as off.",
+   "Neighbours are the 8 surrounding cells.",
+   "A firing cell always becomes dying.",
+   "A dying cell always becomes off.",
+   "An off cell becomes firing if it has exactly 2 firing neighbours."
+  ]
+ },
+ {
+  "text": "The grid is 30 by 30 and cells are blue or yellow. If a blue cell has more than 4 yellow neighbours, it becomes yellow. If a yellow cell has more than 4 blue neighbours, it becomes blue.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are blue or yellow.",
+   "The grid is 30 x 30, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "A blue cell becomes yellow if it has more than 4 yellow neighbours.",
+   "A yellow cell becomes blue if it has more than 4 blue neighbours."
+  ]
+ },
+ {
+  "text": "Cells have two states, black and white. Black cells become white if they have fewer than 2 black neighbours. Black cells become white if they have more than 3 black neighbours. White cells become black if they have exactly 3 black neighbours. Start with 40% black cells.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are black or white.",
+   "The grid is 40 x 30, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "A black cell becomes white if it has fewer than 2 black neighbours.",
+   "A black cell becomes white if it has more than 3 black neighbours.",
+   "A white cell becomes black if it has exactly 3 black neighbours.",
+   "Start with 60% white cells at random, seed 1."
+  ]
+ },
+ {
+  "text": "World: 60 x 40, wrapping. States: empty, tree, fire. Fire becomes empty. Tree becomes fire if at least 1 neighbour is fire. Tree becomes fire with probability 0.001. Empty becomes tree with probability 0.05.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are empty, tree or fire.",
+   "The grid is 60 x 40, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "A fire cell always becomes empty.",
+   "A tree cell becomes fire if it has at least 1 fire neighbour.",
+   "A tree cell becomes fire with probability 0.001.",
+   "An empty cell becomes tree with probability 0.05."
+  ]
+ },
+ {
+  "text": "There are 3 states called red, green and blue. Each red cell with at least 3 green neighbours becomes green. Each green cell with at least 3 blue neighbours becomes blue. Each blue cell with at least 3 red neighbours becomes red.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are red, green or blue.",
+   "The grid is 40 x 30, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "A red cell becomes green if it has at least 3 green neighbours.",
+   "A green cell becomes blue if it has at least 3 blue neighbours.",
+   "A blue cell becomes red if it has at least 3 red neighbours."
+  ]
+ },
+ {
+  "text": "Define a grid with 25 rows and 25 columns. Define the states as open and blocked. An open cell becomes blocked if at least 5 of its neighbours are blocked.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are open or blocked.",
+   "The grid is 25 x 25, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "An open cell becomes blocked if it has at least 5 blocked neighbours."
+  ]
+ },
+ {
+  "text": "Cells are positive, negative or neutral. A neutral cell becomes positive if it has more than 4 positive neighbours. A neutral cell becomes negative if it has more than 4 negative neighbours. Neighbours are the 8 cells around a cell.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are positive, negative or neutral.",
+   "The grid is 40 x 30, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "A neutral cell becomes positive if it has more than 4 positive neighbours.",
+   "A neutral cell becomes negative if it has more than 4 negative neighbours."
+  ]
+ },
+ {
+  "text": "Use a 10x10 grid with a von Neumann neighbourhood. Cells are on or off. An off cell becomes on if at least 1 neighbour is on. An on cell stays on.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are off or on.",
+   "The grid is 10 x 10, edges wrap around.",
+   "Neighbours are the 4 cells above, below, left and right.",
+   "An off cell becomes on if it has at least 1 on neighbour."
+  ]
+ },
+ {
+  "text": "Crystal growth on a 61 x 61 grid starting from one crystal in the center.",
+  "read": [
+   "Call it Crystal growth.",
+   "Cells are empty or crystal.",
+   "The grid is 61 x 61, cells outside the grid count as empty.",
+   "Neighbours are the 4 cells above, below, left and right.",
+   "An empty cell becomes crystal if it has exactly 1 crystal neighbour.",
+   "Start with one crystal cell in the centre."
+  ]
+ },
+ {
+  "text": "A cell turns alive if exactly 3 of its neighbours are alive. A cell turns dead if fewer than 2 or more than 3 of its neighbours are alive. Cells are dead or alive and the grid is 40x40.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are dead or alive.",
+   "The grid is 40 x 40, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "A dead cell becomes alive if it has exactly 3 alive neighbours.",
+   "An alive cell becomes dead if it has fewer than 2 alive neighbours or it has more than 3 alive neighbours."
+  ]
+ },
+ {
+  "text": "I need a 30x30 automaton. The possible cell types are fuel, flame and ash. Fuel becomes flame if it touches at least one flame. Flame becomes ash. Ash stays ash.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are fuel, flame or ash.",
+   "The grid is 30 x 30, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "A fuel cell becomes flame if it has at least 1 flame neighbour.",
+   "A flame cell always becomes ash."
+  ]
+ },
+ {
+  "text": "Elementary cellular automaton 90 with a width of 120.",
+  "read": [
+   "Call it Rule 90.",
+   "Cells are dead or alive.",
+   "The grid is 120 x 1, cells outside the grid count as dead.",
+   "Neighbours are the left and right cell.",
+   "Rule 90."
+  ]
+ },
+ {
+  "text": "Cells are gas, liquid or solid. Gas condenses into liquid if at least 3 neighbours are liquid. Liquid becomes solid when 4 or more neighbours are solid. Solid becomes liquid if fewer than 2 neighbours are solid.",
+  "read": [
+   "Call it Described automaton.",
+   "Cells are gas, liquid or solid.",
+   "The grid is 40 x 30, edges wrap around.",
+   "Neighbours are the 8 surrounding cells.",
+   "A gas cell becomes liquid if it has at least 3 liquid neighbours.",
+   "A liquid cell becomes solid if it has at least 4 solid neighbours.",
+   "A solid cell becomes liquid if it has fewer than 2 solid neighbours."
+  ]
+ }
+]

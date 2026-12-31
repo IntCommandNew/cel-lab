@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable
 
 from cellab.model import Issue
@@ -14,6 +15,12 @@ DEFAULT_WIDTH, DEFAULT_HEIGHT = 40, 30
 DEFAULT_NAME = "Described automaton"
 # Names that mean "nothing here": such a state is the background, wherever it is in the list.
 BACKGROUND = ("dead", "empty", "off")
+
+# A sentence nobody could read that may have been meant to name the cell types.
+_LISTING = re.compile(
+    r"^(?!.*\b(?:if|when|becomes|starts?|neighbours?)\b)"
+    r"(?=.*\b(?:states?|types?|kinds?|colours?|cells?|can be|either)\b).*(?:,| or | and )"
+)
 
 
 def _boundary(world: World, default_state: str) -> str | dict | None:
@@ -95,7 +102,11 @@ def build_definition(world: World, rules: list[dict]) -> tuple[dict | None, list
     elif world.refused:  # that is the problem to report, not the missing cell types
         return None, []
     else:
-        message = 'The cell types are missing. Say, for example, "Cells are dead or alive."'
+        example = 'for example, "Cells are dead or alive."'
+        message = f"The cell types are missing. Say, {example}"
+        if listing := next((s for s in world.rest if _LISTING.search(s.text)), None):
+            words = world.quote(listing.start, listing.end)
+            message = f'No cell types found. If "{words}" names them, write, {example}'
         return None, [Issue("error", "", message)]
 
     if world.name:

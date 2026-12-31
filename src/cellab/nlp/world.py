@@ -48,7 +48,8 @@ KNOWN = {
 # Words that can not be (part of) a state name in a list of states.
 _NOT_NAMES = (
     "the|and|or|nor|cells?|each|every|either|neither|both|not|no|in|with|of|its?|is|are|if|when|"
-    "where|which|that|there|all|any|only|by|from|to|for|neighbours?|becomes|has|have"
+    "where|which|that|there|all|any|only|by|from|to|for|neighbours?|becomes|has|have|otherwise|as|called|named|"
+    "rows?|columns?|edges?|borders?|boundary|boundaries|rules?"
 )
 _NAME = rf"(?:an? )?(?!(?:{_NOT_NAMES})\b)[a-z0-9][a-z0-9_-]*\b"
 _LONG_NAME = rf"{_NAME}(?: (?!(?:{_NOT_NAMES}|on)\b)[a-z0-9][a-z0-9_-]*\b){{0,2}}"
@@ -63,22 +64,76 @@ def _list_of(name: str) -> str:
     )
 
 
-_KIND = r"(?:(?:cell )?(?:states?|types?|kinds?)(?: of cells?)?)"
+_KIND = r"(?:(?:cell )?(?:states?|types?|kinds?|colours)(?: of cells?)?|opinions|parties|values)"
+_ALSO_CELLS = rf"{_NAME}(?: cells?)?"  # "dead cells and alive cells"
+# A sentence about the world itself, so that "with dead and alive cells" is no condition.
+_WORLD = re.compile(
+    r"(?!.*\b(?:if|when|whenever|unless|becomes|surrounded|next to|touching"
+    r"|(?<!wrap )(?<!wraps )around)\b)"
+    r".*\b(?:grid|world|board|map|matrix|lattice|universe|torus|forest|field|automaton|row)\b"
+)
+
+
+@dataclass(frozen=True)
+class _InWorld:
+    """A pattern that only counts in a sentence about the world."""
+
+    pattern: re.Pattern
+
+    def search(self, text: str) -> re.Match | None:
+        return next(iter(self.finditer(text)), None)
+
+    def finditer(self, text: str) -> list[re.Match]:
+        if not _WORLD.match(text):
+            return []
+        # "a grid with torus and wrap" is about the grid
+        about_world = _FILLER | _WORLD_WORDS
+        return [
+            match
+            for match in self.pattern.finditer(text)
+            if not about_world.intersection(re.findall(r"[a-z]+", match["names"])) - _IN_NAMES
+        ]
+
+
 _CLAUSE = r"(?:^|(?<=, )|(?<=: )|(?<=\band )|(?<=\bwhere ))"  # where a clause can start
 STATES = tuple(
     re.compile(p)
     for p in (
         # "there are three cell types: ...", "states: ...", "the states are ..."
-        rf"\b(?:(?:there are|cells (?:can )?have|with) )?(?:(?P<count>{N}) )?(?:possible )?{_KIND}"
-        rf"(?: are)?:? {_list_of(_LONG_NAME)}",
+        r"\b(?:(?:there are|cells (?:can )?(?:have|take)(?: the)?|with|has one of(?: the)?"
+        r"|(?:(?:can|may) be )?in(?: one of)?(?: the)?) )?"
+        rf"(?:(?P<count>{N}) )?(?:possible |different )*{_KIND}"
+        rf"(?: are| as|,? called|,? named)?[:,]?"
+        rf" {_list_of(_LONG_NAME)}",
+        # "dead and alive are the states"
+        rf"^{_list_of(_NAME)} are (?:the|all) (?:the )?(?:(?P<count>{N}) )?(?:possible )?{_KIND}$",
+        # "cells: dead, alive"
+        rf"(?:^|(?<=, ))cells ?: ?{_list_of(_NAME)}$",
+        # "there are dead cells and alive cells"
+        rf"^there are {_list_of(_ALSO_CELLS)}(?=$|,? (?:on|in) )",
         # "cells can be dead or alive", "each cell holds opinion a or b"
-        rf"{_CLAUSE}(?:(?:an?|each|every|the|all) )?(?:cells?|(?<=each )one|(?<=every )one|each)"
+        rf"{_CLAUSE}(?:(?:an?|each|every|the|all) )?(?:cells?|(?<=each )one|(?<=every )one"
+        r"|each(?: of (?:which|them))?)"
         r"(?: always)? (?:can be|may be|must be|is|are|(?:holds?|has|have) (?:the )?"
         rf"(?:state|opinion|colour|value))(?: always)?(?: either)? {_list_of(_NAME)}",
         # "a row of 81 cells, each dead or alive"
         rf"{_CLAUSE}each (?:either )?{_list_of(_NAME)}",
         # "a torus of susceptible, infected and recovered cells"
         rf"\bof {_list_of(_NAME)} cells\b",
+    )
+) + tuple(
+    _InWorld(re.compile(p))
+    for p in (
+        # "a 20x20 grid with dead and alive cells", "a world with grass, sheep and dirt"
+        rf"\b(?:with|has|contains|containing) (?:only )?{_list_of(_ALSO_CELLS)}"
+        r"(?=$|,? (?:on|in) |,? (?:and |where )?(?:the |its )?(?:edges|borders) )",
+        # "a grid of cells that are dead or alive"
+        rf"(?<=\bcells )(?:that|which) (?:are|can be)(?: either)? {_list_of(_NAME)}$",
+        # "the cells are arranged in a 15 x 15 grid and can be red or blue"
+        rf"\band (?:can|may) be(?: either)? {_list_of(_NAME)}$",
+        # "20x20 grid, on and off cells", "rock, paper and scissors live on a 50x50 grid"
+        rf"^{_list_of(_NAME)}(?= on an? )",  # "lava and rock on a 30x30 grid"
+        rf"(?:^|(?<=, )){_list_of(_NAME)} (?:cells(?=$| on )|(?:live|exist)(?= (?:on|in) ))",
     )
 )
 
@@ -99,9 +154,35 @@ _FILLER_WORDS = """
     every all cell cells cell's grid world board map matrix lattice row universe forest there use
     uses using look looks see sees consider considers neighbour neighbours neighbourhood count
     counts as only just automaton automata cellular elementary simulate run model size by both
-    edge edges end ends border borders boundary following called named vote votes
+    edge edges end ends border borders boundary following follows called named vote votes epidemic
+    my our arranged measures consists simulation me
+    for
 """
+# How a sentence can begin without saying anything about the automaton.
+_REQUEST = re.compile(
+    r"^(?:please )?(?:"
+    r"(?:(?:i|we) (?:want|need|have|would like)(?: to (?:have|use|see))?|i'd like(?: to have)?"
+    r"|take|imagine|define"
+    r"|(?:(?:(?:i|we) (?:want|would like)|i'd like) to |let's |let us )?"
+    r"(?:create|make|build|generate|set up|simulate|model))"
+    r"(?: me)?(?: (?:this|it))?"
+    r"|(?:it|this|the (?:game|simulation)) (?:is played|takes place|happens|runs)"
+    r"|(?:here|this) is"
+    r"|(?:an?|the) (?:disease|virus|infection|epidemic) spreads"
+    r"|(?:the|this|my|our) (?:automaton|simulation|game) (?:lives|is|runs|happens)"
+    r"|in (?:this|my|our|the) (?:automaton|world|model|simulation|game),?)\b"
+)
+# "a grid of square cells", "use the rules of Conway's Game of Life"
+_IDLE = re.compile(r"\bsquare(?= cells?\b)|\bthe rules? of(?= \|)")
+_COUNT = re.compile(rf"\bwith (?P<n>{N}) (?:possible )?(?:states|opinions|colours|parties)\b")
+_ONE_ROW = re.compile(r"\b(?:one|1)[- ]?d(?:imensional)?\b")
+_SHARE_OF_CELLS = re.compile(r"\b(?:with|where) \d+(?:\.\d+)? ?(?:%|percent)")
 _FILLER = frozenset(_FILLER_WORDS.split())
+_WORLD_WORDS = frozenset(
+    ["torus", "toroidal", "wrap", "wraps", "wrapping", "periodic", "fixed", "moore", "neumann"]
+    + ["radius", "threshold", "walls"]
+)
+_IN_NAMES = {"a", "an", "and", "cell", "cells"}  # words a list of names can have
 _HEADINGS = {"rules", "the rules", "the rules are", "rules are", "transition rules"}
 # Giving the automaton a name; what it is called keeps the user's capitals.
 _NAMING = re.compile(
@@ -238,8 +319,14 @@ def _von_neumann(count: str | None) -> Facts | str:
     return f"There are 4 orthogonal neighbours, not {size}"
 
 
-def _phrases(words: dict[str, str]) -> list[_Phrase]:
-    """The phrases to look for, in order; `words` are the ways to name a state."""
+def _row_width(match: re.Match) -> Facts | str:
+    count = read_number(match["n"])
+    return neighbourhood_of(count) if "neighbour" in match.string else {"width": count}
+
+
+def _phrases(words: dict[str, str], one_row: bool = False) -> list[_Phrase]:
+    """The phrases to look for, in order; `words` are the ways to name a state. In a world of
+    one row "with 200 cells" is its width."""
 
     def add(kind: str, pattern: str, read) -> None:
         reader = read if callable(read) else lambda match, facts=read: facts
@@ -269,8 +356,9 @@ def _phrases(words: dict[str, str]) -> list[_Phrase]:
         found.append(_Phrase("states", pattern, lambda match: {}))  # read beforehand
 
     wrap = r"wrap(?:s|ping)?(?: around)?"
-    add("edges", rf"\b(?:does not|do not|not|without|never) {wrap}\b", {"wrap": False})
+    add("edges", rf"\b(?:does not|do not|not|without|never|no) {wrap}\b", {"wrap": False})
     add("edges", rf"\b(?:{wrap}|torus|toroidal|periodic)\b", {"wrap": True})
+    add("edges", r"\b(?:edges|borders|sides) (?:are )?(?:connected|joined)\b", {"wrap": True})
 
     add(
         "size",
@@ -288,6 +376,11 @@ def _phrases(words: dict[str, str]) -> list[_Phrase]:
             rf"(?P<n>{N})(?: cells)? (?:{after})\b|\b{name}(?: of| is|:)? (?P<m>{N})",
             lambda m, name=name: {name: read_number(m["n"] or m["m"])},
         )
+    if one_row:
+        around = r"around|surrounding|touching|next|nearby|on"
+        add("size", rf"(?<=with )(?P<n>{N}) cells\b(?! (?:{around})\b)", _row_width)
+        add("size", rf"(?<=on )(?P<n>{N}) cells\b(?! (?:{around})\b)", _row_width)
+        add("size", rf"(?<=of )(?P<n>{N}) cells\b(?! (?:{around})\b)", _row_width)
     add("size", r"\b(?:one|1)[- ]?d(?:imensional)?\b", {"height": 1})
     add("size", r"\b(?:two|2)[- ]?d(?:imensional)?\b", {})
 
@@ -334,7 +427,7 @@ def _phrases(words: dict[str, str]) -> list[_Phrase]:
 
 
 def _split_names(text: str) -> list[str]:
-    names = [n.strip() for n in re.split(_COMMA, text)]
+    names = [re.sub(r" cells?$", "", n.strip()) for n in re.split(_COMMA, text)]
     return [re.sub(r"^an? (?=\S)", "", n) for n in names if n]
 
 
@@ -362,7 +455,8 @@ class _Reader:
         if START_CUE.match(sentence.text):
             return  # "start with a mix of trees and fire" declares nothing
         for pattern in STATES:
-            match = pattern.search(sentence.text)
+            # "forest fire with regrowth and lightning" names an automaton, not cell types
+            match = pattern.search(left if isinstance(pattern, _InWorld) else sentence.text)
             if match is None:
                 continue
             names = _split_names(match["names"])
@@ -403,6 +497,12 @@ class _Reader:
     def finish_declarations(self) -> None:
         """A cyclic automaton without a number has the states that are declared."""
         world = self.world
+        if world.known and world.states and not world.shorthand:
+            # "empty cells, trees and fires" are the states of the forest fire
+            own = state_words([s["name"] for s in known_definition(world.known)["states"]])
+            names = [own.get(name) for name in world.states]
+            if None not in names and len(set(names)) == len(names) == len(set(own.values())):
+                world.states = names
         if not world.cyclic or world.known or world.refused:
             return
         if world.states:
@@ -418,7 +518,10 @@ class _Reader:
     def read(self, sentence: Sentence, phrases: Iterable[_Phrase]) -> None:
         left = sentence.text
         about_start: list = []
+        left = _REQUEST.sub(lambda m: "|" * len(m[0]), left)
         cue = START_CUE.search(left) or self.start.names.search(left)
+        # "Game of Life on a 64x64 grid with 30% alive cells"
+        cue = cue or (_WORLD.match(left) and _SHARE_OF_CELLS.search(left))
         if cue or self.after_start:
             masked, about_start = self.start.scan(left)
             only_rest = all(f.kind == "rest" for f in about_start)
@@ -433,7 +536,16 @@ class _Reader:
                 found.append((phrase, match))
                 start, end = match.span()
                 left = left[:start] + "|" * (end - start) + left[end:]
+        left = _IDLE.sub("", left)
+        states = len(self.world.state_names) if self.world.known else 0
+        if (count := _COUNT.search(left)) and read_number(count["n"]) == states:
+            left = left.replace(count[0], "")  # "voter model with two opinions"
         words = re.findall(r"[^\s|,:()\"-]+", left)
+        sizes = [m for phrase, m in found if phrase.kind == "size" and "w" in m.groupdict()]
+        if any(
+            m.groupdict().get("h") and read_number(m["w"]) == read_number(m["h"]) for m in sizes
+        ):
+            words = [w for w in words if w != "square"]  # "a square grid of 32 x 32"
         is_start = bool(about_start or sentence.rows)
         filler = _FILLER | START_FILLER if is_start else _FILLER
         understood = (found or is_start) and all(w in filler for w in words)
@@ -469,7 +581,12 @@ def read_world(text: str, found: list[Sentence]) -> World:
         reader.declarations(sentence)
     reader.finish_declarations()
     words = state_words(reader.world.state_names)
-    phrases = _phrases(words)
+    family = known_family(reader.world.known) if reader.world.known else None
+    one_row = family is not None and family.kind == "elementary"
+    if one_row and reader.world.states is None:  # as such rules are usually written
+        words |= {"0": "dead", "white": "dead", "1": "alive", "black": "alive"}
+    one_row = one_row or any(_ONE_ROW.search(sentence.text) for sentence in found)
+    phrases = _phrases(words, one_row)
     reader.start = StartReader(words)
     for sentence in found:
         reader.read(sentence, phrases)
@@ -479,7 +596,6 @@ def read_world(text: str, found: list[Sentence]) -> World:
             f'"{world.said["outside"]}" contradicts "{world.said["wrap"]}": a grid that wraps '
             "has no outside."
         )
-    family = known_family(world.known) if world.known else None
     is_cyclic = family is not None and family.kind == "cyclic"
     if world.threshold is not None and not world.refused and not is_cyclic:
         world.problem(f'"{world.said["threshold"]}": only cyclic automata have a threshold.')

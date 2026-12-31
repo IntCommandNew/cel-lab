@@ -62,6 +62,13 @@ def _plural(word: str) -> str:
     return word + ("es" if re.search(r"(?:s|x|ch|sh)$", word) else "s")
 
 
+def _singular(word: str) -> set[str]:
+    """What a state declared in the plural is called alone: "tree" for "trees"."""
+    if len(word) <= 3 or not re.search(r"[^aius]s$", word):
+        return set()
+    return {word[:-1], word[:-3] + "y"} if re.search(r"[^aeiou]ies$", word) else {word[:-1]}
+
+
 def state_words(names: list[str] | tuple[str, ...]) -> dict[str, str]:
     """Every word that means a declared state -> the state's name.
 
@@ -70,10 +77,15 @@ def state_words(names: list[str] | tuple[str, ...]) -> dict[str, str]:
     """
     candidates: dict[str, set[str]] = {}
     for name in names:
-        words = {name, *(w for group in STATE_SYNONYMS if name in group for w in group)}
+        words = {name, *_singular(name)}
+        words |= {w for group in STATE_SYNONYMS if words.intersection(group) for w in group}
         if len(name) > 1:  # not for one-letter states: "as" is not the plural of "a"
             words.add(_plural(name))
         for word in words:
             candidates.setdefault(word, set()).add(name)
+    # A burning tree is a fire cell, not a tree.
+    if len(fires := candidates.get("burning", set())) == 1 and "tree" in candidates:
+        for word in ("burning tree", "burning trees", "tree on fire", "trees on fire"):
+            candidates.setdefault(word, set()).update(fires)
     found = {word: next(iter(of)) for word, of in candidates.items() if len(of) == 1}
     return found | {name: name for name in names}
