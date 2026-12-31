@@ -397,7 +397,9 @@ Streamlit's own.
   examples to start from.
 - **Questions** (on the slip's copy): the usual message tag, one per question, and right under it the
   answers as plain keys in a row that wraps. No answer is highlighted: the slip does not suggest
-  which one is meant. *Undo the last answer* looks and stands like *Bring back my text*.
+  which one is meant. Leaving a sentence out is always the last key and looks like the others; what
+  may be lost is said in the message, not by a colour. *Undo the last answer* looks and stands like
+  *Bring back my text*.
 - **Marks on the text** (*Your text* on the slip): each kind has a pale tint and its own underline,
   so colour is never the only cue: automaton and name white with a double ink line, cell types pink
   `#F8DEE8` solid, world green `#D9EBDD` dotted, rule violet `#DAD8EF` thin, condition amber
