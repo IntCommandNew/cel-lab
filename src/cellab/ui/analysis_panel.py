@@ -39,7 +39,7 @@ from cellab.ui.answer_view import (
     timeline_svg,
 )
 from cellab.ui.components import empty_bench, plain, showing
-from cellab.ui.run_logic import png_data_uri, render
+from cellab.ui.run_logic import example_pattern, png_data_uri, render
 from cellab.ui.run_panel import (
     keep,
     show_world_tab,
@@ -220,12 +220,12 @@ def _pattern_inputs(run: Run) -> dict:
     text = st.text_area(
         "Pattern",
         height=110,
-        placeholder=". # .\n. . #\n# # #",
+        placeholder=example_pattern(run.automaton),
         help="One row per line, one symbol per cell; spaces are optional. A pattern as big "
         "as the world is compared with the whole world.",
         **keep("q_pattern", ""),
     )
-    st.caption(f"Symbols: {symbols}, and ? for any state.")
+    st.caption(plain(f"Symbols: {symbols}, and ? for any state."))
     turned = st.checkbox("Also look for it rotated or reflected", **keep("q_turn", False))
     return {"text": text, "transforms": turned}
 

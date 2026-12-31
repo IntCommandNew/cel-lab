@@ -17,6 +17,7 @@ from cellab.engine import (
     world_from_text,
     world_to_text,
 )
+from cellab.presets import load_preset
 
 BLOCK = "##\n##"
 BLINKER = "###"
@@ -205,3 +206,31 @@ def test_bad_patterns_are_refused(life):
 def test_parse_pattern_wildcard_is_optional(life):
     assert parse_pattern(life, "#?", wildcard="?").tolist() == [[1, WILDCARD]]
     assert parse_pattern(life, "#.").dtype == np.uint8
+
+
+def wide_world():
+    life = load_preset("game-of-life").automaton
+    life = replace(life, grid=replace(life.grid, width=9, height=4))
+    return simulate(life, world_from_text(life, "." * 9 + "\n..#####..\n" + "." * 9), 0)
+
+
+def test_a_pattern_that_only_fits_when_turned_is_searched():
+    run, tall = wide_world(), "\n".join("#" * 5)
+    with pytest.raises(AnalysisError, match="1 x 5 cells but the world is only 9 x 4"):
+        find_pattern(run, tall)
+    assert find_pattern(run, tall, transforms=True).value["found"]
+    with pytest.raises(AnalysisError, match="the world is only"):
+        find_pattern(run, "\n".join("#" * 10), transforms=True)
+
+
+def test_the_whole_world_is_found_in_a_generation_that_was_not_stored():
+    """With random rules it cannot be computed again, but its hash was recorded."""
+    noisy = load_preset("forest-fire-lightning").automaton
+    noisy = replace(noisy, grid=replace(noisy.grid, width=8, height=6))
+    world = random_world(noisy, {"tree": 0.5, "fire": 0.1}, seed=2)
+    every = simulate(noisy, world, 9, RunSettings("all", seed=4))
+    last = simulate(noisy, world, 9, RunSettings("final", seed=4))
+    text = world_to_text(noisy, every.stored[4])
+    first = next(g for g in range(10) if np.array_equal(every.stored[g], every.stored[4]))
+    assert find_pattern(every, text).generation == first
+    assert find_pattern(last, text).generation == first

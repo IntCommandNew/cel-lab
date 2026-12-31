@@ -4033,3 +4033,28 @@ i checked and merged it, check main. you can go with your suggestion for the par
 - **Result:** Checked `main` after PR #73 (all fine). Built `fix/parser-known-rules`: extra rules are
   added to a known automaton's (`nlp/combine.py`), "born with 3 ... and survives with 2 or 3", names no
   longer swallow settings, "without" is no typo of "with". Tests, guide and design notes updated.
+
+### 2026-12-31 18:01 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+i checked and merged it, check main and send me the plan for the interface branch
+````
+
+- **Result:** Checked `main` after PR #74: all tests and checks pass. Created `fix/interface` and
+  sent its plan; nothing built yet. Open: whether to ship the fonts with the app.
+
+### 2026-12-31 18:03 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+the plan's ok to build. fonts-wise, don't include them
+````
+
+- **Result:** Built the 15 points on `fix/interface`: *Play* on large worlds, *Continue* for opened
+  runs, errors in step 1, title strip on narrow screens, contrast, focus, headings, uploads, pattern
+  search, `pandas` dependency. Tests and both design documents updated. Fonts still load from Google.
