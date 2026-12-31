@@ -1,10 +1,11 @@
+import sys
 from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
 import pytest
 
-from cellab.engine import WorldError, simulate
+from cellab.engine import RunSettings, WorldError, centre_cell, simulate, step
 from cellab.model import load_definition
 from cellab.presets import load_preset
 from cellab.ui.run_logic import (
@@ -349,3 +350,15 @@ def test_match_runs_by_words_and_automata():
     assert folders(match_runs(runs, "2026-11")) == ["c"]  # the ISO date works too
     assert folders(match_runs(runs, "", ["Rule 30"])) == ["b"]
     assert folders(match_runs(runs, "life", ["Rule 30"])) == []
+
+
+def test_space_time_computes_each_generation_once(monkeypatch):
+    rule = load_preset("rule-30").automaton
+    run = simulate(rule, centre_cell(rule, "alive"), 60, RunSettings("final"))
+    whole = simulate(rule, centre_cell(rule, "alive"), 60)
+    steps = []
+    monkeypatch.setattr(
+        sys.modules["cellab.analysis.walk"], "step", lambda *a: steps.append(1) or step(*a)
+    )
+    np.testing.assert_array_equal(space_time(run, 60), space_time(whole, 60))
+    assert len(steps) < 60

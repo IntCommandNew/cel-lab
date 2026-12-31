@@ -86,10 +86,12 @@ class Run:
     def advance(self, generations: int) -> Run:
         """Compute `generations` more generations (in place); returns the run itself."""
         check_generations(generations)
+        last = self.last_generation
+        kept = len(self.stored) + _kept(self.settings, last, generations)
+        _check_stored(kept, self.automaton, "Run it again and keep")
         start = time.perf_counter()
         a = self.automaton
         grid = self.current
-        last = self.last_generation
         n_states = len(a.states)
         for g in range(last + 1, last + generations + 1):
             grid = step(a, grid, self.rng)
@@ -146,17 +148,24 @@ def check_settings(settings: RunSettings, automaton: Automaton, generations: int
     if settings.history == "every" and (not isinstance(settings.every, int) or settings.every < 1):
         raise SimulationError("Keep every k-th generation: k must be a whole number, 1 or more.")
     check_generations(generations)
+    _check_stored(1 + _kept(settings, 0, generations), automaton, "Keep")
+
+
+def _kept(settings: RunSettings, last: int, generations: int) -> int:
+    """How many grids are stored for the generations after `last`, the latest one included."""
     if settings.history == "final":
-        kept = 2
-    elif settings.history == "every":
-        kept = generations // settings.every + 2
-    else:
-        kept = generations + 1
+        return 1
+    if settings.history == "every":
+        return (last + generations) // settings.every - last // settings.every + 1
+    return generations
+
+
+def _check_stored(kept: int, automaton: Automaton, advice: str) -> None:
     cells = automaton.grid.width * automaton.grid.height
     if kept * cells > MAX_STORED_BYTES:
         raise SimulationError(
             f"Storing {kept:,} generations of {cells:,} cells needs about "
-            f"{kept * cells / 2**20:,.0f} MB. Keep every k-th generation or only the final one."
+            f"{kept * cells / 2**20:,.0f} MB. {advice} every k-th generation or only the final one."
         )
 
 

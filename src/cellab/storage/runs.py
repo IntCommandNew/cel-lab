@@ -26,7 +26,7 @@ from pathlib import Path
 import numpy as np
 
 from cellab.analysis.answer import QUESTIONS, STATUSES, Answer
-from cellab.engine.simulate import Run, RunSettings
+from cellab.engine.simulate import Run, RunSettings, check_settings
 from cellab.engine.world import WorldError, check_world
 from cellab.model import automaton_to_dict, validate
 
@@ -35,6 +35,9 @@ DEFAULT_ROOT = Path("data") / "runs"
 DEFINITION = "definition.json"
 EXPERIMENT = "experiment.json"
 HISTORY = "history.npz"
+FILES = (DEFINITION, EXPERIMENT, HISTORY)
+PART = "part-"  # files being written; they get their real names when all are complete
+MAX_SLUG = 60
 
 
 class StorageError(Exception):
@@ -42,7 +45,8 @@ class StorageError(Exception):
 
 
 def _slug(name: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") or "run"
+    """The name as part of a folder's name; short, as Windows limits the length of a path."""
+    return re.sub(r"[^a-z0-9]+", "-", name.lower())[:MAX_SLUG].strip("-") or "run"
 
 
 def new_run_folder(name: str, root: str | Path = DEFAULT_ROOT) -> Path:
@@ -57,9 +61,9 @@ def new_run_folder(name: str, root: str | Path = DEFAULT_ROOT) -> Path:
 
 
 def save_run(run: Run, folder: str | Path | None = None, root: str | Path = DEFAULT_ROOT) -> Path:
-    """Write the run to `folder` (created or overwritten) or to a new folder under `root`."""
+    """Write the run to `folder` (created or overwritten) or to a new folder under `root`. The
+    files already there are replaced only once the new ones are complete."""
     folder = Path(folder) if folder else new_run_folder(run.automaton.name, root)
-    folder.mkdir(parents=True, exist_ok=True)
     generations = run.stored_generations
     experiment = {
         "format_version": FORMAT_VERSION,
@@ -77,18 +81,31 @@ def save_run(run: Run, folder: str | Path | None = None, root: str | Path = DEFA
         "rng_state": None if run.rng is None else run.rng.bit_generator.state,
         "analyses": [a.to_dict() for a in run.analyses],
     }
-    (folder / DEFINITION).write_text(
-        json.dumps(automaton_to_dict(run.automaton), indent=2) + "\n", encoding="utf-8"
-    )
-    (folder / EXPERIMENT).write_text(json.dumps(experiment, indent=2) + "\n", encoding="utf-8")
-    np.savez_compressed(
-        folder / HISTORY,
-        generations=np.array(generations, dtype=np.int64),
-        grids=np.stack([run.stored[g] for g in generations]),
-        current=run.current,
-        hashes=np.array(run.hashes),
-        populations=run.population_table(),
-    )
+    is_new = not folder.exists()
+    folder.mkdir(parents=True, exist_ok=True)
+    try:
+        (folder / (PART + DEFINITION)).write_text(
+            json.dumps(automaton_to_dict(run.automaton), indent=2) + "\n", encoding="utf-8"
+        )
+        (folder / (PART + EXPERIMENT)).write_text(
+            json.dumps(experiment, indent=2) + "\n", encoding="utf-8"
+        )
+        np.savez_compressed(
+            folder / (PART + HISTORY),
+            generations=np.array(generations, dtype=np.int64),
+            grids=np.stack([run.stored[g] for g in generations]),
+            current=run.current,
+            hashes=np.array(run.hashes),
+            populations=run.population_table(),
+        )
+        for name in FILES:
+            (folder / (PART + name)).replace(folder / name)
+    except BaseException:
+        for name in FILES:
+            (folder / (PART + name)).unlink(missing_ok=True)
+        if is_new and not any(folder.iterdir()):
+            folder.rmdir()
+        raise
     run.meta["folder"] = str(folder)
     run.meta.setdefault("created", experiment["created"])
     return folder
@@ -125,7 +142,17 @@ def _load_analyses(folder: Path, entries: object) -> list[Answer]:
 
 
 def load_run(folder: str | Path) -> Run:
+    """The saved run; StorageError when anything in its folder is missing or damaged."""
     folder = Path(folder)
+    try:
+        return _load_run(folder)
+    except StorageError:
+        raise
+    except Exception as exc:  # a damaged file can fail in any way: zip, zlib, wrong types...
+        raise StorageError(f"{folder.name} is damaged and cannot be read ({exc!r}).") from exc
+
+
+def _load_run(folder: Path) -> Run:
     if not folder.is_dir():
         raise StorageError(f"There is no run folder at {folder}.")
     result = validate(_read_json(folder / DEFINITION))
@@ -152,7 +179,13 @@ def load_run(folder: str | Path) -> Run:
         raise StorageError(f"{folder / HISTORY} is damaged: {exc}") from exc
 
     last = experiment["last_generation"]
-    if len(hashes) != last + 1 or len(populations) != last + 1 or generations[-1] != last:
+    counts = (last + 1, len(automaton.states))
+    if (
+        len(hashes) != last + 1
+        or np.shape(populations) != counts
+        or len(grids) != len(generations)
+        or (generations[0], generations[-1]) != (0, last)
+    ):
         raise StorageError(f"{folder.name} is inconsistent: its files disagree on the generations.")
     try:
         check_world(automaton, current)
@@ -163,13 +196,15 @@ def load_run(folder: str | Path) -> Run:
 
     analyses = _load_analyses(folder, experiment.get("analyses"))
     s = experiment["settings"]
+    settings = RunSettings(s["history"], s["every"], s["seed"])
+    check_settings(settings, automaton, 0)
     rng = None
     if experiment.get("rng_state") is not None:
         rng = np.random.default_rng()
         rng.bit_generator.state = experiment["rng_state"]
     return Run(
         automaton=automaton,
-        settings=RunSettings(s["history"], s["every"], s["seed"]),
+        settings=settings,
         world_source=experiment.get("world_source", {}),
         stored={g: grids[i] for i, g in enumerate(generations)},
         hashes=hashes,
@@ -210,7 +245,7 @@ def list_runs(root: str | Path = DEFAULT_ROOT) -> list[RunInfo]:
                     created=str(experiment.get("created", "")),
                 )
             )
-        except (OSError, ValueError, KeyError, TypeError):
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError):
             continue
     return sorted(runs, key=lambda r: (r.created, r.folder.name), reverse=True)
 
@@ -224,7 +259,7 @@ def delete_run(folder: str | Path) -> None:
     names = {p.name for p in folder.iterdir()}
     if not {DEFINITION, EXPERIMENT} <= names:
         raise StorageError(f"{folder} does not look like a saved run, so it was not deleted.")
-    if extra := sorted(names - {DEFINITION, EXPERIMENT, HISTORY}):
+    if extra := sorted(names - {*FILES, *(PART + name for name in FILES)}):
         raise StorageError(
             f"{folder} also holds {', '.join(extra)}, so it was not deleted. Remove it by hand "
             "if you are sure."

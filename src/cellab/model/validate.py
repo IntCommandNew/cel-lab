@@ -521,19 +521,22 @@ def validate(data: object) -> ValidationResult:
 
 
 def validate_json(text: str) -> ValidationResult:
+    def refused(message: str) -> ValidationResult:
+        return ValidationResult(None, [Issue("error", "", message)])
+
     try:
         data = json.loads(text)
+        json.dumps(data, ensure_ascii=False).encode()  # fails on half a character (surrogate)
     except json.JSONDecodeError as exc:
-        return ValidationResult(
-            None,
-            [
-                Issue(
-                    "error",
-                    "",
-                    f"This is not valid JSON (line {exc.lineno}, column {exc.colno}): {exc.msg}.",
-                )
-            ],
+        return refused(
+            f"This is not valid JSON (line {exc.lineno}, column {exc.colno}): {exc.msg}."
         )
+    except RecursionError:
+        return refused("This JSON has too many brackets inside each other to be a definition.")
+    except UnicodeEncodeError:
+        return refused("This JSON has a \\u code that stands for no character.")
+    except ValueError:  # Python reads whole numbers of at most 4300 digits
+        return refused("This JSON has a number with too many digits.")
     return validate(data)
 
 

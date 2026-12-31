@@ -912,6 +912,8 @@ def test_initial_world_shows_the_mix_and_a_new_seed(app):
     app.radio(key="preset_id").set_value("forest-fire").run()
     app.number_input(key="w_p_fire").set_value(0.6).run()  # 55% trees + 60% fire
     assert not [h for h in app.get("html") if 'class="cl-mix"' in h.value], "no strip over 100%"
+    assert not app.exception
+    assert any("more than 1" in e.value or "100" in e.value for e in app.error)
 
 
 def test_text_world_lists_its_symbols_as_stain_chips(app):
@@ -1464,3 +1466,27 @@ def test_a_text_too_long_for_the_field_is_not_written(app, monkeypatch):
     use_json(app, json.dumps(data | {"name": "Not cached yet"}))
     edit = button(app, "Edit in English")
     assert edit.disabled and "longer than 50 characters" in edit.help
+
+
+def test_a_damaged_run_is_marked_and_the_others_still_open(app, tmp_path, monkeypatch):
+    from cellab.engine import centre_cell, simulate
+    from cellab.presets import load_preset
+    from cellab.storage import save_run
+
+    monkeypatch.setenv("CELLAB_RUNS_DIR", str(tmp_path))
+    life = load_preset("game-of-life").automaton
+    good, bad = (
+        save_run(simulate(life, centre_cell(life, "alive"), n), root=tmp_path) for n in (2, 3)
+    )
+    history = bad / "history.npz"
+    history.write_bytes(history.read_bytes()[:400])
+    open_saved_runs(app)
+    assert not app.exception
+    labels = app.radio(key="open_choice").options
+    assert [("Damaged" in label, "3 gen" in label) for label in labels] in (
+        [(True, True), (False, False)],
+        [(False, False), (True, True)],
+    )
+    app.radio(key="open_choice").set_value(str(bad)).run()
+    button(app, "Open run").click().run()
+    assert not app.exception and any("damaged" in e.value for e in app.error)

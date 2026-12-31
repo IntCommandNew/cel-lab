@@ -1,3 +1,4 @@
+import sys
 from dataclasses import replace
 
 import numpy as np
@@ -165,3 +166,21 @@ def test_storing_too_much_is_refused_with_advice():
 def test_world_must_match_the_automaton(life):
     with pytest.raises(ValueError, match="needs 12 x 10"):
         simulate(life, np.zeros((3, 3), np.uint8), 1)
+
+
+@pytest.mark.parametrize(
+    "settings,fits",
+    [(RunSettings("all"), 3), (RunSettings("every", 5), 15), (RunSettings("final"), 99)],
+)
+def test_continuing_respects_the_storage_limit(monkeypatch, settings, fits):
+    automaton = load_preset("game-of-life").automaton
+    cells = automaton.grid.width * automaton.grid.height
+    world = random_world(automaton, {"alive": 0.3}, seed=1)
+    run = simulate(automaton, world, 4, settings)
+    monkeypatch.setattr(sys.modules["cellab.engine.simulate"], "MAX_STORED_BYTES", 8 * cells)
+    run.advance(fits)
+    if settings.history != "final":
+        last = run.last_generation
+        with pytest.raises(SimulationError, match="Run it again and keep every k-th"):
+            run.advance(30)
+        assert run.last_generation == last, "nothing was computed"

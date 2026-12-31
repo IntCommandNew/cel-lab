@@ -210,13 +210,43 @@ def test_definitions_the_form_cannot_show(rule, reason):
 # --- renaming states ------------------------------------------------------------------------
 
 
-def test_renamed_states_are_detected_by_row():
-    from cellab.ui.builder import renamed_states
+def edits(*tables):
+    """The renames found while the states table goes through these stages; each is the names of
+    the loaded rows (None when deleted) and of the added ones."""
+    from cellab.ui.builder import rename_states, state_rows
 
-    before = [{"name": "off"}, {"name": "firing"}, {"name": "dying"}]
-    after = {0: {"name": "off"}, 2: {"name": "decay"}, 5: {"name": "new"}}  # row 1 deleted
-    assert renamed_states(before, after) == {"dying": "decay"}
-    assert renamed_states(before, {1: {"name": ""}}) == {}  # cleared, not renamed
+    loaded = len(tables[0][0])
+    known, found = {}, []
+    for base, added in tables:
+        rows = [{"name": name} for name in base if name is not None]
+        rows += [{"name": name} for name in added]
+        deleted = [i for i, name in enumerate(base) if name is None]
+        renames, known = rename_states(known, state_rows(rows, loaded, deleted))
+        found.append(renames)
+    return found[1:]
+
+
+def test_renamed_states_are_detected_by_row():
+    start = (["off", "firing", "dying"], [])
+    assert edits(start, (["off", "firing", "decay"], [])) == [{"dying": "decay"}]
+    assert edits(start, (["off", None, "dying"], ["new"])) == [{}]
+    assert edits(start, (["off", "firing", None], ["new"])) == [{}], "deleted and added"
+
+
+def test_added_states_can_be_renamed_and_deleted():
+    start = (["dead"], [])
+    assert edits(start, (["dead"], ["x"]), (["dead"], ["y"])) == [{}, {"x": "y"}]
+    assert edits(start, (["dead"], ["x", "y"]), (["dead"], ["y"])) == [{}, {}]
+
+
+def test_a_name_used_twice_for_a_moment_merges_nothing():
+    start, twice = (["dead", "alive"], []), (["dead", "dead"], [])
+    assert edits(start, twice, start) == [{}, {}]
+    assert edits(start, twice, (["dead", "live"], [])) == [{}, {"alive": "live"}]
+    assert edits(start, (["dead", None], []), (["dead", None], ["alive"])) == [{}, {}]
+    assert edits(start, (["dead", ""], []), (["dead", "live"], [])) == [{}, {"alive": "live"}]
+    swapped = (["alive", "dead"], [])
+    assert edits(start, twice, swapped) == [{}, {"dead": "alive", "alive": "dead"}]
 
 
 def test_renames_reach_rules_default_and_boundary():
@@ -267,3 +297,37 @@ def test_suggested_world_that_no_longer_fits_is_dropped():
     data, _ = definition_from_form(form)
     assert "initial_world" not in data  # the app's generic default is used instead
     assert "initial_world" not in definition_from_form(blank_form())[0]
+
+
+def test_left_and_right_neighbours_with_ordinary_rules_are_not_a_rule_number():
+    data = preset_data("rule-30")
+    data["rules"] = [{"from": "off", "to": "on", "when": {"count": "on", "eq": 1}}]
+    names = [state["name"] for state in data["states"]]
+    data["rules"][0] |= {"from": names[0], "to": names[1], "when": {"count": names[1], "eq": 1}}
+    assert validate(data).ok
+    form, why = form_from_definition(data)
+    assert form is None and "rule number" in why
+
+
+@pytest.mark.parametrize(
+    "comparison,text,numbers",
+    [
+        ("one of", "2-4", [2, 3, 4]),
+        ("none of", "0, 2 - 4 and 6", [0, 2, 3, 4, 6]),
+        ("one of", "2 or 3", [2, 3]),
+        ("one of", "2.5", None),
+        ("one of", "1, -3", None),
+        ("exactly", "-3", None),
+        ("exactly", "3", 3),
+        ("between", "2-4", [2, 4]),
+        ("between", "2 to 4", [2, 4]),
+    ],
+)
+def test_numbers_typed_in_the_rules_table(comparison, text, numbers):
+    form = blank_form()
+    form["rules"] = [rule_row(to="alive", comparison=comparison, value=text, count="alive")]
+    data, issues = definition_from_form(form)
+    if numbers is None:
+        assert [i.path for i in issues] == ["form.rules[0].value"]
+    else:
+        assert issues == [] and data["rules"][0]["when"][COMPARISONS[comparison]] == numbers

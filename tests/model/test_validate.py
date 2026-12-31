@@ -274,3 +274,16 @@ def test_initial_world_unknown_keys_are_warnings(base_definition):
     world = {"kind": "centre", "state": "alive", "seed": 3}
     result = validate(base_definition | {"initial_world": world})
     assert result.ok and issues_at(result, "initial_world.seed", "warning")
+
+
+@pytest.mark.parametrize(
+    "text,message",
+    [
+        ("[" * 200_000, "too many brackets"),
+        ('{"name": ' + "9" * 5000 + "}", "too many digits"),
+        ('{"name": "\\ud800"}', "stands for no character"),
+    ],
+)
+def test_json_python_cannot_take_is_explained(text, message):
+    result = validate_json(text)
+    assert not result.ok and message in result.errors[0].message
