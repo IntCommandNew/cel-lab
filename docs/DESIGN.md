@@ -334,6 +334,17 @@ state" is only accepted with two states, because rules can not compare counts. "
 digit and a colon) numbers a sentence; it is not elementary rule 1. A cyclic automaton without a
 threshold gets 2, reported as a default.
 
+**Freer wording:** a sentence can begin with a request ("create", "I want", "let's simulate"), which
+is skipped only when the rest of the sentence says something. "With dead and alive cells" lists
+cell types only in a sentence about the grid that has no condition. A noun introduced with the
+cell types ("people are healthy, sick or immune") means a cell from then on, in the whole text; the
+nouns are a fixed list. "->" is *becomes*. "A burning tree" is a cell of the *fire* type if there is
+one. In an elementary automaton "with 200 cells" is the width, and 0, 1, white and black name its two
+states. Reasons ("as if by underpopulation") come from a fixed list and are skipped. "Otherwise
+dead" in a sentence of its own is about all cells no rule speaks of, after a comma about the cells
+of that sentence; a type said to stay as it is, is never one of "the others". What is still refused
+is wording outside these patterns, never read in part.
+
 **Chances** (`nlp/chances.py`): the chance is taken out of the clause, so the rule templates read
 the rest as usual. Every cell draws separately in every generation; where a draw fails the later
 rules still get their turn. "B with probability 0.3, otherwise C" is 30% B and 70% C; "stays with
@@ -381,6 +392,8 @@ that a sentence can not hold is left out, and so are rules no cell can reach. Wh
 Testing: a corpus of description -> expected-definition pairs, plus a round-trip property
 (definition -> canonical English -> parse -> same definition) for the presets, the shorthands,
 every kind of condition and start, and 300 seeded random definitions (same, or a reason).
+`tests/nlp/test_wording.py` holds descriptions in freer wording: they were written before the parser
+could read them, and `readings.json` has what each one means, checked by hand.
 
 ## 10. Neural-network experiment (Deliverable 3)
 

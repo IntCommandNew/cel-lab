@@ -215,6 +215,8 @@ the quality of the parser is what counts.
 - [x] Analysis questions asked in natural language ("how many alive cells after 50 steps?"); not
       for patterns, which are asked about with the form
 - [x] Named patterns in the initial world ("a glider at row 5, column 5")
+- [x] Freer wording: requests, more ways to list cell types, `->` rules, "people" for cells, Wikipedia's
+      Life rules, clearer messages; tested with descriptions written beforehand
 - [ ] Typo tolerance: fuzzy matching of keywords and state names ("neighbors", "alvie")
 
 ## Release - Final presentation (L14, 15 Jan 2027)

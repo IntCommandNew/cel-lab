@@ -3759,3 +3759,57 @@ ok sounds good. we won't add screenshots to the readme for now, i will leave tha
 - **Result:** README on `docs/readme`: status, features of Sprint 4, an example (checked by a test),
   usage steps and the two environment variables. Screenshots left for later, as asked, and noted in
   `docs/PLANNING.md`. Install steps tried in a fresh copy.
+
+### 2026-12-31 14:01 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yo sup. its been a lil while. please recheck everything in the project, most importantly the parser part. then let me know if theres anything we need to finish
+````
+
+- **Result:** Rechecked `main` (unchanged since PR #68): all tests and checks pass, and 41 example
+  descriptions run, answer, save and reload. New finding: the parser refused 24 of 25 newly worded
+  descriptions of supported automata (none of the accepted sentences checked was misread). Proposed
+  a branch for wider wording. No code changed.
+
+### 2026-12-31 14:05 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+ok but, using normal wording (no typos or overly weird descriptions), does the parser overall work? how much do the current tests cover?
+````
+
+- **Result:** Measured it: 21 of 25 plain, typo-free descriptions are read, all 21 correctly. The
+  parser and model tests cover 97% of that code, but not how varied the accepted wording is. No code
+  changed.
+
+### 2026-12-31 14:07 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yep, create the branch and send me the plan first
+````
+
+- **Result:** Created `feature/parser-wording` and sent the plan: wider wording for grids, cell types
+  and rules, clearer messages, tests with new descriptions. No code changed; waiting for the
+  go-ahead.
+
+### 2026-12-31 14:09 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yeah sure, it sounds good for now.
+````
+
+- **Result:** Freer wording on `feature/parser-wording` (`world.py`, `rules.py`, `normalize.py` and
+  others), clearer messages, `test_wording.py`, `readings.json`, docs. 55 of 75 new descriptions are
+  read (20 before); on the last set, unseen, 11 of 25 at first try (9 before). Also fixed: "Fire stays
+  fire. All other cells become empty." removed the fire.
