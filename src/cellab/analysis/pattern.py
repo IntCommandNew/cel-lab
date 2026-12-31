@@ -20,8 +20,9 @@ from cellab.engine import WILDCARD, Run, WorldError, grid_hash, parse_pattern
 ANY = "?"
 
 
-def parse(run: Run, text: str) -> np.ndarray:
-    """The pattern as an int16 array (WILDCARD for `?`), checked against the run's world."""
+def parse(run: Run, text: str, transforms: bool = False) -> np.ndarray:
+    """The pattern as an int16 array (WILDCARD for `?`), checked against the run's world; with
+    `transforms` it is enough that it fits when rotated."""
     if not text.strip():
         raise AnalysisError("The pattern is empty: enter at least one row of symbols.")
     try:
@@ -32,7 +33,8 @@ def parse(run: Run, text: str) -> np.ndarray:
         raise AnalysisError(f"The pattern needs at least one cell that is not {ANY}.")
     h, w = pattern.shape
     height, width = run.current.shape
-    if h > height or w > width:
+    fits_turned = transforms and w <= height and h <= width
+    if (h > height or w > width) and not fits_turned:
         raise AnalysisError(
             f"The pattern is {w} x {h} cells but the world is only {width} x {height}."
         )
@@ -85,12 +87,17 @@ def _position_text(run: Run, top: int, left: int) -> str:
     return f"with its top-left cell at row {top + 1:,}, column {left + 1:,}"
 
 
+def _is_lost(run: Run, g: int) -> bool:
+    """A generation that was not stored and cannot be computed again: only its hash is known."""
+    return not run.is_deterministic and g <= run.last_generation and g not in run.stored
+
+
 def find_pattern(
     run: Run, text: str, limit: int = DEFAULT_LIMIT, transforms: bool = False
 ) -> Answer:
     """Question 3: the first generation (and position) where the pattern occurs."""
     upto = search_limit(run, limit)
-    pattern = parse(run, text)
+    pattern = parse(run, text, transforms)
     params = {"pattern": text, "transforms": transforms, "limit": limit}
     observed = not run.is_deterministic
     whole = pattern.shape == run.current.shape
@@ -109,7 +116,7 @@ def find_pattern(
         )
     for g, h, grid in scan:
         if exact:
-            hit = h == target and np.array_equal(grid_at(run, g), pattern)
+            hit = h == target and (_is_lost(run, g) or np.array_equal(grid_at(run, g), pattern))
             found = [("", np.ones((1, 1), dtype=bool))] if hit else []
         else:
             found = [(name, m) for name, v in shapes if (m := match_positions(grid, v, wrap)).any()]

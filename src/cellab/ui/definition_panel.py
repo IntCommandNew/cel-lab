@@ -6,6 +6,7 @@ the same JSON and the same validator.
 
 from __future__ import annotations
 
+import codecs
 import json
 import re
 
@@ -156,10 +157,16 @@ def _on_json_edit() -> None:
     st.session_state.json_draft = st.session_state.json_text
 
 
+def decoded(data: bytes) -> str:
+    """The text of an uploaded file: UTF-8, or UTF-16 as some Windows programs save it."""
+    utf16 = data.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE))
+    return data.decode("utf-16" if utf16 else "utf-8-sig", errors="replace")
+
+
 def _on_upload() -> None:
     uploaded = st.session_state.get("upload")
     if uploaded is not None:
-        _set_json(uploaded.getvalue().decode("utf-8", errors="replace"))
+        _set_json(decoded(uploaded.getvalue()))
 
 
 # --- step 1 ---------------------------------------------------------------------------------
@@ -249,6 +256,7 @@ def automaton_section() -> ValidationResult | None:
         # drawn as a protocol sheet held on a clipboard: the board, the paper on it
         with st.container(key="clipboard"), st.container(key="protocol"):
             result, _ = builder_section()
+        render_issues(result, warnings=False)  # next to the form, whatever tab is open
         with st.container(horizontal=True):
             st.button(
                 "Edit as JSON",
@@ -274,6 +282,7 @@ def automaton_section() -> ValidationResult | None:
     if not text.strip():
         return None
     result = validate_json(text)
+    render_issues(result, warnings=False)
     if result.ok:
         _, reason = form_from_definition(json.loads(text))
         with st.container(horizontal=True):

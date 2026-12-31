@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import base64
 import io
+import re
 
 import numpy as np
 from PIL import Image
@@ -137,6 +138,15 @@ def render(automaton: Automaton, grid: np.ndarray, cell: int | None = None) -> n
         image[-1, :] = GRID_LINE
         image[:, -1] = GRID_LINE
     return image
+
+
+def example_pattern(automaton: Automaton) -> str:
+    """An example of a world or pattern as text, in the automaton's own symbols: a glider, or a
+    few cells of the single row of a 1D automaton."""
+    dead = automaton.states[automaton.state_index(automaton.default_state)].symbol
+    live = next((s.symbol for s in automaton.states if s.symbol != dead), dead)
+    rows = (".#.", "..#", "###") if automaton.grid.height > 1 else (".##.#",)
+    return "\n".join("".join(live if c == "#" else dead for c in row) for row in rows)
 
 
 def scale_cells(width: int) -> int:
@@ -262,6 +272,11 @@ def friendly_date(iso: str) -> str:
     return f"{d.day} {d:%b %Y, %H:%M}"
 
 
+def short_name(name: str, length: int = 40) -> str:
+    """An automaton's name where many stand side by side."""
+    return name if len(name) <= length else name[: length - 3].rstrip() + "..."
+
+
 def match_runs(runs: list, query: str = "", automata: list[str] | None = None) -> list:
     """The saved runs on the shelf that match: every word of `query` appears in the run's
     automaton name or its date (case ignored), and the automaton is one of `automata` (all
@@ -271,8 +286,11 @@ def match_runs(runs: list, query: str = "", automata: list[str] | None = None) -
     for r in runs:
         if automata and r.automaton not in automata:
             continue
-        text = f"{r.automaton} {friendly_date(r.created)} {r.created}".lower()
-        if all(w in text for w in words):
+        date = friendly_date(r.created)
+        text = f"{r.automaton} {date} {r.created}".lower()
+        # a number is a whole one of the name or the day: "6 dec" is not 16 Dec, 2026 or 17:06
+        numbers = re.findall(r"\d+", f"{r.automaton} {date.split(',')[0]}")
+        if all(w in numbers if w.isdecimal() else w in text for w in words):
             picked.append(r)
     return picked
 

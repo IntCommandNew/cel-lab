@@ -130,21 +130,28 @@ def _scores(cmp: Comparison) -> None:
         st.metric("Whole world", "exact" if cmp.exact else "not exact", border=True)
     scores = split_scores(cmp.automaton_id, cmp.horizon)
     if scores:
+        # Rule 30 never settles down, and 64 generations ahead there is only one start
+        settles = cmp.truth.shape[0] > 1 and cmp.horizon < STEPS
+        advice = (
+            "Fresh random worlds (generation 0) are the hardest; worlds that have settled down "
+            "are easier: try a later start. "
+            if settles
+            else ""
+        )
         st.caption(
             f"On the whole test split ({scores['pairs']:,} worlds, from every generation 0 to "
             f"{STEPS - cmp.horizon} of the runs) this model gets "
             f"{_percent(scores['cell_accuracy'])} of the cells and "
             f"{_percent(scores['grid_exact'])} of the worlds exactly right; the better "
             f"baseline ({scores['baseline']}) gets {_percent(scores['baseline_cell_accuracy'])} "
-            f"of the cells. Fresh random worlds (generation 0) are the hardest; worlds that have "
-            f"settled down are easier: try a later start. {cmp.parameters:,} parameters."
+            f"of the cells. {advice}{cmp.parameters:,} parameters."
         )
 
 
 def experiment_page() -> None:
     ss = st.session_state
     st.html(CSS)
-    st.html('<h2 class="cl-step cl-first cl-page">Experiment</h2>')
+    st.html('<h1 class="cl-step cl-first cl-page">Experiment</h1>')
     st.markdown(
         "A neural network from our Deliverable 3 experiment looks at one generation and "
         "predicts the world **n generations later in one step**, without simulating the "

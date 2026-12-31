@@ -13,12 +13,20 @@ from cellab.ui.definition_panel import (
     init_state,
     json_tab,
 )
-from cellab.ui.run_panel import adopt_opened_run, run_toolbar, world_section, world_tab
+from cellab.ui.run_panel import (
+    adopt_opened_run,
+    run_toolbar,
+    showing_run,
+    world_section,
+    world_tab,
+)
 
 ss = st.session_state
 init_state()
 if ss.get("previous_page") != ss.get("page"):  # opened from another page (or first visit)
     enter_lab()
+
+st.html('<h1 class="cl-sr">Lab</h1>')  # the steps are the visible headings
 
 # building needs room for the tables; otherwise the result gets the wider column
 ratio = [3, 2] if current_source() == "build" else [2, 3]
@@ -40,7 +48,7 @@ with left:
 adopt_opened_run(automaton, setting)
 
 with right:
-    if automaton is not None:
+    if automaton is not None or showing_run(automaton, setting):
         run_toolbar(automaton, world, setting)
     # a keyed tab bar: code can switch to the World tab (after Run, Continue, Open run)
     ss.setdefault("result_tab", "World")

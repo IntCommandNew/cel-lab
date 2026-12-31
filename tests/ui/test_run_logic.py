@@ -347,6 +347,10 @@ def test_match_runs_by_words_and_automata():
     assert folders(match_runs(runs)) == ["a", "b", "c"]
     assert folders(match_runs(runs, "life")) == ["a", "c"]
     assert folders(match_runs(runs, "LIFE 6 dec")) == ["a"]  # every word, any case
+    assert folders(match_runs(runs, "6 dec")) == ["a"], "not 2026"
+    assert folders(match_runs(runs, "12 dec")) == [], "not the month's number"
+    assert folders(match_runs(runs, "rule 30")) == ["b"]
+    assert folders(match_runs(runs, "18:02")) == ["a"]
     assert folders(match_runs(runs, "2026-11")) == ["c"]  # the ISO date works too
     assert folders(match_runs(runs, "", ["Rule 30"])) == ["b"]
     assert folders(match_runs(runs, "life", ["Rule 30"])) == []

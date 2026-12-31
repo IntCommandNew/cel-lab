@@ -30,7 +30,7 @@ from cellab.storage import (
     load_run,
     save_run,
 )
-from cellab.ui.components import empty_bench, showing, swatch
+from cellab.ui.components import empty_bench, plain, showing, swatch
 from cellab.ui.draw_widget import draw_widget
 from cellab.ui.recorder import recorder_html
 from cellab.ui.run_gif import SPEEDS, gif_generations, gif_name, gif_note, run_gif
@@ -44,6 +44,7 @@ from cellab.ui.run_logic import (
     dish_png,
     drawing_text,
     drawing_world,
+    example_pattern,
     friendly_date,
     generations_label,
     match_runs,
@@ -54,12 +55,12 @@ from cellab.ui.run_logic import (
     run_dish,
     run_label,
     scale_cells,
+    short_name,
     space_time,
 )
 from cellab.ui.specimen import stain_chips
 
 WORLD_KINDS = {"random": "Random", "centre": "Centre cell", "text": "Text", "draw": "Draw"}
-GLIDER = (".#.", "..#", "###")  # the Text example, drawn in the automaton's symbols
 # a pictogram for each way to inoculate the slide: scattered cells, one cell, typed rows, a brush
 WORLD_ICONS = {
     "random": ":material/grain:",
@@ -304,7 +305,7 @@ def world_section(automaton: Automaton) -> tuple[np.ndarray | None, dict]:
             probabilities = {}
             for name in others:
                 probabilities[name] = st.number_input(
-                    f"Share of {name}",
+                    f"Share of {plain(name)}",
                     min_value=0.0,
                     max_value=1.0,
                     step=0.05,
@@ -346,15 +347,10 @@ def world_section(automaton: Automaton) -> tuple[np.ndarray | None, dict]:
     elif kind == "draw":
         setting["text"] = _draw_section(automaton, default)
     else:
-        # the example is a glider in this automaton's own symbols, one per square of the paper
-        dead = automaton.states[automaton.state_index(automaton.default_state)].symbol
-        live = next((s.symbol for s in automaton.states if s.symbol != dead), dead)
         text = st.text_area(
             "World as text",
             height=150,
-            placeholder="\n".join(
-                "".join(live if c == "#" else dead for c in row) for row in GLIDER
-            ),
+            placeholder=example_pattern(automaton),  # one symbol per square of the paper
             help="One row per line, one symbol per cell; spaces are optional. Smaller than the "
             "grid is fine: it is placed in the centre.",
             **keep("w_text", default.get("text", "")),
@@ -432,7 +428,12 @@ def _mark_saved(run) -> None:
     st.session_state.saved_mark = (id(run), run.last_generation, len(run.analyses))
 
 
-def run_status(automaton: Automaton, setting: dict) -> tuple[str, str]:
+def _saved_as_it_is(run) -> bool:
+    mark = (id(run), run.last_generation, len(run.analyses))
+    return st.session_state.get("saved_mark") == mark
+
+
+def run_status(automaton: Automaton | None, setting: dict | None) -> tuple[str, str]:
     """What the stage holds, for the control panel's status lamp: (kind, sentence)."""
     ss = st.session_state
     run = ss.get("run")
@@ -441,7 +442,9 @@ def run_status(automaton: Automaton, setting: dict) -> tuple[str, str]:
     if not showing_run(automaton, setting):
         return "changed", "Settings changed since the last run"
     grown = f"Grown to generation {run.last_generation:,}"
-    if ss.get("saved_mark") == (id(run), run.last_generation, len(run.analyses)):
+    if run.automaton != automaton:  # opened from Saved runs: not what step 1 holds
+        grown = f"{run.automaton.name}: grown to generation {run.last_generation:,}"
+    if _saved_as_it_is(run):
         return "saved", f"{grown}, saved"
     return "grown", f"{grown}, not saved"
 
@@ -453,15 +456,18 @@ def _status_lamp(kind: str, sentence: str) -> None:
     )
 
 
-def run_toolbar(automaton: Automaton, world: np.ndarray | None, setting: dict) -> None:
+def run_toolbar(
+    automaton: Automaton | None, world: np.ndarray | None, setting: dict | None
+) -> None:
     """The incubator's control panel above the stage: a status line with Options, then the
-    generation counter, Run, Continue, Save run and GIF."""
+    generation counter, Run, Continue, Save run and GIF. Without an automaton in step 1 it is
+    there for an opened run, which can still be continued."""
     ss = st.session_state
     with st.container(key="run_bar", gap="small"):
         with st.container(horizontal=True, vertical_alignment="center", key="run_bar_head"):
             status = st.empty()  # filled last: Run, Continue or Save may change it
             with st.container(horizontal=True, horizontal_alignment="right"):
-                settings = _run_options(automaton)
+                settings = _run_options(automaton or ss.run.automaton)
         keys = dict(horizontal=True, vertical_alignment="center", gap="small", width="content")
         with st.container(horizontal=True, vertical_alignment="center", key="run_bar_keys"):
             start, pair = st.container(**keys), st.container(**keys)
@@ -469,18 +475,20 @@ def run_toolbar(automaton: Automaton, world: np.ndarray | None, setting: dict) -
             # the label printed on the plate beside the counter window, as on an instrument;
             # the field keeps "Generations" as its accessible name
             st.html('<span class="cl-plate-label" aria-hidden="true">Generations</span>')
-            # no max_value: a browser field over its maximum keeps showing the typed number
-            # while Streamlit silently keeps the old one; the limit is explained below instead
+            # no min_value or max_value: a browser field outside its limits keeps showing the
+            # typed number while Streamlit silently keeps the old one; explained below instead
             generations = st.number_input(
                 "Generations",
-                min_value=1,
                 step=10,
-                width=140,
+                width=148,  # room for 10000 between the counter's buttons
                 label_visibility="collapsed",
                 **keep("r_generations", 50),
             )
             too_many = int(generations) > MAX_GUI_GENERATIONS
-            _run_buttons(automaton, world, setting, settings, int(generations), too_many, pair)
+            too_few = int(generations) < 1
+            _run_buttons(
+                *(automaton, world, setting, settings, int(generations)), too_many or too_few, pair
+            )
         with status:
             _status_lamp(*run_status(automaton, setting))
     if too_many:
@@ -488,26 +496,31 @@ def run_toolbar(automaton: Automaton, world: np.ndarray | None, setting: dict) -
             f"The GUI computes at most {MAX_GUI_GENERATIONS:,} generations at a time. Use a "
             "smaller number; Continue extends a run as often as you like."
         )
+    if too_few:
+        st.error("Enter 1 generation or more. The World tab shows the world before the first one.")
     if ss.get("run_error"):
         st.error(ss.pop("run_error"))
-    if ss.get("run_notice"):
-        st.success(ss.run_notice)
+    if ss.get("run_notice"):  # "Saved", "Opened": true until the run or the settings change
+        if showing_run(automaton, setting) and _saved_as_it_is(ss.run):
+            st.success(ss.run_notice)
+        else:
+            ss.run_notice = None
 
 
 def _run_buttons(
-    automaton: Automaton,
+    automaton: Automaton | None,
     world: np.ndarray | None,
-    setting: dict,
+    setting: dict | None,
     settings: RunSettings,
     generations: int,
-    too_many: bool,
+    blocked: bool,
     pair,
 ) -> None:
     """Run beside the counter (the caller's container); Continue and Save as a pair after it,
     so a narrow panel wraps them together onto the next line."""
     ss = st.session_state
     label = generations_label(generations)
-    if st.button(f"Run {label}", type="primary", disabled=world is None or too_many):
+    if st.button(f"Run {label}", type="primary", disabled=world is None or blocked):
         try:
             with st.spinner(f"Growing {label}..."):
                 ss.run = simulate(automaton, world, generations, settings, setting)
@@ -523,9 +536,9 @@ def _run_buttons(
         return
     run = ss.run  # may have been replaced by the Run button just above
     with pair:
-        if run.automaton == automaton and st.button(
+        if st.button(
             "Continue",
-            disabled=too_many,
+            disabled=blocked,
             help=f"Run {label} more, starting from the last one.",
         ):
             try:
@@ -539,7 +552,9 @@ def _run_buttons(
             try:
                 save_run(run, run.meta.get("folder"), root=runs_root())
                 _mark_saved(run)
-                name = run_label(run.automaton.name, run.last_generation, run.meta["created"])
+                name = run_label(
+                    plain(run.automaton.name), run.last_generation, run.meta["created"]
+                )
                 ss.run_notice = f"Saved: {name}. Find it under Saved runs."
             except OSError as exc:
                 ss.run_error = f"The run could not be saved: {exc}"
@@ -632,7 +647,8 @@ def show_scope(
     st.html(
         f'<div class="cl-scope{" cl-focus" if focus else ""}"><div class="cl-view" '
         f'style="--kw:{fit:.4f};--ar:{width}/{rows};--bar:{bar / width:.4f}">'
-        f'<div class="cl-stage-head"><span class="cl-name">{html.escape(automaton.name)}</span>'
+        f'<div class="cl-stage-head"><span class="cl-name" title="{html.escape(automaton.name)}">'
+        f"{html.escape(automaton.name)}</span>"
         f'<span class="cl-gen">{html.escape(status)}</span></div>'
         '<div class="cl-field"><div class="cl-slide">'
         f'<img class="cl-grid" src="{png_data_uri(image)}" width="{image.shape[1]}" '
@@ -688,7 +704,11 @@ def _step(step: int) -> None:
 
 
 def _on_slider() -> None:
-    st.session_state.view_gen = st.session_state.run_view
+    ss = st.session_state
+    # On a large world the browser can still send the slider's old position after Play was
+    # pressed; it would end the playback at once.
+    if ss.play_state != "playing":
+        ss.view_gen = ss.run_view
 
 
 def _knob(label: str, icon: str, key: str, help: str, shortcut: str, **kwargs) -> bool:
@@ -857,8 +877,8 @@ def world_tab(
     a = run.automaton
     if automaton is not None and a != automaton:
         st.info(
-            "This run used a different automaton than the one on the left. Run again to "
-            "simulate the current one."
+            "This run used a different automaton than the one on the left. Continue extends this "
+            "run; Run starts the one on the left."
         )
     delay = ss.get("_saved_play_delay", DEFAULT_PLAY_DELAY)
     with st.container(key="stage"):
@@ -880,7 +900,7 @@ def _open_run(folder: str) -> bool:
         ss.run = load_run(folder)
     except StorageError as exc:
         ss.run_notice = None
-        st.error(str(exc))
+        st.error(plain(str(exc)))
         return False
     ss.adopt_run = True  # shown with the Lab's current settings until they are changed
     _mark_saved(ss.run)
@@ -888,7 +908,7 @@ def _open_run(folder: str) -> bool:
     show_world_tab()
     ss.view_gen = None
     run = ss.run
-    label = run_label(run.automaton.name, run.last_generation, run.meta.get("created", ""))
+    label = run_label(plain(run.automaton.name), run.last_generation, run.meta.get("created", ""))
     ss.run_notice = f"Opened: {label}."
     return True
 
@@ -926,7 +946,8 @@ def shelf_labels(runs, unreadable=()) -> dict[str, str]:
     labels: dict[str, str] = {}
     for r in runs:
         label = (
-            f"{r.automaton}  \n{generations_label(r.last_generation)}  \n{friendly_date(r.created)}"
+            f"{plain(short_name(r.automaton))}  \n{generations_label(r.last_generation)}  \n"
+            f"{friendly_date(r.created)}"
         )
         if str(r.folder) in unreadable:
             label += "  \nDamaged"
@@ -944,7 +965,7 @@ def _discard(folder: str, label: str) -> None:
     try:
         delete_run(folder)
     except StorageError as exc:
-        ss.shelf_notice = ("error", str(exc))
+        ss.shelf_notice = ("error", plain(str(exc)))
         return
     run = ss.get("run")
     if run is not None and str(run.meta.get("folder")) == folder:
@@ -964,7 +985,13 @@ def _shelf_tools(runs) -> list:
             width=320,
         )
         picked = (
-            st.pills("Automaton", kinds, selection_mode="multi", key="shelf_kinds")
+            st.pills(
+                "Automaton",
+                kinds,
+                format_func=lambda name: plain(short_name(name)),
+                selection_mode="multi",
+                key="shelf_kinds",
+            )
             if len(kinds) > 1
             else []
         )
@@ -975,7 +1002,7 @@ def saved_runs_page() -> None:
     ss = st.session_state
     stop_playback()
     # the page's heading, in the Lab's step style but unnumbered: the shelf is not a step
-    st.html('<h2 class="cl-step cl-first cl-page">Saved runs</h2>')
+    st.html('<h1 class="cl-step cl-first cl-page">Saved runs</h1>')
     if notice := ss.pop("shelf_notice", None):
         (st.error if notice[0] == "error" else st.success)(notice[1])
     runs = list_runs(runs_root())
@@ -988,12 +1015,13 @@ def saved_runs_page() -> None:
         st.page_link(LAB_PAGE, label="Go to the Lab", icon=":material/arrow_back:")
         return
     shown = _shelf_tools(runs)
+    place = plain(str(runs_root()))
     st.caption(
-        f"{len(shown)} of {len(runs)} saved runs, newest first, in {runs_root()}. Each dish "
+        f"{len(shown)} of {len(runs)} saved runs, newest first, in {place}. Each dish "
         "shows the run's last generation. Pick one and open it on the Lab page to continue it "
         "and save it again."
         if len(shown) != len(runs)
-        else f"{len(runs)} saved, newest first, in {runs_root()}. Each dish shows the run's "
+        else f"{len(runs)} saved, newest first, in {place}. Each dish shows the run's "
         "last generation. Pick one and open it on the Lab page to continue it and save it again."
     )
     if not shown:
@@ -1019,7 +1047,7 @@ def saved_runs_page() -> None:
         + "</style>"
     )
     chosen = next(r for r in shown if str(r.folder) == choice)
-    label = run_label(chosen.automaton, chosen.last_generation, chosen.created)
+    label = run_label(plain(chosen.automaton), chosen.last_generation, chosen.created)
     with st.container(horizontal=True, vertical_alignment="center"):
         if st.button("Open run", type="primary") and _open_run(choice):
             st.switch_page(LAB_PAGE)

@@ -44,6 +44,10 @@ CSS = """
 .cl-page { font-size: 1.5rem; margin-bottom: 0.75rem; }
 .cl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
   white-space: nowrap; }
+/* the Lab's main heading is only for screen readers: it takes no room in the layout */
+[data-testid="stElementContainer"]:has(> [data-testid="stHtml"] > h1.cl-sr) { position: absolute; }
+/* captions in muted ink: Streamlit's 60% ink is under 4.5:1 on the page */
+[data-testid="stCaptionContainer"] { color: #5C6178 !important; opacity: 1 !important; }
 /* The header as the front edge of the bench: a hairline and a lip of shade under it. The page
    links in muted ink; the current page in ink, bold, underlined by a 3px accent bar (the
    result tabs' language: the open tab has a 3px accent edge too). */
@@ -125,6 +129,9 @@ textarea[aria-label="Describe the automaton in English"] { padding: 0 0.75rem; f
     #D5DFEC calc(1.8rem - 1px) 1.8rem) local; }
 .st-key-slip [data-testid="stTextAreaRootElement"]:not(:focus-within) {
   border-color: #7A8094 !important; }
+/* the character counter sits under the ruled sheet, not on its last line; the room is always
+   there, so nothing moves when the counter appears */
+.st-key-slip [data-testid="stTextAreaRootElement"] { margin-bottom: 1.4rem; }
 .cl-slip-hint { margin: 0; color: #5C6178; font-size: 0.9rem; }
 .st-key-slip_copy { position: relative; margin: 0.4rem -1.1rem -1.1rem; padding: 1.2rem 1.1rem;
   width: calc(100% + 2.2rem) !important; max-width: none;
@@ -228,7 +235,8 @@ textarea[aria-label="Describe the automaton in English"] { padding: 0 0.75rem; f
 [data-testid="stTab"]:hover { opacity: 0.9; }
 [data-testid="stTab"] p { color: var(--tab-ink); }
 [data-testid="stTab"]::before { font: 1.05rem/1 "Material Symbols Rounded";
-  font-feature-settings: "liga"; content: var(--tab-icon); opacity: 0.8; }
+  font-feature-settings: "liga"; content: var(--tab-icon); content: var(--tab-icon) / "";
+  opacity: 0.8; }  /* / "": a screen reader does not read the icon's name */
 [data-testid="stTab"][aria-selected="true"] { opacity: 1; padding-top: 0.6rem;
   padding-bottom: 0.45rem; border-top: 3px solid #1F5FA6;
   box-shadow: 0 -2px 5px rgba(46, 42, 92, 0.12); }
@@ -255,7 +263,7 @@ textarea[aria-label="Describe the automaton in English"] { padding: 0 0.75rem; f
 .cl-specimen { --type: "Atkinson Hyperlegible Mono", monospace; margin-top: 0.25rem;
   container: specimen / inline-size; }
 .cl-glass { position: relative; display: grid; grid-template-columns: minmax(8.5rem, 34%) 1fr;
-  aspect-ratio: 3 / 1; overflow: hidden; border-radius: 5px; border: 1px solid #B9C3D2;
+  aspect-ratio: 3 / 1; overflow: clip; border-radius: 5px; border: 1px solid #B9C3D2;
   background: linear-gradient(120deg, #DCE6EE, #F2F6F9 38%, #E3EBF1 62%, #D3DEE8);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(46, 42, 92, 0.08),
     0 0.15rem 0.5rem rgba(46, 42, 92, 0.16); }
@@ -366,6 +374,9 @@ img.cl-grid { display: block; margin: 0.4rem auto; width: auto; height: auto; ma
 .st-key-open_choice label[data-selected] p { font-weight: 400; }
 .st-key-open_choice label[data-selected] p::first-line { font-weight: 700; }
 .st-key-open_choice [role=radiogroup] { align-items: start; }
+.st-key-open_choice label[data-testid=stRadioOption] p { overflow-wrap: anywhere; }
+.st-key-shelf_kinds button { max-width: 100%; height: auto; }
+.st-key-shelf_kinds button p { white-space: normal; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) {
   :is(.st-key-preset_id, .st-key-open_choice) label[data-testid=stRadioOption]::before {
     transition: none; }
@@ -377,11 +388,30 @@ img.cl-grid { display: block; margin: 0.4rem auto; width: auto; height: auto; ma
   margin: -1.1rem -1.25rem 0.35rem; border-radius: 5px 5px 0 0; overflow: hidden; color: #EEEBF8;
   background: radial-gradient(ellipse 70% 80% at 50% 45%, #25233F 0%, #17162B 62%, #11101F 100%); }
 .cl-view { --d: min(100cqw - 2.25rem, 100cqh - 2.25rem); position: relative; height: 100%; }
+.cl-scope .cl-stage-head { position: absolute; inset: 0.9rem 1.25rem auto; z-index: 2;
+  margin: 0; pointer-events: none; }
+/* the corners beside the field: two lines at most, up to where the field's top begins */
+.cl-scope .cl-stage-head > span { max-width: calc(50cqw - 10.5rem); line-height: 1.3; }
+.cl-scope .cl-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  overflow: hidden; overflow-wrap: anywhere; }
+.cl-scope .cl-gen { text-align: right; text-wrap: balance; }
+/* no room beside the field: a strip of its own above it, one line, the name cut first */
+@container scope (max-width: 40rem) {
+  .cl-view { --d: min(100cqw - 2.5rem, 100cqh - 4.6rem); }
+  .cl-field { top: calc(3rem + (100cqh - 5.6rem) / 2); }
+  .cl-scope .cl-stage-head { inset: 0 0 auto; height: 2.4rem; padding: 0 1.25rem;
+    align-items: center; border-bottom: 1px solid rgba(238, 235, 248, 0.14); }
+  .cl-scope .cl-stage-head > span { max-width: none; white-space: nowrap; }
+  .cl-scope .cl-name { display: block; min-width: 0; text-overflow: ellipsis; font-size: 1rem; }
+  .cl-scope .cl-gen { flex: none; font-size: 0.9rem; }
+}
+/* nearly square (a phone): the scale and size need the room under the field too */
 @container scope (max-aspect-ratio: 6/5) {
   .cl-view { --d: min(100cqw - 2.5rem, 100cqh - 6.5rem); }
 }
-.cl-scope .cl-stage-head { position: absolute; inset: 0.9rem 1.25rem auto; z-index: 2;
-  margin: 0; pointer-events: none; }
+/* the strip takes its height from the body, not from the field */
+@media (max-width: 1250px) { .cl-scope { height: clamp(20.4rem, calc(100vh - 34.25rem), 46rem); } }
+@media (max-width: 640px) { .cl-scope { height: clamp(22.5rem, calc(100vh - 34.25rem), 46rem); } }
 .cl-scope .cl-name { color: #F4F2FB; }
 .cl-scope .cl-gen, .cl-foot { color: #B4B0CF; }
 .cl-field { position: absolute; left: 50%; top: 50%; width: var(--d); aspect-ratio: 1;
@@ -450,6 +480,8 @@ img.cl-grid { display: block; margin: 0.4rem auto; width: auto; height: auto; ma
   height: 0.25rem; }
 .st-key-run_view [role="group"] > div > div:nth-child(2) { background: #FBF8EF;
   box-shadow: 0 0 0 2px #17162B, 0 0 0.7rem rgba(255, 236, 190, 0.55); }
+.st-key-run_view [role="group"] > div > div:nth-child(2):has(input:focus-visible) {
+  outline: 2px solid #9CC3F0; outline-offset: 4px; }
 .st-key-scope_controls [data-testid="stProgressBarTrack"] { height: 0.25rem;
   background: rgba(238, 235, 248, 0.42); }
 .st-key-scope_controls [data-testid="stProgressBarTrack"] > div { background: #F1EBDA; }
@@ -606,7 +638,8 @@ textarea[aria-label="World as text"] { padding: 0.6rem; background-color: #FDFCF
     var(--cl-tag, #6B7086); }
 [data-testid="stAlertContainer"]::after { position: absolute; left: 0; top: 1.75rem; width: 2.4rem;
   text-align: center; color: #FFFFFF; font: 1.3rem/1 "Material Symbols Rounded";
-  font-feature-settings: "liga"; content: var(--cl-tag-icon, "info"); }
+  font-feature-settings: "liga"; content: var(--cl-tag-icon, "info");
+  content: var(--cl-tag-icon, "info") / ""; }
 [data-testid="stAlertContainer"]:has([data-testid="stAlertContentError"]) { --cl-tag: #B3263A;
   --cl-tag-icon: "report"; }
 [data-testid="stAlertContainer"]:has([data-testid="stAlertContentWarning"]) { --cl-tag: #A87410;
@@ -744,8 +777,8 @@ def step_heading_html(number: int, title: str, ready: bool) -> str:
     state = " cl-ready" if ready else ""
     note = '<span class="cl-sr">, ready</span>' if ready else ""
     return (
-        f'<h3 class="cl-step{first}{state}"><span class="cl-step-n">{number}</span>'
-        f"{html.escape(title)}{note}</h3>"
+        f'<h2 class="cl-step{first}{state}"><span class="cl-step-n">{number}</span>'
+        f"{html.escape(title)}{note}</h2>"
     )
 
 
@@ -780,11 +813,12 @@ def render_issues(
     result: ValidationResult,
     error_title: str = "This definition can't be used yet",
     without: Collection[str] = (),
+    warnings: bool = True,
 ) -> None:
-    """`without`: messages that are shown elsewhere."""
+    """`without`: messages that are shown elsewhere; `warnings`: whether to show them too."""
     errors = [i for i in result.errors if i.message not in without]
-    warnings = [i for i in result.warnings if i.message not in without]
+    worth_checking = [i for i in result.warnings if i.message not in without and warnings]
     if errors:
         st.error(_issue_lines(errors), title=error_title)
-    if warnings:
-        st.warning(_issue_lines(warnings), title="Worth checking")
+    if worth_checking:
+        st.warning(_issue_lines(worth_checking), title="Worth checking")

@@ -70,7 +70,7 @@ def test_starts_with_game_of_life(app):
 
 
 def test_steps_are_shown_in_order(app):
-    headings = [h.value for h in app.get("html") if h.value.startswith('<h3 class="cl-step')]
+    headings = [h.value for h in app.get("html") if h.value.startswith('<h2 class="cl-step')]
     for number, title, heading in zip(
         (1, 2), ("Automaton", "Initial world"), headings, strict=True
     ):
@@ -84,7 +84,7 @@ def step_headings(at) -> dict[str, bool]:
     """Each Lab step's title and whether it is marked ready."""
     found = {}
     for h in at.get("html"):
-        if m := re.match(r'<h3 class="cl-step[^"]*">.*?</span>([^<]+)', h.value):
+        if m := re.match(r'<h2 class="cl-step[^"]*">.*?</span>([^<]+)', h.value):
             found[m.group(1)] = "cl-ready" in h.value
     return found
 
@@ -680,7 +680,7 @@ def run_button(at):
 def headline(at):
     """The stage header, as "**Name**: generation g of n." (the format the tests compare with)."""
     head = next(h.value for h in at.get("html") if "cl-stage-head" in h.value)
-    name = re.search(r'cl-name">([^<]*)<', head).group(1).replace("&#x27;", "'")
+    name = re.search(r'cl-name"[^>]*>([^<]*)<', head).group(1).replace("&#x27;", "'")
     status = re.search(r'cl-gen">([^<]*)<', head).group(1)
     return f"**{name}**: {status[0].lower()}{status[1:]}."
 
@@ -1023,6 +1023,8 @@ def test_too_many_generations_are_explained_and_block_running(app):
     app.number_input(key="r_generations").set_value(20000).run()
     assert "at most 10,000 generations" in app.error[0].value
     assert run_button(app).disabled
+    app.number_input(key="r_generations").set_value(0).run()
+    assert "1 generation or more" in app.error[0].value and run_button(app).disabled
     app.number_input(key="r_generations").set_value(10000).run()
     assert not app.error and not run_button(app).disabled
 
@@ -1490,3 +1492,108 @@ def test_a_damaged_run_is_marked_and_the_others_still_open(app, tmp_path, monkey
     app.radio(key="open_choice").set_value(str(bad)).run()
     button(app, "Open run").click().run()
     assert not app.exception and any("damaged" in e.value for e in app.error)
+
+
+def saved_run(tmp_path, monkeypatch, preset_id="rule-30", name=None):
+    from dataclasses import replace
+
+    from cellab.engine import centre_cell, simulate
+    from cellab.presets import load_preset
+    from cellab.storage import save_run
+
+    monkeypatch.setenv("CELLAB_RUNS_DIR", str(tmp_path))
+    automaton = load_preset(preset_id).automaton
+    if name:
+        automaton = replace(automaton, name=name)
+    return save_run(simulate(automaton, centre_cell(automaton, "alive"), 10), root=tmp_path)
+
+
+def test_an_opened_run_can_be_continued_whatever_step_1_holds(app, tmp_path, monkeypatch):
+    saved_run(tmp_path, monkeypatch)
+    open_saved_runs(app)
+    button(app, "Open run").click().run()
+    assert app.success[0].value.startswith("Opened: Rule 30")
+    assert panel_status(app).startswith("Rule 30: grown to generation 10")
+    button(app, "Continue").click().run()
+    assert not app.exception
+    assert app.session_state["run"].automaton.name == "Rule 30"
+    assert app.session_state["run"].last_generation == 60
+    assert not app.success, "the opened run is not what is shown any more"
+
+
+def test_an_opened_run_can_be_continued_without_an_automaton(app, tmp_path, monkeypatch):
+    saved_run(tmp_path, monkeypatch)
+    use_json(app, "{")
+    open_saved_runs(app)
+    button(app, "Open run").click().run()
+    assert not app.exception
+    assert run_button(app).disabled
+    button(app, "Continue").click().run()
+    assert not app.exception and app.session_state["run"].last_generation == 60
+
+
+def test_the_saved_message_goes_when_the_settings_change(app, tmp_path, monkeypatch):
+    monkeypatch.setenv("CELLAB_RUNS_DIR", str(tmp_path))
+    run_button(app).click().run()
+    button(app, "Save run").click().run()
+    assert app.success
+    app.radio(key="preset_id").set_value("rule-30").run()
+    assert not app.success
+    app.radio(key="preset_id").set_value("game-of-life").run()
+    assert not app.success, "gone for good"
+
+
+def test_names_are_shown_as_typed_on_the_shelf(app, tmp_path, monkeypatch):
+    saved_run(tmp_path, monkeypatch, "game-of-life", "a *b* _c_ " + "long" * 20)
+    open_saved_runs(app)
+    label = app.radio(key="open_choice").options[0].split("  \n")[0]
+    assert label.startswith(r"a \*b\* \_c\_ long") and label.endswith("...")
+    button(app, "Open run").click().run()
+    assert r"a \*b\* \_c\_" in app.success[0].value
+
+
+def test_a_late_message_of_the_slider_does_not_end_the_playback(app):
+    from cellab.ui import run_panel
+
+    class State(dict):
+        __getattr__ = dict.__getitem__
+        __setattr__ = dict.__setitem__
+
+    for play_state, shown in (("playing", 0), ("paused", 50)):
+        ss = State(play_state=play_state, view_gen=0, run_view=50)
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(run_panel.st, "session_state", ss)
+            run_panel._on_slider()
+        assert ss.view_gen == shown
+
+
+def test_errors_of_json_are_next_to_the_field(app):
+    use_json(app, "{")
+
+    assert len(app.error) == 2, "in step 1 and in the Definition tab"
+
+
+def test_every_page_has_one_main_heading(app):
+    def main_headings():
+        return [m for h in app.get("html") for m in re.findall(r"<h1[^>]*>([^<]*)", h.value)]
+
+    assert main_headings() == ["Lab"]
+    open_saved_runs(app)
+    assert main_headings() == ["Saved runs"]
+    app.switch_page("app_pages/experiment.py").run()
+    assert main_headings() == ["Experiment"]
+
+
+@pytest.mark.parametrize("encoding", ["utf-8", "utf-8-sig", "utf-16"])
+def test_uploaded_files_of_windows_programs_are_read(encoding):
+    from cellab.ui.definition_panel import decoded
+
+    assert decoded('{"name": "Via\u021ba"}'.encode(encoding)) == '{"name": "Via\u021ba"}'
+
+
+def test_the_pattern_example_uses_the_automatons_symbols(app):
+    app.radio(key="preset_id").set_value("forest-fire").run()
+    run_button(app).click().run()
+    ask_for = next(g for g in app.segmented_control if "pattern" in str(g.options).lower())
+    ask_for.set_value("pattern").run()
+    assert app.text_area(key="q_pattern").placeholder == ".T.\n..T\nTTT"

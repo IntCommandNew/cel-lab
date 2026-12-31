@@ -116,7 +116,8 @@ components:
     textColor: "{colors.scope-text}"
     height: clamp(18rem, 100vh - 34.25rem, 46rem)
     field: round, "{colors.lamp}" to "{colors.lamp-edge}", graticule ticks outside it
-    content: name and generation in the top corners, scale bar and grid size in the bottom ones
+    content: name and generation in the top corners (a strip above the field when narrow), scale
+      bar and grid size in the bottom ones
   petri-dish:
     size: 5.5rem
     rim: "{colors.dish-glass}"
@@ -300,6 +301,8 @@ whose ink arc sweeps round (it stands still with reduced motion).
   and a screen reader hears ", ready" after the title.
 - The Saved runs page opens with its name as a heading in the same style, unnumbered (the shelf
   is not a step).
+- Every page has one main heading (`h1`); the steps are `h2`. The Lab's is for screen readers only
+  (`.cl-sr`), because the steps already say what the page is.
 - Right column: the **control panel** (the run toolbar) first, so the main action sits next to
   its result and above the fold; then the result tabs; the stage is the World tab.
 - The eyepiece is limited to the window height (`calc(100vh - 34.25rem)`), so the playback controls,
@@ -347,9 +350,9 @@ Streamlit's own.
   sits at the end of the line, so the keys below never leave it alone on a line. Then the keys:
   *Generations* printed on the plate (the field keeps it as its accessible name) beside a
   counter window, dark like the eyepiece (`{colors.scope-body}`, inset shadow) with bold mono
-  digits `#FFF3CF` that glow faintly; *Run N generations* as the lit key (primary, a slight
-  bevel); *Continue*, *Save run* and *GIF* (a popover: speed, what it will show, *Download GIF*) as
-  plain keys that press down 2px (not with reduced motion).
+  digits `#FFF3CF` that glow faintly, wide enough for 10000; *Run N generations* as the lit key
+  (primary, a slight bevel); *Continue*, *Save run* and *GIF* (a popover: speed, what it will show,
+  *Download GIF*) as plain keys that press down 2px (not with reduced motion).
   Keyboard focus on the keys: a 2px accent outline. Tab order: *Options*, counter, Run, Continue,
   Save run, GIF (the last three only once there is a run).
   The counter with Run, and Continue with Save and GIF, are groups: a narrow column wraps between them.
@@ -361,8 +364,12 @@ Streamlit's own.
   just outside it, a longer one every 30 degrees; the grid sits in the field as a slide whose
   corners touch the edge. The automaton name (bold) and the generation status are in the top
   corners; a scale bar (a round number of cells, about a fifth of the width or less, like the
-  bar on a micrograph) and the grid size are in the bottom ones. When the eyepiece is nearly
-  square (a phone) the field shrinks so the corner text does not cover it. A 1D automaton's
+  bar on a micrograph) and the grid size are in the bottom ones. A long name takes two lines at
+  most beside the field, then ends in "..."; the whole name is its tooltip. When the eyepiece is
+  narrower than 40rem the name and the generation move to a strip of their own above the field
+  (one line, a hairline under it; the name is cut first), so text never lies on the bright field;
+  the body is taller there (at least 20.4rem, 22.5rem on a phone) to keep the field's size. When
+  it is nearly square the field also leaves room for the scale and size under it. A 1D automaton's
   space-time picture keeps the slide's final size and fills downwards while it plays.
 - **Microscope base** (`run_panel._stage_controls`): playback in one row on a dark band joined
   to the bottom of the eyepiece, full width. Round knobs, icon only: previous, play/pause (larger,
@@ -373,7 +380,8 @@ Streamlit's own.
   graduation of fine ticks under it, no number on the thumb (the eyepiece's corner shows it).
   While playing it becomes a progress bar in the same colours. The delay is a small pill
   (timer icon, *0.3 s*) that opens a popover with the segmented control. On a phone the track
-  takes its own line above the knobs. Focus ring on the dark band: `#9CC3F0`.
+  takes its own line above the knobs. Focus ring on the dark band, also around the slider's thumb:
+  `#9CC3F0`.
 - **Focus moment**: when a new automaton is placed on the stage, the field lights up (0.7 s) and
   the slide comes into focus from a blur (1.2 s). Only then: not on every run, not during
   playback, and not at all with reduced motion.
@@ -386,7 +394,8 @@ Streamlit's own.
 - **Order slip** (*Describe*, `ui/order_slip.py`): a lab order form with a tear-off copy, on paper
   `#FFFEFB` with 2px corners. The user writes on the ruled top half: the text area's lines
   (`#D5DFEC`) are exactly one line of text apart (1.8rem) and scroll with it; its outline is
-  `#7A8094` (3.9:1). The typed text stays in Atkinson Hyperlegible, because it is a control. Under a
+  `#7A8094` (3.9:1). The character counter has its own room under the sheet, never on the last
+  line. The typed text stays in Atkinson Hyperlegible, because it is a control. Under a
   dashed perforation (`#9AA6BC`) with a notch at each edge is the lab's copy, tinted like carbon
   paper (`#EDF2F9`): *Your text* with the lab's marks, *How it was read* (cell types with their
   stain swatches, world, neighbours, rules as a numbered list) and, below a hairline, *Filled in for
@@ -411,7 +420,8 @@ Streamlit's own.
   first), showing the run's last generation as a centred square (1D runs: the generations leading
   up to it, time downwards). Under each dish three lines: the automaton's name (body size, bold
   when selected), then generations and date (small). Labels must be unique, because the browser
-  matches a radio option by its text: a repeated label gets " (2)". *Open run* under the shelf.
+  matches a radio option by its text: a repeated label gets " (2)". A name over 40 characters is
+  shortened with "...", and a long word breaks inside its label. *Open run* under the shelf.
 - **Result tabs** (World, Analysis, Definition, JSON): index dividers, each in the material of
   what it holds and with its icon (Material Symbols): World the microscope body (`#24223D`,
   light text, *biotech*), Analysis notebook paper with a sliver of the margin rule
@@ -419,6 +429,8 @@ Streamlit's own.
   top corners, no bottom edge, standing on a hairline. Closed tabs are faded (0.72); the open one
   is opaque, taller, bold, with a 3px accent top edge, so the choice never depends on colour
   alone. Streamlit's sliding underline is hidden. Below 640px the icons drop so all four fit.
+  Icons drawn with CSS `content` get an empty alternative text (`/ ""`), or a screen reader would
+  read their names (*biotech*); the message tags' icons too.
 - **Empty states** (`ui/bench.py`, `components.empty_bench`): an empty bench. A dashed outline
   on a faint white wash holds a line drawing (muted ink, decorative, no alt text) of the empty
   object that will hold the result, standing on a bench line: a blank slide (World, Definition),
@@ -548,6 +560,7 @@ Streamlit's own.
   stain, typed text on squared paper 10.9:1 even on a ruling line, step circles 12:1. The
   ruling itself stays faint (1.2:1) on purpose: it is decoration and must not compete with the
   text. The plain keys' edge (`#C3C9D5`, 1.5:1) is decoration too: their labels identify them.
+- Captions are `{colors.ink-muted}` at full opacity: Streamlit's own 60 % ink is only 3.7:1.
 - Keep a visible focus ring on everything that takes focus. Streamlit draws its ring as a
   `box-shadow`, so a rule that sets a button's `box-shadow` (the control panel's keys) must add
   a `:focus-visible` outline (2px `{colors.primary}`, offset 2px).

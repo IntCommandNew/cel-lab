@@ -213,7 +213,9 @@ seed (`observed`).
   has are always searched, even past the limit.
 - **Patterns** smaller than the world are searched at every position (wrapping round on a wrap
   grid), optionally also rotated and reflected; a pattern as big as the world is compared with the
-  whole world, by hash first when it has no `?` and is not rotated or reflected. Once a
+  whole world, by hash first when it has no `?` and is not rotated or reflected. A pattern that is
+  too tall or too wide is accepted when a quarter turn makes it fit and turns are asked for. The
+  hash also finds a whole world in a generation that a random run did not store. Once a
   deterministic world repeats, a pattern not seen so far is reported as never occurring
   (confirmed), not as "not found".
 - **Random rules**: answers about generations are labelled as this seed's outcome; stability and
@@ -629,7 +631,7 @@ an upright, unjoined print handwriting, so it stays easy to read.
   Cells are whole pixels sized to fit the column, so hairlines stay crisp. After *Run* the stage
   shows the run; *Edit the drawing* under it brings the drawing back.
 - **Run toolbar** (the incubator's control panel, polish round 2): generations (up to 10,000 in
-  the GUI; a larger number is explained and blocks *Run* instead of being silently replaced);
+  the GUI; a larger number, or 0, is explained and blocks *Run* instead of being silently replaced);
   *Run N generations* (the page's one primary button), *Continue* (extends the same run by the
   same number) and *Save run* (to `data/runs/`, or `CELLAB_RUNS_DIR`). The rarely changed
   settings sit in an *Options* popover on the panel's status line: which generations to keep
@@ -637,19 +639,23 @@ an upright, unjoined print handwriting, so it stays easy to read.
   what the stage holds: *Not grown yet*, *Grown to generation N, not saved*, *Grown to
   generation N, saved* (saved or opened, and unchanged since: *Continue* or a new answer makes it
   unsaved again), or *Settings changed since the last run* (the stage previews the new world).
+  It is a `role="status"` region, so screen readers hear the change. The messages *Saved to* and
+  *Opened* go away as soon as they no longer describe the run on the stage.
 - **GIF export** (`ui/run_gif.py`, the *GIF* popover beside *Save run*): the grid alone in its exact
   colours, repeating, with a pause on the last generation; made only when *Download GIF* is pressed.
   At most 300 frames, fewer in large worlds: longer runs show every 2nd, 5th, 10th ... generation and
   the last one, and the popover says so. Random rules: only stored generations. 1D automata: the
   diagram grows downwards and scrolls after 300 rows.
-  It is a `role="status"` region, so screen readers hear the change.
 - **Saved runs page**: a shelf of petri dishes, one per stored run (newest first), each showing
   what grew in the run: its last generation (1D runs: the generations up to it), drawn like the
   known-automata dishes (`run_logic.run_dish`, `dish_png`). Under each dish: automaton, number
   of generations, date. *Open run* loads the selected run and returns to the Lab, where it is
-  shown with the current settings until they change. With no runs, the page says how to make one
+  shown with the current settings until they change. *Continue* and *Save run* work on it whatever
+  automaton step 1 holds, even none; when that is another one, the status line names the run's
+  automaton (*Rule 30: grown to generation 10, saved*). With no runs, the page says how to make one
   and links back to the Lab. Above the shelf (GUI distinction track, step 6): *Find a run*
-  (every word must appear in the automaton's name or the date, e.g. "life 6 dec") and one chip
+  (every word must appear in the automaton's name or the date, e.g. "life 6 dec"; a number matches
+  a whole number, so 6 does not find 2026) and one chip
   per automaton on the shelf (several can be picked); the caption counts the runs shown. *Discard
   run* (beside *Open run*) asks in a popover, naming the run, before it deletes the folder; a
   run open in the Lab that came from it stays in memory and is saved to a new folder next time.
@@ -671,7 +677,8 @@ an upright, unjoined print handwriting, so it stays easy to read.
   popover. The delay can be changed before playing or while paused, not while playing. Only the
   viewer reruns on each tick (`st.fragment` with `run_every`). While playing, the arrows are
   disabled and the slider is replaced by a progress bar: a slider changed by the server on every
-  tick would send its older position back with the next click (e.g. *Skip*).
+  tick would send its older position back with the next click (e.g. *Skip*). In a large world the
+  old slider can still answer after *Play* was pressed, so its messages are ignored while playing.
 - **Run vs preview**: a run is shown only for the automaton and world settings it was made with.
   Changing either shows the new initial world instead (so the effect of a setting is visible
   immediately), and *Continue* / *Save run* are hidden; returning to the run's settings shows the
@@ -704,7 +711,9 @@ an upright, unjoined print handwriting, so it stays easy to read.
   pattern, an unknown symbol, a limit too high) appear next to the inputs and add nothing.
 - Every source of a definition (English text, known automaton, form, JSON) produces the same JSON
   and goes through the same validator. Errors and warnings name the field and say how to fix it;
-  warnings never block.
+  warnings never block. Errors in the form or the JSON are listed in step 1, where they are fixed,
+  and in the *Definition* tab. An uploaded file may be UTF-8, with or without a byte order mark, or
+  UTF-16. Names are shown as typed, never as Markdown.
 - **Form builder** (*Build*): name, grid size, a states table (name, one-character symbol, colour),
   default state, edges, neighbourhood and a rules table that reads like a sentence: *cell in
   state* / *becomes* / *when it has* (always, exactly, at least, one of, between, ...) /
