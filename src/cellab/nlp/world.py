@@ -44,7 +44,7 @@ KNOWN = {
     r"forest fire": "forest-fire",
     r"sir (?:epidemic|model)": "sir-epidemic",
     r"voter model": "voter",
-    r"wire ?world\b": "wireworld",
+    r"wire[- ]?world\b": "wireworld",
 }
 # Words that can not be (part of) a state name in a list of states.
 _NOT_NAMES = (
@@ -68,8 +68,10 @@ def _list_of(name: str) -> str:
 _KIND = r"(?:(?:cell )?(?:states?|types?|kinds?|colours)(?: of cells?)?|opinions|parties|values)"
 _ALSO_CELLS = rf"{_NAME}(?: cells?)?"  # "dead cells and alive cells"
 # A sentence about the world itself, so that "with dead and alive cells" is no condition.
+_EVENT = r"\b(?:if|when|whenever|unless|becomes|surrounded|next to|touching"
+_HAPPENS = re.compile(rf"{_EVENT})\b")
 _WORLD = re.compile(
-    r"(?!.*\b(?:if|when|whenever|unless|becomes|surrounded|next to|touching"
+    rf"(?!.*{_EVENT}"
     r"|(?<!wrap )(?<!wraps )around)\b)"
     r".*\b(?:grid|world|board|map|matrix|lattice|universe|torus|forest|field|automaton|row)\b"
 )
@@ -163,7 +165,7 @@ _FILLER_WORDS = """
 _REQUEST = re.compile(
     r"^(?:please )?(?:"
     r"(?:(?:i|we) (?:want|need|have|would like)(?: to (?:have|use|see))?|i'd like(?: to have)?"
-    r"|take|imagine|define"
+    r"|take|imagine|define|show"
     r"|(?:(?:(?:i|we) (?:want|would like)|i'd like) to |let's |let us )?"
     r"(?:create|make|build|generate|set up|simulate|model))"
     r"(?: me)?(?: (?:this|it))?"
@@ -174,7 +176,10 @@ _REQUEST = re.compile(
     r"|in (?:this|my|our|the) (?:automaton|world|model|simulation|game),?)\b"
 )
 # "a grid of square cells", "use the rules of Conway's Game of Life"
-_IDLE = re.compile(r"\bsquare(?= cells?\b)|\bthe rules? of(?= \|)")
+_IDLE = re.compile(
+    r"\bsquare(?= cells?\b)|\bthe rules? of(?= (?:brian |silverman's )*\|)|(?<=\|) rules?\b"
+    r"|\b(?:brian )?silverman's(?= \|)|(?<=\|) by (?:brian )?silverman\b"
+)
 _COUNT = re.compile(rf"\bwith (?P<n>{N}) (?:possible )?(?:states|opinions|colours|parties)\b")
 _ONE_ROW = re.compile(r"\b(?:one|1)[- ]?d(?:imensional)?\b")
 _SHARE_OF_CELLS = re.compile(r"\b(?:with|where) \d+(?:\.\d+)? ?(?:%|percent)")
@@ -427,6 +432,11 @@ def _phrases(words: dict[str, str], one_row: bool = False) -> list[_Phrase]:
 # --- Reading --------------------------------------------------------------------------------
 
 
+def _names_known(text: str) -> bool:
+    patterns = [rf"\b{pattern}" for pattern in KNOWN] + [pattern for pattern, _ in SHORTHANDS]
+    return any(re.search(pattern, text) for pattern in patterns)
+
+
 def _split_names(text: str) -> list[str]:
     names = [re.sub(r" cells?$", "", n.strip()) for n in re.split(_COMMA, text)]
     return [re.sub(r"^an? (?=\S)", "", n) for n in names if n]
@@ -452,6 +462,8 @@ class _Reader:
                     self.world.refused = True
                 else:
                     self.world.tell(facts, *sentence.source(*match.span()))
+                # "B3/S23 on a grid" lists no cell types
+                left = left[: match.start()] + "|" * len(match[0]) + left[match.end() :]
                 break
         if START_CUE.match(sentence.text):
             return  # "start with a mix of trees and fire" declares nothing
@@ -504,6 +516,9 @@ class _Reader:
             names = [own.get(name) for name in world.states]
             if None not in names and len(set(names)) == len(names) == len(set(own.values())):
                 world.states = names
+        if world.known == "seeds" and {"seed", "seeds"}.intersection(world.states or ()):
+            words = world.said["known"]
+            world.problem(f'"{words}": seeds are one of the cell types here, not the automaton.')
         if not world.cyclic or world.known or world.refused:
             return
         if world.states:
@@ -522,7 +537,8 @@ class _Reader:
         left = _REQUEST.sub(lambda m: "|" * len(m[0]), left)
         cue = START_CUE.search(left) or self.start.names.search(left)
         # "Game of Life on a 64x64 grid with 30% alive cells"
-        cue = cue or (_WORLD.match(left) and _SHARE_OF_CELLS.search(left))
+        about_world = _WORLD.match(left) or (_names_known(left) and not _HAPPENS.search(left))
+        cue = cue or (about_world and _SHARE_OF_CELLS.search(left))
         if cue or self.after_start:
             masked, about_start = self.start.scan(left)
             only_rest = all(f.kind == "rest" for f in about_start)

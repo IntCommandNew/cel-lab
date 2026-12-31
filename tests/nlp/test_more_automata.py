@@ -109,3 +109,134 @@ def test_electron_head_and_conductor():
 def test_no_cell_survives(said, plain):
     world = "Cells are dead or alive. A dead cell becomes alive with 2 alive neighbours. "
     assert behaviour(read(world + said)) == behaviour(read(world + plain))
+
+
+# --- The names in the sentences people put them in -------------------------------------------
+
+NAMES = {
+    "highlife": ["HighLife", "high life", "High-Life", "B36/S23", "S23/B36"],
+    "seeds": ["Seeds", "SEEDS", "B2/S", "Brian Silverman's Seeds"],
+    "wireworld": ["Wireworld", "wire world", "Wire-World", "Brian Silverman's Wireworld"],
+}
+FRAMES = [
+    "{}",
+    "The {} automaton.",
+    "Simulate {}.",
+    "I want to simulate {}.",
+    "Show me {}.",
+    "Let's simulate the {} automaton.",
+    "Create a {} automaton.",
+    "{} rules.",
+    "The {} rule.",
+    "Use the rules of {}.",
+    "This is {}.",
+    "{} by Brian Silverman.",
+]
+SIZED = [
+    "{} on a 50 x 40 grid.",
+    "{} with a 50 x 40 grid.",
+    "{} on a grid of 50 x 40 cells.",
+    "{}, 50 x 40.",
+    "The grid is 50 x 40. {}.",
+    "A 50 x 40 {} world.",
+    "{} on a 50x40 torus.",
+    "Simulate {} on a 50 x 40 grid.",
+]
+
+
+@pytest.mark.parametrize("preset_id", NAMES)
+@pytest.mark.parametrize("frame", FRAMES + SIZED)
+def test_names_in_sentences(frame, preset_id):
+    known = load_preset(preset_id).automaton
+    for name in NAMES[preset_id]:
+        a = read(frame.format(name))
+        assert (a.states, a.rules, a.initial_world) == (
+            known.states,
+            known.rules,
+            known.initial_world,
+        ), name
+        assert (a.grid.width, a.grid.height) == ((50, 40) if frame in SIZED else (40, 30)), name
+
+
+@pytest.mark.parametrize("name", ["HighLife", "Seeds", "B2/S", "Game of Life", "B3/S23"])
+def test_a_share_of_cells_after_the_name(name):
+    a = read(f"{name} with 10% alive cells.")
+    assert a.initial_world.probabilities == (("alive", 0.1),)
+
+
+@pytest.mark.parametrize("text", ["Use seeds.", "The seeds automaton.", "Seeds."])
+def test_seeds_as_a_cell_type_and_a_name_are_asked_about(text):
+    result = parse(f"Cells are dirt or seeds. {text}")
+    assert result.automaton is None
+    assert "seeds are one of the cell types" in " ".join(i.message for i in result.issues)
+
+
+# --- Free wording ---------------------------------------------------------------------------
+
+WORDINGS = [
+    (
+        "highlife",
+        "Cells are alive or dead. A dead cell with 3 or 6 live neighbours comes to life. A live "
+        "cell with 2 or 3 live neighbours stays alive. Every other cell dies or stays dead.",
+    ),
+    (
+        "highlife",
+        "Cells are dead or alive. A cell is born with 3 or 6 live neighbours. Live cells with 2 "
+        "or 3 live neighbours survive. All other cells die.",
+    ),
+    (
+        "highlife",
+        "Two cell types: dead, alive. dead -> alive if 3 or 6 alive neighbours. alive -> dead if "
+        "fewer than 2 alive neighbours. alive -> dead if more than 3 alive neighbours.",
+    ),
+    (
+        "seeds",
+        "Cells are dead or alive. A cell is born if it has exactly two live neighbours. Live cells "
+        "always die.",
+    ),
+    (
+        "seeds",
+        "Cells are dead or alive. Live cells always die. A cell is born if it has exactly two live "
+        "neighbours.",
+    ),
+    (
+        "seeds",
+        "Cells are dead or alive. Live cells never survive. A dead cell comes to life when it has "
+        "exactly 2 live neighbours.",
+    ),
+    (
+        "wireworld",
+        "Cells are empty, wire, electron-head or electron-tail. An electron-head becomes an "
+        "electron-tail. An electron-tail becomes wire. A wire becomes an electron-head if it has "
+        "between 1 and 2 electron-head neighbours.",
+    ),
+    (
+        "wireworld",
+        "Cells are empty, wire, head or tail. A wire becomes a head if it has at least 1 and at "
+        "most 2 head neighbours. A head turns to a tail. A tail turns back to wire.",
+    ),
+]
+
+
+@pytest.mark.parametrize(("preset_id", "text"), WORDINGS)
+def test_free_wording(preset_id, text):
+    result = parse(text)
+    assert not [i for i in result.issues if i.level != "info"]
+    assert behaviour(result.automaton) == behaviour(load_preset(preset_id).automaton)
+
+
+def test_born_is_not_about_living_cells():
+    world = "Cells are dead or alive. A cell is born with 6 live neighbours. "
+    plain = "Cells are dead or alive. A dead cell becomes alive with 6 live neighbours. "
+    rest = "A live cell survives with 2 or 3 live neighbours, otherwise it dies."
+    assert behaviour(read(world + rest)) == behaviour(read(plain + rest))
+
+
+def test_born_otherwise_dies_keeps_the_cells_that_would_be_born():
+    a = read("Cells are dead or alive. A cell is born with 3 live neighbours, otherwise it dies.")
+    assert behaviour(a) == behaviour(
+        read(
+            "Cells are dead or alive. A dead cell becomes alive with 3 live neighbours. "
+            "A live cell survives with 3 live neighbours, otherwise it dies."
+        )
+    )

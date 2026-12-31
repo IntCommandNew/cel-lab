@@ -336,7 +336,8 @@ opposite of what was said to stay, so "2 or 3 survive, otherwise it dies" become
 count, the first one counts and a warning names the count. "And" and "or" are not mixed in one
 condition, because that has two meanings. A rule sentence has at most 500 characters.
 
-**Decided readings:** a bare number is exact ("3 live neighbours" = exactly 3); a known automaton's
+**Decided readings:** a bare number is exact ("3 live neighbours" = exactly 3); "a cell is born"
+is about dead cells, whatever is said about living ones; a known automaton's
 name can be combined with changes ("Game of Life on a 100 by 100 grid" keeps the rules, changes the
 size). With a rule notation the user can name the states: "Cells are white or black. Rule 90" (the
 background, or else the first one, counts as 0 or dead), and the reading is reported. A majority is

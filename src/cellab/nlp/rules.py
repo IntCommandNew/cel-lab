@@ -39,6 +39,7 @@ _VERBS = {
     r"wakes? up|awakens?": "awake",
     r"falls? asleep": "asleep",
 }
+_BIRTH = re.compile(r"(?:is|are) born|comes? (?:to life|alive)")
 _KEEP = (
     r"(?:survives?|lives? on|(?:does|do) not change|never changes?|(?:stays?|remains?)"
     r"(?: (?:the same|unchanged|as (?:it is|they are)))?|(?:is|are) unchanged"
@@ -85,6 +86,9 @@ class _Event:
     words: str  # the user's
     chance: float | None = None  # None = certain
     place: tuple[int, int] = (0, 0)  # of the words, in the original text
+    # "a cell is born if ...", for a cell that lives already: only says that it is not one of the
+    # cells of an "otherwise it dies", and nothing next to a clause about living cells
+    alive_already: bool = False
 
 
 class RuleReader:
@@ -291,6 +295,7 @@ class RuleReader:
             when = conditions[0]
 
         general = bool(match["any"]) or everything_else
+        born = False
         target: str | None = None
         words = self.world.quote(*whole)
         if match["to"] or match["stay"]:
@@ -304,6 +309,7 @@ class RuleReader:
                 self.world.problem(f'"{words}" needs a cell type called {word}.')
                 return spans
             others = [s for s in states if s != target]
+            born = general and bool(others) and bool(_BIRTH.fullmatch(match["verb"]))
             if general and others and match["verb"] in ("live", "lives") and not other:
                 self.world.problem(
                     f'"{words}" also brings {" and ".join(others)} cells to life. If only {target} '
@@ -314,7 +320,10 @@ class RuleReader:
             states = [self.words["alive"]]
         explicit = not (general and (match["to"] or match["verb"]))
         value = self._value(chance)
-        new = [_Event(s, target or s, when, other, explicit, words, value, whole) for s in states]
+        new = [
+            _Event(s, target or s, when, other, explicit, words, value, whole, born and s == target)
+            for s in states
+        ]
         self.events += new
         self.subject = states
         if chance:
@@ -365,6 +374,7 @@ class RuleReader:
             if len({e.to for e in others}) > 1:
                 self.world.problem(f'"{others[0].words}" contradicts "{others[1].words}".')
             stays = [e for e in of_state if not e.other and e.to == state and e.when != "always"]
+            stays = [e for e in stays if not e.alive_already] or stays
             if any(not e.other and e.to == state and e.when == "always" for e in of_state):
                 continue  # "fire stays fire": it is not one of the other cells
             if others:
@@ -399,9 +409,13 @@ class RuleReader:
     def _stays_before(self, event: _Event) -> list[Condition]:
         """Conditions under which an earlier clause keeps the cell; warns when clauses disagree."""
         stays = []
+        if event.alive_already:
+            return stays
         mine = counts_allowed(event.when, self.size)
         for earlier in self.events[: self.events.index(event)]:
             about_same = earlier.state == event.state and not earlier.other
+            if earlier.alive_already:
+                continue
             if not about_same or earlier.to == event.to or earlier.chance:
                 continue  # where a draw fails, the later rules decide
             if earlier.when == "always":  # "dead cells stay dead" only says what is the default

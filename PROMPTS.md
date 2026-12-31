@@ -3916,3 +3916,17 @@ ok, you can go ahead with the plan
   the parser reads their names, "electron head", "conductor" and "No live cell survives". New corpus
   files and tests, docs updated, checked in a browser. All tests pass; committed on
   `feature/more-automata`.
+
+### 2026-12-31 16:15 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+could you do more extensive testing on checking if the new presets are properly included when using the parser?
+````
+
+- **Result:** Tested the new presets through the parser: 736 name and sentence combinations, 23 free
+  descriptions, lookalikes, changed presets, *Describe* in a browser. Fixed refused name forms and two
+  older misreadings (`B3/S23 on a ... grid` read as cell types; "a cell is born" applied to living
+  cells). 78 tests added.

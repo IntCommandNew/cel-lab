@@ -48,6 +48,8 @@ _WORDINGS = (
     ),
     (r"\b(?:is|are|gets?) (?:turned|changed|converted|transformed) (?:in)?to\b", "becomes"),
     (r"\bno (?:(?:live|living|alive) )?cells? (?:ever )?survives?\b", "every live cell dies"),
+    (r"\bnever survives?\b", "dies"),
+    (r"\bdies? or (?:stays?|remains?) dead\b", "dies"),
     (r"\belectron[- ]head(?=s?\b)", "head"),  # Wireworld's cells
     (r"\belectron[- ]tail(?=s?\b)", "tail"),
     (r"\bneighbor", "neighbour"),
