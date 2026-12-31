@@ -3851,3 +3851,16 @@ yep, go ahead, show it for possible rules too
 - **Result:** Button that takes an unread sentence out of a description (`nlp/leave_out.py`,
   `questions.py`, `ui/order_slip.py`), with a note when it may be a rule or a setting; tests and docs.
   Checked in a browser at 1440 and 390 px and with random texts.
+
+### 2026-12-31 14:58 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+ok beforehand, can you check everything works? also, a check in browser to see if all the button show up properly (and also look ok according the current design) would be useful
+````
+
+- **Result:** Checked every page and button state in a browser at 1440 and 390 px. Fixed: long answers
+  were cut off on a phone, clearer wording of the leave-out note, "it" no longer called a wrong cell
+  type. All tests pass. Seen, not changed: the World title is hard to read on a phone.

@@ -93,6 +93,12 @@ def test_other_sentences_never_run_together():
     assert not any("Odd things" in q.message and q.leave_out for q in _asked(text))
 
 
+def test_it_is_not_called_a_wrong_cell_type():
+    (error, _) = parse(f"{LIFE} An alive cell explodes. Otherwise it dies.").errors
+    assert "explodes" in error.message
+    assert not any('"it"' in e.message for e in parse(f"{LIFE} Otherwise it dies.").errors)
+
+
 def _asked(text):
     return questions(parse(text))
 

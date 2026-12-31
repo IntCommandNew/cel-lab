@@ -135,6 +135,10 @@ textarea[aria-label="Describe the automaton in English"] { padding: 0 0.75rem; f
 .st-key-slip_copy::before { left: -1px; border-radius: 0 0.45rem 0.45rem 0; }
 .st-key-slip_copy::after { right: -1px; border-radius: 0.45rem 0 0 0.45rem; }
 /* The text as the lab marked it: a tint and an underline style per kind, never colour alone. */
+/* Answers can be as long as a condition: they wrap, because their ends tell them apart. */
+[class*="st-key-answer_"] button { height: auto; min-height: 2.5rem; }
+[class*="st-key-answer_"] button :is(div, span, p) { white-space: normal; overflow: visible;
+  text-align: left; }
 .cl-slip-marked p { margin: 0; max-height: 15rem; overflow-y: auto; white-space: pre-wrap;
   overflow-wrap: anywhere; line-height: 1.75; font-size: 1rem; }
 .cl-slip-marked p:focus-visible { outline: 2px solid #1F5FA6; outline-offset: 3px; }

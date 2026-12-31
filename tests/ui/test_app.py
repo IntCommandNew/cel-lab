@@ -467,7 +467,7 @@ def test_fix_by_leaving_an_unread_sentence_out_and_undo(app):
 
 def test_fix_that_may_lose_a_rule_says_so(app):
     describe(app, "Cells are ready, firing or tired. After firing, a cell is tired.")
-    assert "without it the automaton can be different" in app.error[0].value
+    assert "Leaving it out can change the automaton" in app.error[0].value
     assert "Leave it out anyway" in [b.label for b in app.button]
 
 

@@ -14,7 +14,7 @@ from cellab.nlp.words import NUMBER, state_words
 
 LABEL = "Leave this sentence out"
 LABEL_ANYWAY = "Leave it out anyway"
-NOTE = "It may be a rule or a setting: without it the automaton can be different."
+NOTE = "Leaving it out can change the automaton: it may be a rule or a setting."
 
 # "Otherwise it dies" after another sentence would speak of other cells.
 _CONTINUES = re.compile(
