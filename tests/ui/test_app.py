@@ -721,6 +721,21 @@ def test_continue_extends_the_run(app):
     assert headline(app) == "**Game of Life**: generation 100 of 100."
 
 
+def test_gif_menu_is_there_once_there_is_a_run(app):
+    def downloads():
+        return [b.label for b in app.get("download_button")]
+
+    assert "Download GIF" not in downloads()
+    run_button(app).click().run()
+    assert "Download GIF" in downloads()
+    assert "51 frames: every generation." in [c.value for c in app.caption]
+    app.segmented_control(key="r_gif_speed").set_value("Fast").run()
+    button(app, "Continue").click().run()
+    assert not app.exception
+    assert app.segmented_control(key="r_gif_speed").value == "Fast"
+    assert "101 frames: every generation." in [c.value for c in app.caption]
+
+
 def test_save_and_open_a_run(app, tmp_path, monkeypatch):
     monkeypatch.setenv("CELLAB_RUNS_DIR", str(tmp_path))
     app.number_input(key="r_generations").set_value(12).run()

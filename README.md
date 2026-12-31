@@ -94,6 +94,7 @@ Everything you can write, with examples, is in the **[language guide](docs/LANGU
   answer says whether it is confirmed, not found within a search limit, or not applicable (e.g.
   cycles under random rules), and is saved with the run.
 - **Save & resume** experiments; every run is reproducible from its definition, seed and parameters.
+- **GIF export:** any run as an animation, for slides and documents.
 - **Built-in examples:** Game of Life, Brian's Brain, Rule 30, Cyclic CA, Forest Fire, Voter model,
   Crystal growth, SIR epidemic, HighLife, Seeds, Wireworld; Forest Fire and SIR also in versions
   with chances.
@@ -204,7 +205,7 @@ streamlit run src/cellab/ui/app.py
 3. **Run** a number of generations and play them back. *Continue* adds more.
 4. **Analysis:** ask a question, for example "How many alive cells after 50 steps?".
 5. **Save run** keeps the automaton, the settings, the generations and the answers. *Saved runs*
-   opens it again, to look at or to continue.
+   opens it again, to look at or to continue. **GIF** downloads the run as an animation.
 
 CelLab needs no configuration. Two optional environment variables change where it looks for files:
 

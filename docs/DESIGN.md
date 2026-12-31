@@ -616,6 +616,11 @@ an upright, unjoined print handwriting, so it stays easy to read.
   what the stage holds: *Not grown yet*, *Grown to generation N, not saved*, *Grown to
   generation N, saved* (saved or opened, and unchanged since: *Continue* or a new answer makes it
   unsaved again), or *Settings changed since the last run* (the stage previews the new world).
+- **GIF export** (`ui/run_gif.py`, the *GIF* popover beside *Save run*): the grid alone in its exact
+  colours, repeating, with a pause on the last generation; made only when *Download GIF* is pressed.
+  At most 300 frames, fewer in large worlds: longer runs show every 2nd, 5th, 10th ... generation and
+  the last one, and the popover says so. Random rules: only stored generations. 1D automata: the
+  diagram grows downwards and scrolls after 300 rows.
   It is a `role="status"` region, so screen readers hear the change.
 - **Saved runs page**: a shelf of petri dishes, one per stored run (newest first), each showing
   what grew in the run: its last generation (1D runs: the generations up to it), drawn like the

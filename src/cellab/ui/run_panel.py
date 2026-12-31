@@ -33,6 +33,7 @@ from cellab.storage import (
 from cellab.ui.components import empty_bench, showing, swatch
 from cellab.ui.draw_widget import draw_widget
 from cellab.ui.recorder import recorder_html
+from cellab.ui.run_gif import SPEEDS, gif_generations, gif_name, gif_note, run_gif
 from cellab.ui.run_logic import (
     DEFAULT_PLAY_DELAY,
     PLAY_DELAYS,
@@ -453,7 +454,7 @@ def _status_lamp(kind: str, sentence: str) -> None:
 
 def run_toolbar(automaton: Automaton, world: np.ndarray | None, setting: dict) -> None:
     """The incubator's control panel above the stage: a status line with Options, then the
-    generation counter, Run, Continue and Save run."""
+    generation counter, Run, Continue, Save run and GIF."""
     ss = st.session_state
     with st.container(key="run_bar", gap="small"):
         with st.container(horizontal=True, vertical_alignment="center", key="run_bar_head"):
@@ -541,6 +542,27 @@ def _run_buttons(
                 ss.run_notice = f"Saved: {name}. Find it under Saved runs."
             except OSError as exc:
                 ss.run_error = f"The run could not be saved: {exc}"
+        _gif_menu(run)
+
+
+def _gif_menu(run) -> None:
+    """The run as an animation, for slides and documents."""
+    with st.popover("GIF", icon=":material/animation:", help="Save the run as an animation."):
+        speed = st.segmented_control(
+            "Speed", list(SPEEDS), required=True, **keep("r_gif_speed", "Normal", "default")
+        )
+        available = view_options(run)
+        shown, every = gif_generations(run, available)
+        st.caption(gif_note(run, available, shown, every))
+        # a function, so that the file is only made when it is asked for
+        st.download_button(
+            "Download GIF",
+            lambda: run_gif(run, shown, SPEEDS[speed]),
+            file_name=gif_name(run),
+            mime="image/gif",
+            icon=":material/download:",
+            on_click="ignore",
+        )
 
 
 # --- World tab ------------------------------------------------------------------------------

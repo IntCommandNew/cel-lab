@@ -539,20 +539,20 @@ textarea[aria-label="World as text"] { padding: 0.6rem; background-color: #FDFCF
   background: transparent; }
 .st-key-run_bar [data-testid="stNumberInputContainer"] button:hover:enabled {
   color: #FFFFFF; background: rgba(238, 235, 248, 0.14); }
-.st-key-run_bar_keys [data-testid="stButton"] button { box-shadow: inset 0 1px 0 #FFFFFF,
+.st-key-run_bar_keys :is(.stButton, .stPopover) button { box-shadow: inset 0 1px 0 #FFFFFF,
   0 2px 0 #C3C9D5; background: linear-gradient(#FFFFFF, #F1F3F7); }
-.st-key-run_bar_keys [data-testid="stButton"] button[kind="primary"] {
+.st-key-run_bar_keys :is(.stButton, .stPopover) button[kind="primary"] {
   background: linear-gradient(#2A6DB8, #1F5FA6); box-shadow: inset 0 1px 0 rgba(255, 255, 255,
   0.25), 0 2px 0 #163F70, 0 0 0.8rem rgba(31, 95, 166, 0.25); }
-.st-key-run_bar_keys [data-testid="stButton"] button:active:enabled { translate: 0 2px;
+.st-key-run_bar_keys :is(.stButton, .stPopover) button:active:enabled { translate: 0 2px;
   box-shadow: none; }
 /* the key shadows above replace the box-shadow Streamlit draws its focus ring with */
-.st-key-run_bar_keys [data-testid="stButton"] button:focus-visible {
+.st-key-run_bar_keys :is(.stButton, .stPopover) button:focus-visible {
   outline: 2px solid #1F5FA6; outline-offset: 2px; }
-.st-key-run_bar_keys [data-testid="stButton"] button:disabled { box-shadow: none;
+.st-key-run_bar_keys :is(.stButton, .stPopover) button:disabled { box-shadow: none;
   background: #E9ECF1; }
 @media (prefers-reduced-motion: reduce) {
-  .st-key-run_bar_keys [data-testid="stButton"] button:active:enabled { translate: none; }
+  .st-key-run_bar_keys :is(.stButton, .stPopover) button:active:enabled { translate: none; }
 }
 /* The population chart as a chart recorder's strip: paper with a major grid (one line per
    axis label, --nx x --ny divisions) and a minor one (5 per division), perforated edges, the

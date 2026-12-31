@@ -348,10 +348,11 @@ Streamlit's own.
   *Generations* printed on the plate (the field keeps it as its accessible name) beside a
   counter window, dark like the eyepiece (`{colors.scope-body}`, inset shadow) with bold mono
   digits `#FFF3CF` that glow faintly; *Run N generations* as the lit key (primary, a slight
-  bevel); *Continue* and *Save run* as plain keys that press down 2px (not with reduced motion).
+  bevel); *Continue*, *Save run* and *GIF* (a popover: speed, what it will show, *Download GIF*) as
+  plain keys that press down 2px (not with reduced motion).
   Keyboard focus on the keys: a 2px accent outline. Tab order: *Options*, counter, Run, Continue,
-  Save run (the last two only once there is a run).
-  The counter with Run, and Continue with Save, are pairs: a narrow column wraps between them.
+  Save run, GIF (the last three only once there is a run).
+  The counter with Run, and Continue with Save and GIF, are groups: a narrow column wraps between them.
   On a phone the status sentence wraps beside *Options*.
 - **Stage**: the World tab's content on white; it holds the eyepiece, the playback controls and
   the counts line.

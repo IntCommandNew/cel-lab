@@ -3930,3 +3930,41 @@ could you do more extensive testing on checking if the new presets are properly 
   descriptions, lookalikes, changed presets, *Describe* in a browser. Fixed refused name forms and two
   older misreadings (`B3/S23 on a ... grid` read as cell types; "a cell is born" applied to living
   cells). 78 tests added.
+
+### 2026-12-31 16:22 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+i checked and merged it, check main and let me know what next
+````
+
+- **Result:** Checked `main` after PR #71: identical to the branch, all tests and checks run again.
+  Listed what can come next. No code changed.
+
+### 2026-12-31 16:24 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+ok you can do 1 and 2. send the plan first
+````
+
+- **Result:** Read the code, tried out GIF sizes and the refused sentence, and sent the plan for two
+  branches: GIF export of a run; phone stage title with "born with 3 and survives with 2 or 3".
+  Nothing built yet; waiting for the go-ahead.
+
+### 2026-12-31 16:25 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yep, go ahead, and no need for the generation number on the gif
+````
+
+- **Result:** Built GIF export on `feature/gif-export`: `ui/run_gif.py`, a *GIF* menu beside *Save run*,
+  tests, docs; checked with real downloads in a browser. The phone title and "born with 3" follow on
+  their own branch after the merge.
