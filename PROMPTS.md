@@ -3968,3 +3968,16 @@ yep, go ahead, and no need for the generation number on the gif
 - **Result:** Built GIF export on `feature/gif-export`: `ui/run_gif.py`, a *GIF* menu beside *Save run*,
   tests, docs; checked with real downloads in a browser. The phone title and "born with 3" follow on
   their own branch after the merge.
+
+### 2026-12-31 16:31 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+ok can you do some more in-browser testing beforehand?
+````
+
+- **Result:** Tested the GIF menu in a browser in 13 situations (speeds, continued and reopened runs,
+  random rules, playback, keyboard, long and large runs); downloads compared with the simulation. No
+  problem in the app found, no code changed.
