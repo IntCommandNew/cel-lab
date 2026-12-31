@@ -6,6 +6,8 @@ import re
 
 from cellab.model import Issue, validate
 from cellab.nlp.assemble import build_definition
+from cellab.nlp.combine import combine
+from cellab.nlp.families import known_definition
 from cellab.nlp.leave_out import leave_out
 from cellab.nlp.normalize import Sentence, sentences
 from cellab.nlp.result import UNREAD, ParseResult, Span
@@ -80,6 +82,11 @@ def parse(text: str, explain: bool = True) -> ParseResult:
     rules, unread = read_rules(world)
     _explain(world, found, unread, MAX_EXPLAINED if explain else 0)
     definition, notices = build_definition(world, [rule for rule, _ in rules])
+    sources = [words for _, words in rules]
+    if definition is not None and world.known:  # its rules come from the words that named it
+        known_words = world.said.get("threshold", world.said["known"])
+        known_name = known_definition(world.known)["name"] if world.name else definition["name"]
+        sources = combine(definition, known_name, known_words, rules, world.told, world.problem)
     issues = world.issues + notices
     automaton = None
     if definition is not None:
@@ -88,10 +95,6 @@ def parse(text: str, explain: bool = True) -> ParseResult:
         found_wrong = [
             i for i in checked.issues if not (unread and not rules and i.path == "rules")
         ]  # "there are no rules" is no news when the rules could not be read
-        sources = [words for _, words in rules]
-        if world.known and not rules:  # its rules come from the words that named it
-            source = world.said.get("threshold", world.said["known"])
-            sources = [source] * len(definition["rules"])
         issues += _in_the_users_words(found_wrong, sources)
     if automaton and (note := pattern_note(world, automaton)):
         issues.append(Issue("info", "", note))

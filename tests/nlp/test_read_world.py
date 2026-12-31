@@ -145,13 +145,6 @@ def test_a_known_automaton_with_other_states():
     assert definition is None and "has the states dead, alive" in issues[0].message
 
 
-def test_own_rules_replace_the_known_ones():
-    rules = [{"from": "dead", "to": "alive"}]
-    definition, issues = build_definition(read("Game of Life"), rules)
-    assert definition["rules"] == rules
-    assert any("replace" in i.message for i in issues)
-
-
 @pytest.mark.parametrize(
     ("text", "message"),
     [

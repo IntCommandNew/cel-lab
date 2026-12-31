@@ -13,18 +13,22 @@ from dataclasses import dataclass, replace
 
 from cellab.model import Not, Rule, describe_rule
 from cellab.model.definition import condition_from_dict
+from cellab.nlp.assemble import as_declared
 from cellab.nlp.chances import Chance, take_chance
+from cellab.nlp.combine import RulesTold, Said
 from cellab.nlp.conditions import (
     NEIGHBOUR_TOTAL,
     Condition,
     ConditionReader,
     counts_allowed,
     negate,
+    read_quantity,
 )
 from cellab.nlp.every_state import CycleSentence, MajoritySentence, Moves
+from cellab.nlp.families import known_definition
 from cellab.nlp.normalize import Sentence
 from cellab.nlp.result import PROBLEM, Span
-from cellab.nlp.words import read_number, state_words
+from cellab.nlp.words import NUMBER, read_number, state_words
 from cellab.nlp.world import World, neighbourhood_of
 
 # Verbs that name the new state themselves -> a word for that state.
@@ -50,6 +54,7 @@ _TIME = (
     r"|,? (?:per|(?:(?:in|at) )?(?:each|every)) (?:generation|step|turn|tick))?"
 )
 _IF = r"(?:only )?(?:if|when|whenever|as long as|provided(?: that)?)"
+_ONLY = re.compile(r"\bonly (?:if|when|whenever|as long as|provided)\b")
 _LEAD = (
     r"(?:(?:(?:the )?rules?(?: are)?|births?|survival|deaths?) ?: ?)?"
     r"(?:(?:similarly|also|finally|then|and|but"
@@ -89,6 +94,7 @@ class _Event:
     # "a cell is born if ...", for a cell that lives already: only says that it is not one of the
     # cells of an "otherwise it dies", and nothing next to a clause about living cells
     alive_already: bool = False
+    only: bool = False  # "only if ...": never otherwise
 
 
 class RuleReader:
@@ -101,9 +107,23 @@ class RuleReader:
         self.events: list[_Event] = []
         self.drawn: list[_Event] = []  # by the clause before, if it had a chance (same sentence)
         self.subject: list[str] | None = None  # what "it" is
+        self.counted: str | list[str] | None = None  # by the condition before (same sentence)
+        self.whole = False  # one sentence was the rule of every state
+        self.known_from = self._known_from()
         self.clause, self.if_first = self._patterns()
         self.majority = MajoritySentence(self.names, self.size)
         self.cycle = CycleSentence(self.words, self.names, self.conditions)
+
+    def _known_from(self) -> set[str]:
+        """The states a known automaton, if one is named, has rules for."""
+        world = self.world
+        if not world.known:
+            return set()
+        definition = known_definition(world.known)
+        names = [s["name"] for s in definition["states"]]
+        if set(names) != set(world.state_names) and (declared := as_declared(world, names)):
+            definition = known_definition(world.known, declared[0])
+        return {rule["from"] for rule in definition["rules"] if isinstance(rule.get("from"), str)}
 
     def _neighbours(self) -> int:
         """Cells in the neighbourhood; "any of its four neighbours" tells it too."""
@@ -179,7 +199,7 @@ class RuleReader:
             return False
         for comment in reversed(list(_COMMENT.finditer(sentence.text))):
             sentence = sentence.spliced(*comment.span(), "")
-        self.drawn = []
+        self.drawn, self.counted = [], None
         for text, chance in ((sentence, None), take_chance(sentence) or (None, None)):
             if text and (moves := self.majority.read(text.text) or self.cycle.read(text.text)):
                 self._add_moves(sentence, moves, chance)
@@ -215,7 +235,7 @@ class RuleReader:
         if chance:
             self.world.spans.append(Span(*chance.place, "chance"))
         if moves.changes:
-            self.subject = list(self.names)
+            self.subject, self.whole = list(self.names), True
 
     def _clauses(self, sentence: Sentence, start: int) -> list[Span] | None:
         text = sentence.text
@@ -223,13 +243,13 @@ class RuleReader:
             return spans
         drawn = self.drawn
         for joint in _CLAUSE_JOINT.finditer(text, start):
-            before = len(self.events), self.subject
+            before = len(self.events), self.subject, self.counted
             self.drawn = drawn
             if spans := self._read_clause(sentence, start, joint.start()):
                 if rest := self._clauses(sentence, joint.end()):
                     return spans + rest
                 del self.events[before[0] :]
-                self.subject = before[1]
+                self.subject, self.counted = before[1:]
         return None
 
     def _subjects(self, match: re.Match) -> list[str] | None:
@@ -275,15 +295,30 @@ class RuleReader:
         if states is None:
             return None
 
+        # "and survives with 2 or 3", "and is born with 3" after a clause about other cells
+        implied = not (match["with"] or match["states"] or match["any"] or match["rest"])
+        birth = bool(match["verb"] and _BIRTH.fullmatch(match["verb"]))
+        alive = self.words.get("alive")
+        lives = bool(groups["keep"] and groups["keep"].startswith(("surviv", "live")))
+        if implied and birth and states == [alive]:
+            states = list(self.names)
+        elif implied and lives and alive and set(states) == set(self.names):
+            states = [alive]
+
         conditions = []
+        counted = self.counted
         spans = [Span(*whole, "rule")]
         if chance:
             spans.append(Span(*chance.place, "chance"))
         for group in ("c1", "c3", "c2"):
             if groups.get(group):
                 condition = self.conditions.read(groups[group])
+                if condition is None and counted and re.search(NUMBER, groups[group]):
+                    bare = read_quantity(groups[group])  # the same neighbours as before
+                    condition = bare and {"count": counted, **bare}
                 if condition is None:
                     return None
+                counted = condition.get("count")
                 unless = group == "c2" and groups["unless"]
                 conditions.append(negate(condition) if unless else condition)
                 a, b = match.span(group)
@@ -294,7 +329,7 @@ class RuleReader:
         if len(conditions) == 1:
             when = conditions[0]
 
-        general = bool(match["any"]) or everything_else
+        general = bool(match["any"]) or everything_else or (implied and birth)
         born = False
         target: str | None = None
         words = self.world.quote(*whole)
@@ -309,7 +344,7 @@ class RuleReader:
                 self.world.problem(f'"{words}" needs a cell type called {word}.')
                 return spans
             others = [s for s in states if s != target]
-            born = general and bool(others) and bool(_BIRTH.fullmatch(match["verb"]))
+            born = general and bool(others) and birth
             if general and others and match["verb"] in ("live", "lives") and not other:
                 self.world.problem(
                     f'"{words}" also brings {" and ".join(others)} cells to life. If only {target} '
@@ -321,11 +356,15 @@ class RuleReader:
         explicit = not (general and (match["to"] or match["verb"]))
         value = self._value(chance)
         new = [
-            _Event(s, target or s, when, other, explicit, words, value, whole, born and s == target)
+            _Event(
+                *(s, target or s, when, other, explicit, words, value, whole),
+                alive_already=born and s == target,
+                only=bool(_ONLY.search(text)),
+            )
             for s in states
         ]
         self.events += new
-        self.subject = states
+        self.subject, self.counted = states, counted
         if chance:
             self.drawn = new
         return spans
@@ -358,6 +397,19 @@ class RuleReader:
 
     # --- From events to rules ---------------------------------------------------------------
 
+    def told(self) -> RulesTold:
+        """What the sentences say, for a known automaton; after `rules`."""
+        said = [
+            Said(e.state, e.to, e.when, e.chance, e.explicit, e.words)
+            for e in self.events
+            if not e.other and not e.alive_already
+        ]
+        said += [
+            Said(e.state, e.to, "always", e.chance, False, e.words) for e in self.events if e.other
+        ]
+        only = {(e.state, e.to) for e in self.events if e.only and e.to != e.state}
+        return RulesTold(said, self.complete, only, self.whole, self.size)
+
     def rules(self, complete: bool = True) -> list[tuple[dict, str]]:
         """The ordered rules, each with the words it comes from; the first one that applies to a
         cell decides. Nothing is called missing when some sentence was not read (`complete`)."""
@@ -365,6 +417,7 @@ class RuleReader:
             if notice:
                 self.world.problem(notice, "info")
         rules: list[tuple[dict, str]] = []
+        self.complete = {e.state for e in self.events if e.other}
         self.events = settle(self.events, self.world.problem, self.world.text)
         for event in [e for e in self.events if not e.other]:
             self._add(rules, event, self._stays_before(event))
@@ -380,7 +433,10 @@ class RuleReader:
             if others:
                 self._add(rules, others[0], [e.when for e in stays])
             elif (
-                complete and any(e.explicit for e in stays) and all(e.to == state for e in of_state)
+                complete
+                and state not in self.known_from
+                and any(e.explicit for e in stays)
+                and all(e.to == state for e in of_state)
             ):
                 self.world.problem(
                     f'"{stays[0].words}": nothing says what happens to other {state} cells, so '
@@ -596,4 +652,6 @@ def read_rules(world: World) -> tuple[list[tuple[dict, str]], list[Sentence]]:
         return [], world.rest
     reader = RuleReader(world)
     unread = [sentence for sentence in world.rest if not reader.read(sentence)]
-    return reader.rules(complete=not unread), unread
+    rules = reader.rules(complete=not unread)
+    world.told = reader.told()
+    return rules, unread

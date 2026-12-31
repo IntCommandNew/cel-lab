@@ -80,7 +80,20 @@ _DRAWN = re.compile(
 )
 # "rule 30 on a row of 81 cells, starting with one alive cell": the start is its own sentence.
 _START_JOINT = re.compile(
-    r",? (?:(?:and|then|that|which) )*(?=(?:starts?|starting|begins?|beginning) (?:with|from)\b)"
+    r",? (?:(?:and|then|that|which) )*(?=(?:starts?|starting|begins?|beginning) (?:with|from) )"
+)
+# Giving the automaton a name; what it is called keeps the user's capitals.
+NAMING = re.compile(
+    r"(?:(?:please )?(?:call|name) (?:(?:the|this) automaton|it|this)"
+    r"|(?:(?:the|this) automaton|it|this) is (?:called|named)"
+    r"|(?:(?:the|its) )?name(?: is|:)) (?P<name>.+)"
+)
+# "Call it Night sky, on a 50 x 50 grid": what follows the name is its own sentence. Words that
+# only a description has; a name with a comma and one of them can be written in quotes.
+_AFTER_NAME = re.compile(
+    r"(?:, (?:and |but |with )?|,? (?=on an? [^,]*\d))"
+    r"(?=.*(?:\b(?:cells?|grid|edges?|neighbours?|rows?|columns?|states?|start(?:s|ing)?|wrap\w*"
+    r"|becomes?|born|dies?|survives?|turns?)\b|\d ?(?:x|by) ?\d))"
 )
 # "People are healthy, sick or immune": then "person" and "people" mean cells in every sentence.
 _NOUNS = (
@@ -203,6 +216,20 @@ def _split_start(sentence: Sentence) -> list[Sentence]:
     ]
 
 
+def _split_name(sentence: Sentence) -> list[Sentence]:
+    naming = NAMING.fullmatch(sentence.text)
+    if naming is None or naming["name"][0] in "\"'\u201c\u2018":
+        return [sentence]
+    match = _AFTER_NAME.search(sentence.text, naming.start("name") + 1)
+    if match is None:
+        return [sentence]
+    a, b = match.span()
+    return [
+        Sentence(sentence.text[:a], sentence.starts[:a], sentence.ends[:a]),
+        Sentence(sentence.text[b:], sentence.starts[b:], sentence.ends[b:]),
+    ]
+
+
 def _as_cells(found: list[Sentence]) -> list[Sentence]:
     """The sentences with "cell" for the word the user has for a cell, if one is introduced."""
     called = next((m["noun"] for s in found if (m := _CALLED.fullmatch(s.text))), None)
@@ -251,7 +278,8 @@ def sentences(text: str) -> list[Sentence]:
         while end > start and clean[end - 1] in _EDGES:
             end -= 1
         if start < end:
-            result += _split_start(_rewrite(clean, start, end))
+            for part in _split_name(_rewrite(clean, start, end)):
+                result += _split_start(part)
     for start, end in drawn:
         at = max(i for i, s in enumerate(result) if s.end <= start)
         rows = tuple(text[start:end].splitlines())
