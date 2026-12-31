@@ -127,18 +127,24 @@ def _ask(asked: list[Question], result: ParseResult) -> None:
     """Each question as a message tag with its answers under it."""
     errors = {i.message for i in result.errors}
     for n, question in enumerate(asked):
-        choice = len(question.answers) > 1
+        titles = ("Can't read this sentence", "Quick fix", "Which do you mean?")
+        title = titles[min(len(question.answers), 2)]
+        without = question.leave_out
+        answers = [*question.answers, *([without] if without else [])]
+        message = f"{question.message} {without.note}" if without else question.message
         with st.container(key=f"slip_question_{n}", gap="small"):
             show = st.error if question.message in errors else st.warning
-            show(plain(question.message), title="Which do you mean?" if choice else "Quick fix")
+            show(plain(message.strip()), title=title)
             with st.container(horizontal=True, gap="small"):
-                for m, answer in enumerate(question.answers):
+                for m, answer in enumerate(answers):
                     st.button(
                         plain(answer.label),
                         key=f"answer_{n}_{m}",
                         on_click=_answer,
                         args=(answer.text,),
-                        help="Changes your text above. You can undo it.",
+                        help="Takes the sentence out of your text above. You can undo it."
+                        if answer is without
+                        else "Changes your text above. You can undo it.",
                     )
 
 

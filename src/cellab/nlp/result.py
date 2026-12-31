@@ -25,6 +25,8 @@ class Offer:
     message: str
     label: str  # for a button
     edits: tuple[tuple[int, int, str], ...]  # (start, end, new text), not overlapping
+    leaves_out: bool = False  # takes the sentence away instead of settling what it means
+    note: str = ""  # what to know before choosing it
 
 
 UNREAD = "unread"  # kind of a span no template matched
