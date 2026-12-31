@@ -66,16 +66,6 @@ class Chance:
     place: tuple[int, int]  # in the original text
 
 
-def _spliced(sentence: Sentence, start: int, end: int, new: str) -> Sentence:
-    """The sentence with `start:end` replaced; the new characters point at the old ones."""
-    a, b = sentence.source(start, end)
-    return Sentence(
-        sentence.text[:start] + new + sentence.text[end:],
-        sentence.starts[:start] + (a,) * len(new) + sentence.starts[end:],
-        sentence.ends[:start] + (b,) * len(new) + sentence.ends[end:],
-    )
-
-
 def take_chance(sentence: Sentence) -> tuple[Sentence, Chance] | None:
     """The clause without its chance, and the chance; None when it has none (or two)."""
     for pattern, instead in _PHRASES:
@@ -89,12 +79,12 @@ def take_chance(sentence: Sentence) -> tuple[Sentence, Chance] | None:
         while sentence.text[end - 1] in ", ":
             end -= 1
         chance = Chance(read_share(said), sentence.source(start, end))
-        rest = _spliced(sentence, *match.span(), instead)
+        rest = sentence.spliced(*match.span(), instead)
         if instead == " ":
             at = match.start() + 1
             for form, known in _VERBS:
                 if re.match(rf"{form}\b", rest.text[at:]):
-                    rest = _spliced(rest, at, at + len(form), known)
+                    rest = rest.spliced(at, at + len(form), known)
                     break
         if not rest.text or any(p.search(rest.text) for p, _ in _PHRASES):
             return None

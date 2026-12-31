@@ -28,8 +28,9 @@ tried from top to bottom.
 
 ## How your text is read
 
-- **One fact per sentence** works best. End a sentence with a full stop, or start a new line with a
-  capital letter. Lists with "-" or "1." work too.
+- **Short, plain sentences** like the ones in the tables work best, with one fact in each. End a
+  sentence with a full stop, or start a new line with a capital letter. Lists with "-" or "1." work
+  too, and so do phrases such as "I want" or "Create" at the start.
 - **Nothing is guessed.** If one sentence is not understood, the automaton is not run. The message
   says which sentence it is and, where possible, how to write it.
 - **Questions have buttons.** Where your words have a few possible meanings, or CelLab knows the
@@ -60,6 +61,11 @@ What you leave out is filled in, and listed under *Filled in for you*:
 | `Each cell can be empty, tree or fire.` | empty, tree, fire |
 | `States: rock, paper, scissors.` | rock, paper, scissors |
 | `There are 3 cell types: bare soil, young tree and old tree.` | bare soil, young tree, old tree |
+| `Create a 20x20 grid with dead and alive cells.` | dead, alive |
+| `People are healthy, sick or immune.` | healthy, sick, immune |
+
+After "People are ..." you can write "a sick person" for a sick cell; the same goes for individuals,
+agents, squares, tiles, sites and patches.
 
 The first cell type is the default one: cells you say nothing about have it. A type called *dead*,
 *empty* or *off* is the default wherever it is in the list.
@@ -76,6 +82,8 @@ In rules you can use the plural ("trees") and these other words for a type:
 | infected | sick, ill |
 | recovered | immune |
 
+With the types *tree* and *fire*, "a burning tree" is a fire cell.
+
 To name the automaton, write `Call it Night Sky.`
 
 ## The world
@@ -87,6 +95,7 @@ To name the automaton, write `Call it Night Sky.`
 | `The grid is 60 by 45.` | 60 x 45, edges wrap around |
 | `A 60 x 45 grid.` | 60 x 45, edges wrap around |
 | `The grid is 60 wide and 45 high.` | 60 x 45, edges wrap around |
+| `I want a 60 by 45 board.` | 60 x 45, edges wrap around |
 | `A row of 81 cells.` | 81 x 1, edges wrap around |
 | `The world is a torus.` | 40 x 30, edges wrap around |
 | `The edges do not wrap.` | 40 x 30, cells outside the grid count as dead |
@@ -115,22 +124,31 @@ A rule says which cells change, into what, and when. A cell that no rule speaks 
 | `A dead cell becomes alive if it has exactly 3 alive neighbours.` | A dead cell becomes alive if it has exactly 3 alive neighbours. |
 | `Dead cells with 3 live neighbours come to life.` | A dead cell becomes alive if it has exactly 3 alive neighbours. |
 | `If a dead cell has 3 live neighbours, it becomes alive.` | A dead cell becomes alive if it has exactly 3 alive neighbours. |
+| `If a cell is dead and has 3 live neighbours, it becomes alive.` | A dead cell becomes alive if it has exactly 3 alive neighbours. |
+| `dead -> alive if exactly 3 alive neighbours` | A dead cell becomes alive if it has exactly 3 alive neighbours. |
 | `Live cells always become dead.` | An alive cell always becomes dead. |
 | `A live cell dies unless it has 2 or 3 live neighbours.` | An alive cell becomes dead if it has fewer than 2 or more than 3 alive neighbours. |
 | `A live cell survives with 2 or 3 live neighbours, otherwise it dies.` | An alive cell becomes dead if it has fewer than 2 or more than 3 alive neighbours. |
 
 Some verbs name the new type themselves: *dies* (dead), *is born* and *comes to life* (alive),
-*catches fire* and *ignites* (fire), *recovers* (recovered), *crystallises* (crystal).
+*catches fire*, *ignites* and *burns* (fire), *recovers* (recovered), *crystallises* (crystal),
+*fires* (firing), *freezes* (frozen), *wakes up* (awake), *falls asleep* (asleep).
 
 <!-- examples: rules; Cells are empty, tree or fire. -->
 
 | You write | Rules |
 | --- | --- |
 | `A tree catches fire if at least one neighbour is burning.` | A tree cell becomes fire if it has at least 1 fire neighbour. |
+| `Trees next to fire become fire.` | A tree cell becomes fire if it has at least 1 fire neighbour. |
+| `A tree without tree neighbours becomes empty.` | A tree cell becomes empty if it has exactly 0 tree neighbours. |
+| `Trees grow on empty cells with probability 0.01.` | An empty cell becomes tree with probability 0.01. |
 | `Tree or fire cells become empty if they have more than 5 fire neighbours.` | A tree or fire cell becomes empty if it has more than 5 fire neighbours. |
 
 - **Survival alone kills nothing.** "A live cell survives with 2 or 3 live neighbours" only says who
   stays. Add "otherwise it dies" to say what happens to the others.
+- **Reasons are skipped**: "dies, as if by underpopulation" is the same as "dies".
+- **"Everything else" and "all other cells"** are the cells no other rule speaks of. A type that you
+  said "stays" as it is, is not one of them.
 - **The first rule that fits decides.** When two rules disagree about a cell, the one written first
   counts, and a warning tells you.
 - **All cells change at the same time**, looking at the previous generation.
@@ -318,6 +336,8 @@ some have to be said differently:
 | `A dead cell becomes alive if it has 3 alive neighbours and 1 dead neighbour or 5 alive neighbours.` | "And" with "or" has two meanings. Write two sentences: `A dead cell becomes alive if it has 3 alive neighbours and 1 dead neighbour.` `A dead cell becomes alive if it has 5 alive neighbours.` |
 | `A dead cell sometimes becomes alive.` | Say how likely it is: `A dead cell becomes alive with probability 0.1.` |
 | `Neighbours are the adjacent cells.` | Say which ones: `Neighbours are the 8 surrounding cells.` or `Only the 4 orthogonal neighbours count.` |
+| `The grid is infinite.` | A grid has a size: `The grid is 100 by 100.` |
+| `Run it for 100 generations.` | That is not part of the automaton: choose it next to the Run button. |
 | `Start with 10 alive cells.` | Only shares work, not exact numbers: `Start with 1% alive cells at random.` |
 | `Start with one alive cell at row 5.` | A place needs a row and a column: `Start with one alive cell at row 5, column 8.` |
 | `Start with two gliders.` | Say where each one goes: `Start with a glider at row 2, column 2 and a glider at row 12, column 12.` |

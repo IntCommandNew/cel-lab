@@ -35,8 +35,9 @@ EXAMPLES = (
 )
 # Words worth correcting a typo to, besides the state names and the words of the examples.
 _MORE_WORDS = """
-    a advances all an any at automaton becomes between born by cell comes cycle cyclic dies die
+    a advances all an and any at automaton becomes between born by cell comes cycle cyclic dies die
     each eight every fewer four game generation has if is its least less life more most moore
+    not off on or
     neighbour neighbourhood neumann next no of one other row rule same states stay stays survives
     than the three threshold tie turns two types unless von when world wraps zero five six seven
     nine ten twelve twenty
@@ -47,6 +48,21 @@ _VOCABULARY = frozenset(
 
 # What a model of cells that only count neighbours can not do: words -> why.
 _OUT_OF_SCOPE = (
+    (
+        r"infinite|infinitely|unbounded|endless",
+        'The grid needs a size, for example "The grid is 100 by 100". Edges that wrap around come '
+        "closest to a world without end",
+    ),
+    (
+        rf"(?:run|simulate|show|play|display)\b.*\b{NUMBER} (?:generations?|steps?|iterations?)",
+        "How long to run is not part of the automaton: choose the number of generations next to "
+        "the Run button",
+    ),
+    (
+        r"(?:orthogonal|diagonal) neighbours?",
+        "Every rule counts the same neighbours. For the 4 orthogonal ones write a sentence of its "
+        'own, "Only the 4 orthogonal neighbours count", and just "neighbours" in the rules',
+    ),
     (
         r"moves?|moving|walks?|falls?|falling|jumps?|swaps?|forward|backwards?"
         r"|turns? (?:left|right)|below|above|downwards?|upwards?",

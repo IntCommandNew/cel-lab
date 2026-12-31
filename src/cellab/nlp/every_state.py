@@ -98,7 +98,7 @@ class CycleSentence:
         self.words, self.names, self.conditions = words, names, conditions
         self.assumed = False  # the order is the one the states were declared in
         state = "|".join(re.escape(w) for w in sorted(words, key=len, reverse=True))
-        self.joint = re.compile(r",? (?:and |then )?(?:back to )?| ?-> ?")
+        self.joint = re.compile(r",? (?:and |then )?(?:back to )?| becomes ")
         joint = self.joint.pattern
         verb = r"(?:advances?|moves?(?: on)?|goes|go(?: on)?|steps?|progress(?:es)?|becomes)"
         self.rule = re.compile(

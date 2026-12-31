@@ -13,7 +13,8 @@ NEIGHBOURS = (
 )
 # "of its 8 neighbours", "all four neighbours": the number says which neighbourhood is meant.
 NEIGHBOUR_TOTAL = re.compile(
-    rf"\b(?:of (?:its|the|their|all)|all(?: of)?(?: its| the)?) (?P<total>{N}) {NEIGHBOURS}\b"
+    rf"\b(?:of (?:its|the|their|all)|all(?: of)?(?: its| the)?) (?P<total>{N})"
+    rf"(?P<four> orthogonal)? {NEIGHBOURS}\b"
 )
 
 _EXACTLY = r"(?:exactly|precisely|only|just)"
@@ -109,10 +110,15 @@ class ConditionReader:
         self.words, self.names, self.size = words, names, size
         state = "|".join(re.escape(w) for w in sorted(words, key=len, reverse=True))
         states = rf"(?P<states>(?:not )?(?:{state})(?:(?:, ?|,? or )(?:{state}))*)"
-        of_its = rf"(?: of (?:its|the|their|all)(?: {N})?)?"
+        of_its = rf"(?: of (?:its|the|their|all)(?: {N}(?: orthogonal)?)?)?"
         has = r"(?:(?:(?:it|they|the cell|there) )?(?:has|have|is|are|sees?|counts?) )?"
         near = r"(?:(?:it|they) )?(?:(?:(?:is|are) )?(?:surrounded by|next to)|touch(?:es)?)"
-        be = r"(?: (?:that |which )?(?:is|are|holds?|have|has))?"
+        be = (
+            r"(?: (?:that |which )?(?:(?:is|are)(?: an?| in(?: the)? state| equal to)?"
+            r"|holds?|have|has|equal to|(?:in|with)(?: the)? (?:state|value|colour)))?"
+        )
+        beside = r"(?:(?:it|they) )?(?:(?:is|are) )?(?:next to|adjacent to|touch(?:es|ing)?)"
+        by_it = r"(?:around|next to|near|touching|adjacent to) (?:it|them)"
         self.atoms = [
             re.compile(p)
             for p in (
@@ -122,6 +128,10 @@ class ConditionReader:
                 rf"{has}(?P<q>.+?){of_its} {NEIGHBOURS}{be} {states}(?: cells?)?",
                 rf"(?:the )?number of (?:its )?{states} {NEIGHBOURS} is (?P<q>.+)",
                 rf"{near} (?P<q>.+?) {states}(?: cells?| {NEIGHBOURS})?",
+                rf"{has}(?P<q>.+?) {states}(?: cells?)? {by_it}",
+                # At least one:
+                rf"{beside} {states}(?: cells?| {NEIGHBOURS})?",
+                rf"there (?:is|are) {states}(?: cells?)? {by_it}",
             )
         ]
 
@@ -153,7 +163,7 @@ class ConditionReader:
                 states = self._states(match["states"])
                 if match.groupdict().get("all"):
                     return {"count": states, "eq": self.size} if states else None
-                condition = self._quantities(match["q"], states)
+                condition = self._quantities(match.groupdict().get("q") or "any", states)
                 if condition and states:
                     return condition
         return None

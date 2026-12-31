@@ -35,9 +35,14 @@ _CHARACTERS = str.maketrans(
 # (pattern, replacement) on lower-case text, a space meaning any whitespace. The first one that
 # matches at a position wins.
 _WORDINGS = (
+    (r"\s*(?:[-=]+>|\u2192|\u21d2)\s*", " becomes "),
+    # "without water neighbours", not "without neighbours" or "life without death"
+    (r"\bwithout(?: any| an?)?(?= (?!any\b|an?\b|the\b|its\b)[\w-]+ neighbou?rs?\b)", "with no"),
     (
         r"\b(?:will )?(?:becomes?|(?:turn|transform|evolve)s? into|turns? to"
-        r"|(?:change|convert)s? (?:in)?to|switch(?:es)? to)\b",
+        r"|(?:change|convert)s? (?:in)?to|switch(?:es)? to"
+        r"|(?:melt|decay|develop|grow|condense|evaporate|harden)s? into|cools?(?: down)? (?:in)?to"
+        r"|(?:go(?:es)?(?: back)?|returns?|reverts?) to(?= (?!the next\b|its next\b)))\b",
         "becomes",
     ),
     (r"\b(?:is|are|gets?) (?:turned|changed|converted|transformed) (?:in)?to\b", "becomes"),
@@ -71,6 +76,21 @@ _DRAWN = re.compile(
 _START_JOINT = re.compile(
     r",? (?:(?:and|then|that|which) )*(?=(?:starts?|starting|begins?|beginning) (?:with|from)\b)"
 )
+# "People are healthy, sick or immune": then "person" and "people" mean cells in every sentence.
+_NOUNS = (
+    ("person", "people"),
+    ("person", "persons"),
+    ("individual", "individuals"),
+    ("agent", "agents"),
+    ("square", "squares"),
+    ("tile", "tiles"),
+    ("site", "sites"),
+    ("patch", "patches"),
+)
+_CALLED = re.compile(
+    rf"(?:(?:an?|each|every|the|all) )?(?P<noun>{'|'.join(w for pair in _NOUNS for w in pair)})"
+    r" (?:can be|may be|must be|is|are)(?: always)?(?: either)? [^,]+(?:,| or ).+"
+)
 _EDGES = " \t\r\n.!?;:,"
 
 
@@ -95,6 +115,16 @@ class Sentence:
         if not 0 <= start < end <= len(self.text):
             raise ValueError(f"No text at {start}:{end}.")
         return self.starts[start], self.ends[end - 1]
+
+    def spliced(self, start: int, end: int, new: str) -> Sentence:
+        """The sentence with `start:end` replaced; the new characters point at the old ones."""
+        a, b = self.source(start, end)
+        return replace(
+            self,
+            text=self.text[:start] + new + self.text[end:],
+            starts=self.starts[:start] + (a,) * len(new) + self.starts[end:],
+            ends=self.ends[:start] + (b,) * len(new) + self.ends[end:],
+        )
 
 
 def _clean(text: str) -> str:
@@ -167,6 +197,24 @@ def _split_start(sentence: Sentence) -> list[Sentence]:
     ]
 
 
+def _as_cells(found: list[Sentence]) -> list[Sentence]:
+    """The sentences with "cell" for the word the user has for a cell, if one is introduced."""
+    called = next((m["noun"] for s in found if (m := _CALLED.fullmatch(s.text))), None)
+    if called is None:
+        return found
+    words = {}
+    for one, many in _NOUNS:
+        if called in (one, many):
+            words |= {one: "cell", many: "cells"}
+    noun = re.compile(rf"\b(?:{'|'.join(words)})\b")
+    result = []
+    for sentence in found:
+        for match in reversed(list(noun.finditer(sentence.text))):
+            sentence = sentence.spliced(*match.span(), words[match[0]])
+        result.append(sentence)
+    return result
+
+
 def _drawn_patterns(clean: str) -> list[tuple[int, int]]:
     places = []
     for match in _DRAWN.finditer(clean):
@@ -202,7 +250,7 @@ def sentences(text: str) -> list[Sentence]:
         at = max(i for i, s in enumerate(result) if s.end <= start)
         rows = tuple(text[start:end].splitlines())
         result[at] = replace(result[at], rows=rows, rows_at=(start, end))
-    return result
+    return _as_cells(result)
 
 
 @lru_cache(maxsize=1000)

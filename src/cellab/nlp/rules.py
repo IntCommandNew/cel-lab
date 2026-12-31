@@ -31,12 +31,16 @@ from cellab.nlp.world import World, neighbourhood_of
 _VERBS = {
     r"dies?|is killed|are killed": "dead",
     r"(?:is|are) born|comes? (?:to life|alive)|lives?": "alive",
-    r"(?:catch(?:es)?|goes up in) fire|ignites?": "fire",
+    r"(?:catch(?:es)?|goes up in) fire|ignites?|burns?|starts? to burn": "fire",
     r"recovers?": "recovered",
     r"crystalli[sz]es?": "crystal",
+    r"freezes?": "frozen",
+    r"fires?": "firing",
+    r"wakes? up|awakens?": "awake",
+    r"falls? asleep": "asleep",
 }
 _KEEP = (
-    r"(?:survives?|lives? on|(?:does|do) not change|(?:stays?|remains?)"
+    r"(?:survives?|lives? on|(?:does|do) not change|never changes?|(?:stays?|remains?)"
     r"(?: (?:the same|unchanged|as (?:it is|they are)))?|(?:is|are) unchanged"
     r"|keeps? (?:its|their)(?: (?:own|current))? state)"
 )
@@ -46,6 +50,7 @@ _TIME = (
 )
 _IF = r"(?:only )?(?:if|when|whenever|as long as|provided(?: that)?)"
 _LEAD = (
+    r"(?:(?:(?:the )?rules?(?: are)?|births?|survival|deaths?) ?: ?)?"
     r"(?:(?:similarly|also|finally|then|and|but"
     r"|(?:in|at) (?:each|every) (?:generation|step|turn|tick)),? )*"
 )
@@ -54,6 +59,17 @@ MAX_LENGTH = 500  # characters
 _CLAUSE_JOINT = re.compile(
     r",? (?:and|but|while|whereas) |,? (?=otherwise\b)"
     r"|,? or (?=(?:an? |the )?[\w-]+(?: cells?)? with )"  # "... or c with probability 0.3"
+    r"|, (?=(?:an? |the )?[\w-]+(?: cells?)? becomes )"  # "a -> b, b -> c"
+    r"|, (?=(?:all others|the others|everything else|all other cells) )"
+)
+# Why something happens, for people: skipped, because the rule itself is already said.
+_WHY = (
+    r"(?:loneliness|isolation|under-?population|over-?population|over-?crowding|crowding"
+    r"|starvation|reproduction|exposure|suffocation)"
+)
+_COMMENT = re.compile(
+    rf",? (?:as if|as though) (?:by|of|from|through|due to) {_WHY}\b"
+    rf"|,? (?:by|of|from|through|due to|because of) {_WHY}\b| ?\({_WHY}\)"
 )
 
 
@@ -91,6 +107,8 @@ class RuleReader:
             for match in NEIGHBOUR_TOTAL.finditer(sentence.text):
                 start, end = sentence.source(*match.span())
                 facts = neighbourhood_of(read_number(match["total"]))
+                if match["four"] and read_number(match["total"]) != 4:
+                    facts = "There are 4 orthogonal neighbours"
                 if isinstance(facts, str):
                     self.world.problem(f'"{self.world.quote(start, end)}": {facts}.')
                 else:
@@ -107,14 +125,15 @@ class RuleReader:
             rf"{det}(?:cells? (?:with (?:opinion|state|value|colour)|in(?: the)?(?: state)?"
             rf"|(?:that|which) (?:is|are)) (?P<with>{state})"
             rf"|(?P<any>{cells})|(?P<states>(?:{state})(?:(?:, ?|,? (?:or|and) )(?:{state}))*)"
-            rf"(?: cells?| ones?)?|(?P<it>it|they))"
+            rf"(?: cells?| ones?)?|(?P<it>it|they)"
+            r"|(?P<rest>everything else|anything else|all others|the others))"
         )
         verbs = "|".join(_VERBS)
         action = (
             r"(?:(?:always|immediately|also) )?(?:"
             rf"(?P<verb>{verbs})"
-            rf"|(?:stays?|remains?) (?P<stay>{one})(?: cells?)?"
-            rf"|(?P<keep>{_KEEP})"
+            rf"|(?:stays?|remains?) (?P<stay>{one})(?: cells?)?(?: forever)?"
+            rf"|(?P<keep>{_KEEP}(?: forever)?)"
             rf"|(?:(?:burns? (?:out|down) and )?becomes|turns?|gets?|goes|go|starts?|(?P<be>is|are)"
             rf"|grows?(?: into)?|will be|switch(?:es)?)(?: (?:opinion|state))?"
             rf" (?P<to>{one})(?: cells?| ones?)?"
@@ -123,17 +142,29 @@ class RuleReader:
         having = r"(?:with|having|(?:that|which) (?:has|have)|surrounded by)"
         tail = rf"{_TIME}(?:,? (?:(?P<unless>unless)|{_IF}|with) (?P<c2>.+?))?{_TIME}"
         clause = (
-            rf"{_LEAD}(?:(?P<otherwise>otherwise),? )?(?:{subject}(?:,? {having} (?P<c1>.+?),?)? )?"
+            rf"{_LEAD}(?:(?P<otherwise>otherwise),? )?(?:{subject}(?:,? {having} (?P<c1>.+?),?"
+            r"| (?P<c3>(?:next|adjacent) to .+?|touching .+?),?)? )?"
             rf"{action}{tail}(?P<late> otherwise)?"
         )
+        # "if a cell is dead and has 3 alive neighbours, ..."
+        subject = subject.replace(
+            "(?:that|which) (?:is|are)", "(?:(?:that|which) )?(?:is|are)(?: an?)?"
+        )
         if_first = (
-            rf"{_LEAD}(?:if|when|whenever) {subject} (?P<c1>(?:has|have|is|are) .+?),? "
+            rf"{_LEAD}(?:if|when|whenever) {subject}(?:,?(?: and)? (?P<c1>(?:has|have|is|are) .+?)"
+            r"|(?P<alone>)),? "
             rf"(?:then )?(?:it|they) {action}{_TIME}"
         )
         self.short = re.compile(
             rf"(?:(?P<otherwise>otherwise),? )?(?:to |into )?(?:(?:an?|the) )?(?P<short>{state})"
             r"(?: cells?)?"
         )
+        self.grows = re.compile(
+            rf"(?:(?:an?|new) )?(?P<new>{state})(?: cells?)?"
+            r" (?:grows?(?: back)?|appears?|sprouts?) (?:on|in|at)"
+            rf" (?:(?:an?|the) )?(?P<old>{state})(?: cells?)?"
+        )
+        self.or_else = re.compile(rf"otherwise,? (?:(?:an?|the) )?(?P<else>{state})(?: cells?)?")
         return re.compile(clause), re.compile(if_first)
 
     # --- Reading ----------------------------------------------------------------------------
@@ -142,6 +173,8 @@ class RuleReader:
         """Read a sentence of one or more clauses; False when any part is not understood."""
         if len(sentence.text) > MAX_LENGTH:
             return False
+        for comment in reversed(list(_COMMENT.finditer(sentence.text))):
+            sentence = sentence.spliced(*comment.span(), "")
         self.drawn = []
         for text, chance in ((sentence, None), take_chance(sentence) or (None, None)):
             if text and (moves := self.majority.read(text.text) or self.cycle.read(text.text)):
@@ -202,7 +235,7 @@ class RuleReader:
         if match["states"]:
             found = re.split(r",? (?:or|and) |, ?", match["states"])
             return list(dict.fromkeys(self.words[w] for w in found))
-        if match["any"]:
+        if match["any"] or match["rest"]:
             return list(self.names)
         return self.subject
 
@@ -216,11 +249,24 @@ class RuleReader:
         drawn, self.drawn = self.drawn, []
         if drawn and (short := self.short.fullmatch(text)):
             return self._read_short(short, chance, drawn, whole)
+        if grows := self.grows.match(text):  # "trees grow on empty cells"
+            clause = clause.spliced(*grows.span(), f"{grows['old']} becomes {grows['new']}")
+            text = clause.text
+        elif (last := self.or_else.fullmatch(text)) and chance is None:
+            # In a sentence of its own it is about every cell no rule speaks of.
+            who = "it" if start else "all other cells"
+            clause = clause.spliced(0, len(text), f"otherwise {who} becomes {last['else']}")
+            text = clause.text
         match = self.clause.fullmatch(text) or self.if_first.fullmatch(text)
         if match is None:
             return None
         groups = match.groupdict()
-        other = bool(match["other"] or groups.get("otherwise") or groups.get("late"))
+        if groups.get("alone") is not None and not match["with"]:
+            return None  # "if a tree, it becomes fire"
+        everything_else = bool(match["rest"])
+        other = everything_else or bool(
+            match["other"] or groups.get("otherwise") or groups.get("late")
+        )
         states = self._subjects(match)
         if states is None:
             return None
@@ -229,7 +275,7 @@ class RuleReader:
         spans = [Span(*whole, "rule")]
         if chance:
             spans.append(Span(*chance.place, "chance"))
-        for group in ("c1", "c2"):
+        for group in ("c1", "c3", "c2"):
             if groups.get(group):
                 condition = self.conditions.read(groups[group])
                 if condition is None:
@@ -244,7 +290,7 @@ class RuleReader:
         if len(conditions) == 1:
             when = conditions[0]
 
-        general = bool(match["any"])
+        general = bool(match["any"]) or everything_else
         target: str | None = None
         words = self.world.quote(*whole)
         if match["to"] or match["stay"]:
@@ -319,6 +365,8 @@ class RuleReader:
             if len({e.to for e in others}) > 1:
                 self.world.problem(f'"{others[0].words}" contradicts "{others[1].words}".')
             stays = [e for e in of_state if not e.other and e.to == state and e.when != "always"]
+            if any(not e.other and e.to == state and e.when == "always" for e in of_state):
+                continue  # "fire stays fire": it is not one of the other cells
             if others:
                 self._add(rules, others[0], [e.when for e in stays])
             elif (
