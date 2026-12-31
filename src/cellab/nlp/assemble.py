@@ -128,7 +128,22 @@ def build_definition(world: World, rules: list[dict]) -> tuple[dict | None, list
 
     if start := starting_world(world, definition, notice, problem):
         definition["initial_world"] = start
+    elif too_small := _start_that_does_not_fit(definition):
+        del definition["initial_world"]
+        notice(f"The usual start of {definition['name']} needs {too_small}: it is left out.")
     return definition, issues
+
+
+def _start_that_does_not_fit(definition: dict) -> str | None:
+    """The size a known automaton's own pattern needs, when the grid asked for is smaller."""
+    start = definition.get("initial_world", {})
+    if start.get("kind") != "text":
+        return None
+    rows = start["text"].splitlines()
+    grid = definition["grid"]
+    if len(rows[0]) <= grid["width"] and len(rows) <= grid["height"]:
+        return None
+    return f"a grid of at least {len(rows[0])} x {len(rows)}"
 
 
 def _report_defaults(world: World, definition: dict, notice) -> None:

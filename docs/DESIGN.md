@@ -155,7 +155,8 @@ applied default).
   single colour within about 15 generations, while equal shares give spirals and period-8 cycles;
   Forest Fire needs a dense forest with a few sparks (55% trees, 0.5% fire). So the presets and
   examples whose behaviour depends on the start carry their own (Forest Fire, Cyclic, Voter,
-  Crystal growth). The natural-language parser (section 9) fills the same field from sentences
+  Crystal growth, HighLife's replicator, a patch for Seeds, a circuit for Wireworld). The
+  natural-language parser (section 9) fills the same field from sentences
   like "start with 20% alive cells at random".
 
 ## 6. Simulation & history
@@ -279,7 +280,8 @@ example in it and compares the result with what the guide says.
      rows of symbols. Such rows are taken out before the text is split into sentences, because "."
      is also a cell
 4. **Assemble** a definition (`nlp/assemble.py`). A known automaton supplies whatever was not said,
-   and rules given with it replace its own. Only documented settings get defaults (grid size,
+   and rules given with it replace its own. Its starting pattern is left out, with a notice, when
+   the grid asked for is too small for it. Only documented settings get defaults (grid size,
    boundary, neighbourhood), and every applied default is reported at level `info`, never as a
    warning. **Rules are never invented.** A state called *dead*, *empty* or *off* is the default
    state; otherwise the first one named is.

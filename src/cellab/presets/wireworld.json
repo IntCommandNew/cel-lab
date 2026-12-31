@@ -1,0 +1,19 @@
+{
+  "name": "Wireworld",
+  "description": "Signals run along wires: an electron head becomes a tail, a tail becomes wire, and wire next to one or two heads becomes a head. The usual start is a loop that feeds two diodes: the upper one lets the signals through, the lower one stops them.",
+  "grid": { "width": 40, "height": 30, "boundary": "wrap" },
+  "states": [
+    { "name": "empty", "symbol": ".", "color": "#F3F5F8" },
+    { "name": "wire", "symbol": "W", "color": "#D9A441" },
+    { "name": "head", "symbol": "H", "color": "#2F6FDE" },
+    { "name": "tail", "symbol": "T", "color": "#D9467A" }
+  ],
+  "default_state": "empty",
+  "neighborhood": { "type": "moore", "radius": 1 },
+  "rules": [
+    { "from": "head", "to": "tail" },
+    { "from": "tail", "to": "wire" },
+    { "from": "wire", "to": "head", "when": { "count": "head", "in": [1, 2] } }
+  ],
+  "initial_world": { "kind": "text", "text": "....................WW..........\n..............WWWWWWW.WWWWWWWWWW\n.............W......WW..........\n.WWTHWWW.....W..................\nW.......W....W..................\nW.......W....W..................\nW.......WWWWW...................\nW.......W....W..................\nW.......W....W..................\n.WWWHTWW.....W..................\n.............W......WW..........\n..............WWWWWW.WWWWWWWWWWW\n....................WW.........." }
+}

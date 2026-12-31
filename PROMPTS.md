@@ -3864,3 +3864,55 @@ ok beforehand, can you check everything works? also, a check in browser to see i
 - **Result:** Checked every page and button state in a browser at 1440 and 390 px. Fixed: long answers
   were cut off on a phone, clearer wording of the leave-out note, "it" no longer called a wrong cell
   type. All tests pass. Seen, not changed: the World title is hard to read on a phone.
+
+### 2026-12-31 15:05 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+ok all good, i checked and merged it, check main, and let me know what else we got
+````
+
+- **Result:** Checked `main` after PR #70: identical to the branch, all tests and checks pass. Listed
+  what is left before the presentation. No code changed.
+
+### 2026-12-31 15:57 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+hmmm anything else? any improvements worth making to the project
+````
+
+- **Result:** No code changed. Suggested extras, in order: three more automata (Wireworld, HighLife,
+  Seeds), GIF export of a run, tests on GitHub for every PR; Langton's Ant still advised against.
+  Open: whether to start a branch for the three automata.
+
+### 2026-12-31 16:00 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+ok sure lets go for item 1 then. create a branch and let me know how you want to approach adding the additional automata
+````
+
+- **Result:** Created branch `feature/more-automata`, tried the three automata on the current parser
+  and simulator, and sent the plan (presets, starting worlds, wording, tests, docs). Nothing built
+  yet; waiting for the go-ahead.
+
+### 2026-12-31 16:08 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+ok, you can go ahead with the plan
+````
+
+- **Result:** Added the presets HighLife, Seeds and Wireworld, each with its own starting pattern;
+  the parser reads their names, "electron head", "conductor" and "No live cell survives". New corpus
+  files and tests, docs updated, checked in a browser. All tests pass; committed on
+  `feature/more-automata`.

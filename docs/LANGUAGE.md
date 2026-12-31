@@ -84,6 +84,7 @@ In rules you can use the plural ("trees") and these other words for a type:
 | susceptible | healthy |
 | infected | sick, ill |
 | recovered | immune |
+| wire | conductor |
 
 With the types *tree* and *fire*, "a burning tree" is a fire cell.
 
@@ -245,6 +246,8 @@ Name a known automaton and you need nothing else:
 | `SIR epidemic.` | SIR epidemic |
 | `Stochastic SIR model.` | SIR epidemic (chances) |
 | `B36/S23` | HighLife (B36/S23) |
+| `The Seeds automaton.` | Seeds (B2/S) |
+| `Wireworld.` | Wireworld |
 | `Life without death.` | Life without death (B3/S012345678) |
 | `Rule 110 on a row of 101 cells.` | Rule 110 |
 | `Cyclic automaton with 5 states and threshold 3.` | Cyclic (5 states, threshold 3) |
@@ -252,6 +255,11 @@ Name a known automaton and you need nothing else:
 `B36/S23` means: a cell is born with 3 or 6 live neighbours and survives with 2 or 3. Rules 0 to 255
 are the elementary automata on a single row. In a cyclic automaton (2 to 20 states) a cell moves on
 when enough neighbours, the threshold, have the next state.
+
+HighLife, Seeds and Wireworld bring their own starting pattern: the replicator that copies itself, a
+small patch, and a circuit with two diodes. A start you describe replaces it, and on a grid too small
+for it the pattern is left out. In Wireworld's rules an "electron head" is a `head`, an "electron
+tail" is a `tail`.
 
 You can change a known automaton. What you say wins, the rest stays:
 

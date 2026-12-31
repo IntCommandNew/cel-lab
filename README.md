@@ -95,7 +95,8 @@ Everything you can write, with examples, is in the **[language guide](docs/LANGU
   cycles under random rules), and is saved with the run.
 - **Save & resume** experiments; every run is reproducible from its definition, seed and parameters.
 - **Built-in examples:** Game of Life, Brian's Brain, Rule 30, Cyclic CA, Forest Fire, Voter model,
-  Crystal growth, SIR epidemic; Forest Fire and SIR also in versions with chances.
+  Crystal growth, SIR epidemic, HighLife, Seeds, Wireworld; Forest Fire and SIR also in versions
+  with chances.
 - **NN experiment:** a dataset of generations and a neural network that learns automaton rules, with
   its predictions next to the simulation on the *Experiment* page
   ([report](docs/EXPERIMENTS.md)).

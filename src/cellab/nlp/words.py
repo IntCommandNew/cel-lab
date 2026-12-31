@@ -53,6 +53,7 @@ STATE_SYNONYMS = (
     ("susceptible", "healthy"),
     ("infected", "sick", "ill"),
     ("recovered", "immune"),
+    ("wire", "conductor"),
 )
 
 

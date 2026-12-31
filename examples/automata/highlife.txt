@@ -1,0 +1,28 @@
+# HighLife (preset highlife): 40 x 30, wrap, Moore.
+# Rules: alive -> dead unless 2 or 3 alive neighbours; dead -> alive with exactly 3 or 6.
+
+Cells are dead or alive.
+A dead cell becomes alive if it has 3 or 6 alive neighbours.
+An alive cell survives with 2 or 3 alive neighbours; otherwise it dies.
+
+---
+There are two states: dead and alive. Neighbours are the 8 cells around a cell.
+Any live cell with two or three live neighbours survives.
+Any dead cell with exactly three or exactly six live neighbours is born.
+All other live cells die.
+
+---
+# Every case on its own.
+The world is a 40 by 30 grid whose edges wrap around. Each cell is dead or alive.
+A live cell with fewer than two live neighbours dies.
+A live cell with more than three live neighbours dies.
+A dead cell with exactly three live neighbours becomes alive.
+A dead cell with exactly six live neighbours becomes alive.
+
+---
+# needs: shorthand, initial-world
+HighLife.
+
+---
+# needs: shorthand
+Life-like automaton B36/S23.

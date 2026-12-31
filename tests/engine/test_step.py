@@ -322,3 +322,56 @@ def test_rule_compilation_handles_any_source():
     world = world_from_text(a, "#")
     new = step(a, world)
     assert (new == 2).sum() == 8  # the 8 neighbours of the single alive cell
+
+
+# --- presets that start with a pattern of their own -----------------------------------------
+
+
+def start_of(automaton):
+    return world_from_text(automaton, automaton.initial_world.text)
+
+
+def test_highlife_replicator_copies_itself():
+    life = preset("highlife", 80, 60)
+    start = start_of(life)
+    rows, columns = (slice(27, 33), slice(37, 43))  # where the replicator starts
+    end = run(life, start, 48)
+    copies = [np.roll(end, shift, (0, 1))[rows, columns] for shift in ((8, 8), (-8, -8))]
+    assert all(np.array_equal(copy, start[rows, columns]) for copy in copies)
+    assert end.sum() == 2 * start.sum()
+
+
+def test_seeds_cells_live_one_generation_and_the_patch_spreads():
+    seeds = preset("seeds")
+    world = start_of(seeds)
+    first = world.sum()
+    for _ in range(20):
+        after = step(seeds, world)
+        assert not (world & after).any()
+        world = after
+    assert world.sum() > 5 * first
+
+
+def test_wireworld_head_moves_along_a_wire_and_dies_at_its_end():
+    wire = preset("wireworld", 5, 1, "fixed", "empty")
+    world = world_from_text(wire, "THWWW")
+    seen = [text(wire, world := step(wire, world)) for _ in range(5)]
+    assert seen == ["W T H W W", "W W T H W", "W W W T H", "W W W W T", "W W W W W"]
+
+
+def test_wireworld_diodes_pass_signals_one_way():
+    wire = preset("wireworld")
+    head = wire.state_names.index("head")
+    world = start_of(wire)
+    rows, columns = np.nonzero(world)
+    last = columns.max()
+    upper, lower = [], []  # generations with a head at the end of each branch
+    for generation in range(1, 121):
+        world = step(wire, world)
+        assert np.array_equal(np.nonzero(world), (rows, columns))  # the wires stay
+        if world[rows.min() + 1, last] == head:
+            upper.append(generation)
+        if world[rows.max() - 1, last] == head:
+            lower.append(generation)
+    assert len(upper) >= 7 and set(np.diff(upper)) == {12}  # two signals in a loop of 24
+    assert lower == []

@@ -44,6 +44,7 @@ KNOWN = {
     r"forest fire": "forest-fire",
     r"sir (?:epidemic|model)": "sir-epidemic",
     r"voter model": "voter",
+    r"wire ?world\b": "wireworld",
 }
 # Words that can not be (part of) a state name in a list of states.
 _NOT_NAMES = (

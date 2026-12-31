@@ -33,6 +33,8 @@ Known = str | Family  # a preset id, or a member that is not a preset
 
 _PRESETS = {
     "game-of-life": Family("life", ("3", "23")),
+    "highlife": Family("life", ("36", "23")),
+    "seeds": Family("life", ("2", "")),
     "rule-30": Family("elementary", 30),
     "cyclic-4": Family("cyclic", 4),
 }
@@ -183,6 +185,12 @@ SHORTHANDS: tuple[tuple[str, Callable[[re.Match], Facts | str]], ...] = (
     (rf"{_RULE}{_HAS_DIGIT}{_B}(?: ?/ ?|(?<=\d)){_S}(?![\w/-])", _read_life),
     (rf"{_RULE}{_HAS_DIGIT}{_S} ?/ ?{_B}(?![\w/-])", _read_life),
     (r"\bhigh ?life\b", lambda m: {"known": member("life", ("36", "23")), "shorthand": True}),
+    (
+        # Only as a name: "start with 5 seeds" and "seeds become plants" are about cells.
+        rf"^(?:(?:brian )?silverman's )?seeds(?= on an? [^,]*\b(?:grid|board|world)$|$)"
+        rf"|\b(?:(?:brian )?silverman's )?seeds {_AUTOMATON}\b",
+        lambda m: {"known": member("life", ("2", "")), "shorthand": True},
+    ),
     (
         r"\blife without death\b",
         lambda m: {"known": member("life", ("3", "012345678")), "shorthand": True},

@@ -1,0 +1,16 @@
+{
+  "name": "HighLife (B36/S23)",
+  "description": "Life with one more way to be born: also with six live neighbours. A pattern called the replicator copies itself.",
+  "grid": { "width": 40, "height": 30, "boundary": "wrap" },
+  "states": [
+    { "name": "dead", "symbol": ".", "color": "#F3F5F8" },
+    { "name": "alive", "symbol": "#", "color": "#2E2A5C" }
+  ],
+  "default_state": "dead",
+  "neighborhood": { "type": "moore", "radius": 1 },
+  "rules": [
+    { "from": "alive", "to": "dead", "when": { "count": "alive", "not_in": [2, 3] } },
+    { "from": "dead", "to": "alive", "when": { "count": "alive", "in": [3, 6] } }
+  ],
+  "initial_world": { "kind": "text", "text": "..###\n.#..#\n#...#\n#..#.\n###.." }
+}
