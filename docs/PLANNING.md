@@ -224,6 +224,7 @@ the quality of the parser is what counts.
 
 - [ ] End-to-end check of every example automaton through the GUI
 - [ ] Performance limits (max grid size / generations) and clear messages when hit
+- [x] More known automata: HighLife, Seeds and Wireworld, each with a starting pattern of its own
 - [ ] *Stretch:* Langton's Ant or Sandpile
 - [x] README: complete installation, configuration and usage; features of Sprint 4
 - [ ] README screenshots: retake the changed ones, add the *Describe* page (close to the deadline)

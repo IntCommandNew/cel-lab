@@ -42,10 +42,16 @@ _WORDINGS = (
         r"\b(?:will )?(?:becomes?|(?:turn|transform|evolve)s? into|turns? to"
         r"|(?:change|convert)s? (?:in)?to|switch(?:es)? to"
         r"|(?:melt|decay|develop|grow|condense|evaporate|harden)s? into|cools?(?: down)? (?:in)?to"
-        r"|(?:go(?:es)?(?: back)?|returns?|reverts?) to(?= (?!the next\b|its next\b)))\b",
+        r"|(?:go(?:es)?(?: back)?|returns?|reverts?|turns? back) (?:in)?to"
+        r"(?= (?!the next\b|its next\b)))\b",
         "becomes",
     ),
     (r"\b(?:is|are|gets?) (?:turned|changed|converted|transformed) (?:in)?to\b", "becomes"),
+    (r"\bno (?:(?:live|living|alive) )?cells? (?:ever )?survives?\b", "every live cell dies"),
+    (r"\bnever survives?\b", "dies"),
+    (r"\bdies? or (?:stays?|remains?) dead\b", "dies"),
+    (r"\belectron[- ]head(?=s?\b)", "head"),  # Wireworld's cells
+    (r"\belectron[- ]tail(?=s?\b)", "tail"),
     (r"\bneighbor", "neighbour"),
     (r"\bcenter(?=s?\b|ed\b)", "centre"),
     (r"\bcolor", "colour"),

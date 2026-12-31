@@ -155,7 +155,8 @@ applied default).
   single colour within about 15 generations, while equal shares give spirals and period-8 cycles;
   Forest Fire needs a dense forest with a few sparks (55% trees, 0.5% fire). So the presets and
   examples whose behaviour depends on the start carry their own (Forest Fire, Cyclic, Voter,
-  Crystal growth). The natural-language parser (section 9) fills the same field from sentences
+  Crystal growth, HighLife's replicator, a patch for Seeds, a circuit for Wireworld). The
+  natural-language parser (section 9) fills the same field from sentences
   like "start with 20% alive cells at random".
 
 ## 6. Simulation & history
@@ -279,7 +280,8 @@ example in it and compares the result with what the guide says.
      rows of symbols. Such rows are taken out before the text is split into sentences, because "."
      is also a cell
 4. **Assemble** a definition (`nlp/assemble.py`). A known automaton supplies whatever was not said,
-   and rules given with it replace its own. Only documented settings get defaults (grid size,
+   and rules given with it replace its own. Its starting pattern is left out, with a notice, when
+   the grid asked for is too small for it. Only documented settings get defaults (grid size,
    boundary, neighbourhood), and every applied default is reported at level `info`, never as a
    warning. **Rules are never invented.** A state called *dead*, *empty* or *off* is the default
    state; otherwise the first one named is.
@@ -334,7 +336,8 @@ opposite of what was said to stay, so "2 or 3 survive, otherwise it dies" become
 count, the first one counts and a warning names the count. "And" and "or" are not mixed in one
 condition, because that has two meanings. A rule sentence has at most 500 characters.
 
-**Decided readings:** a bare number is exact ("3 live neighbours" = exactly 3); a known automaton's
+**Decided readings:** a bare number is exact ("3 live neighbours" = exactly 3); "a cell is born"
+is about dead cells, whatever is said about living ones; a known automaton's
 name can be combined with changes ("Game of Life on a 100 by 100 grid" keeps the rules, changes the
 size). With a rule notation the user can name the states: "Cells are white or black. Rule 90" (the
 background, or else the first one, counts as 0 or dead), and the reading is reported. A majority is

@@ -33,6 +33,8 @@ Known = str | Family  # a preset id, or a member that is not a preset
 
 _PRESETS = {
     "game-of-life": Family("life", ("3", "23")),
+    "highlife": Family("life", ("36", "23")),
+    "seeds": Family("life", ("2", "")),
     "rule-30": Family("elementary", 30),
     "cyclic-4": Family("cyclic", 4),
 }
@@ -176,13 +178,29 @@ _RULE = (
 )
 _B, _S = r"b(?P<b>\d*)", r"s(?P<s>\d*)"
 _HAS_DIGIT = r"(?<![\w/])(?=[bs/ ]*\d)"  # "a/b/s" may be a list of states
+_SILVERMAN = r"(?:(?:brian )?silverman's )?"
+_SEEDS_ASKED = (
+    r"(?:(?:please |let's |(?:i|we) (?:want|would like) to |i'd like to )?"
+    r"(?:simulate|run|use|model) |show me |(?:this|here) is )?(?:the rules? of )?"
+)
+# "seeds on a 60 x 60 grid", not "seeds on a 60 x 60 grid grow into plants"; "|" was read already
+_ON_A_GRID = (
+    r"(?:,? (?:on|with|in)|,) (?=.*[\d|])(?!.*\b(?:becomes|grow|dies?|if|when|neighbours?)\b)"
+)
 _CYCLIC = rf"\bcyclic {_AUTOMATON}"
 
 # In order: the first one that matches a place in the text is used there.
 SHORTHANDS: tuple[tuple[str, Callable[[re.Match], Facts | str]], ...] = (
     (rf"{_RULE}{_HAS_DIGIT}{_B}(?: ?/ ?|(?<=\d)){_S}(?![\w/-])", _read_life),
     (rf"{_RULE}{_HAS_DIGIT}{_S} ?/ ?{_B}(?![\w/-])", _read_life),
-    (r"\bhigh ?life\b", lambda m: {"known": member("life", ("36", "23")), "shorthand": True}),
+    (r"\bhigh[- ]?life\b", lambda m: {"known": member("life", ("36", "23")), "shorthand": True}),
+    (
+        # Only as a name: "start with 5 seeds" and "seeds become plants" are about cells.
+        rf"^(?:\|+ )?(?:to )?{_SEEDS_ASKED}{_SILVERMAN}seeds"
+        rf"(?= by (?:brian )?silverman$|{_ON_A_GRID}|$)"
+        rf"|\b{_SILVERMAN}seeds (?:{_AUTOMATON}|model|simulation|rules?|world)\b",
+        lambda m: {"known": member("life", ("2", "")), "shorthand": True},
+    ),
     (
         r"\blife without death\b",
         lambda m: {"known": member("life", ("3", "012345678")), "shorthand": True},

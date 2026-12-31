@@ -1,0 +1,33 @@
+# Wireworld (preset wireworld): 40 x 30, wrap, Moore.
+# Rules: head -> tail; tail -> wire; wire -> head with 1 or 2 head neighbours; empty stays empty.
+
+There are four cell types: empty, wire, head and tail.
+A head always becomes a tail.
+A tail becomes wire.
+A wire cell becomes a head if 1 or 2 of its eight neighbours are heads; otherwise it stays wire.
+
+---
+# The textbook wording: "electron head" and "electron tail" are the head and the tail.
+Cells are empty, wire, electron head or electron tail.
+Electron heads turn into electron tails, electron tails turn into wire, and wire turns into an
+electron head if one or two neighbouring cells are electron heads.
+Empty cells never change.
+
+---
+The world is a 40 by 30 grid. Each cell is empty, a wire, an electron head or an electron tail.
+Empty cells remain empty forever.
+A wire cell with exactly one or two electron head neighbours becomes an electron head.
+Every electron head turns into an electron tail, and every electron tail turns back into a wire.
+
+---
+# As a list.
+States: empty, wire, head, tail.
+Rules:
+- empty stays empty
+- head becomes tail
+- tail becomes wire
+- wire becomes head when exactly 1 or 2 neighbours are head
+
+---
+# needs: initial-world
+Wireworld.

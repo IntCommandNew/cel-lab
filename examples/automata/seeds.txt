@@ -1,0 +1,26 @@
+# Seeds (preset seeds): 40 x 30, wrap, Moore.
+# Rules: alive -> dead always; dead -> alive with exactly 2 alive neighbours.
+
+Cells are dead or alive.
+A dead cell with exactly 2 live neighbours is born.
+Every live cell dies in the next generation.
+
+---
+Cells can be dead or alive.
+A dead cell becomes alive when exactly two of its eight neighbours are alive.
+No live cell survives.
+
+---
+# As a list.
+States: dead, alive.
+Rules:
+- alive becomes dead
+- dead becomes alive when exactly 2 neighbours are alive
+
+---
+# needs: shorthand, initial-world
+The Seeds automaton.
+
+---
+# needs: shorthand
+Life-like automaton B2/S.
