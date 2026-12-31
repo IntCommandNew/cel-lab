@@ -131,12 +131,6 @@ def test_neighbours_in_a_rule_set_the_neighbourhood():
     assert not clash.ok and "contradicts" in clash.errors[0].message
 
 
-def test_own_rules_with_a_known_automaton():
-    result = parse("Game of Life. A dead cell becomes alive if it has 2 alive neighbours.")
-    assert behaviour(result.automaton) == life({**BIRTH, "when": alive(eq=2)})
-    assert any("replace" in i.message for i in result.notices)
-
-
 @pytest.mark.parametrize("preset_id", [p for p in preset_ids() if not preset(p).is_elementary])
 def test_our_own_wording_of_every_preset_reads_back(preset_id):
     automaton = preset(preset_id)

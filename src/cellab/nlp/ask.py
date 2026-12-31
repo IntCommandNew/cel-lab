@@ -67,6 +67,7 @@ _TIMES = tuple(
         ("end", rf"\b(?:at|in) the end(?: of the {_WHOLE})?\b"),
         ("end", rf"\b(?:after|at|in) the (?:last|final) {_UNIT}(?: of the {_WHOLE})?\b"),
         ("start", rf"\b(?:at|in) the (?:start|beginning)(?: of the {_WHOLE})?\b"),
+        ("start", r"\b(?:starts?|begins?) with$"),  # "how many ... does the world start with?"
         ("start", r"\b(?:in )?the (?:initial|starting) (?:world|state|grid)\b|\binitially\b"),
         ("end", r"\b(?:in )?the (?:last|final) (?:world|state|grid)\b"),
         ("now", r"\b(?:right now|now|currently|at the moment)\b"),

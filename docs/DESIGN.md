@@ -284,12 +284,12 @@ example in it and compares the result with what the guide says.
      one alive cell in the centre", "a glider at row 5, column 5", "start with this pattern:" and
      rows of symbols. Such rows are taken out before the text is split into sentences, because "."
      is also a cell
-4. **Assemble** a definition (`nlp/assemble.py`). A known automaton supplies whatever was not said,
-   and rules given with it replace its own. Its starting pattern is left out, with a notice, when
-   the grid asked for is too small for it. Only documented settings get defaults (grid size,
-   boundary, neighbourhood), and every applied default is reported at level `info`, never as a
-   warning. **Rules are never invented.** A state called *dead*, *empty* or *off* is the default
-   state; otherwise the first one named is.
+4. **Assemble** a definition (`nlp/assemble.py`). A known automaton supplies whatever was not said.
+   Rules given with it are added to its own (`nlp/combine.py`, below). Its starting pattern is left
+   out, with a notice, when the grid asked for is too small for it. Only documented settings get
+   defaults (grid size, boundary, neighbourhood), and every applied default is reported at level
+   `info`, never as a warning. **Rules are never invented.** A state called *dead*, *empty* or *off*
+   is the default state; otherwise the first one named is.
 5. **Report** unmatched sentences instead of guessing (`nlp/suggest.py`). An unmatched sentence is
    an **error**: nothing runs on a half-understood description. A "did you mean" correction
    (`difflib`) is shown only after trying it: the corrected sentence must be readable. The same
@@ -350,6 +350,22 @@ more than half of the neighbours; otherwise, as on a tie, a cell keeps its state
 state" is only accepted with two states, because rules can not compare counts. "Rule 1: ..." (one
 digit and a colon) numbers a sentence; it is not elementary rule 1. A cyclic automaton without a
 threshold gets 2, reported as a default.
+
+**Rules added to a known automaton** (`nlp/combine.py`): the user's rules go first, so they win where
+both apply, and the known rules decide the rest. The known rules are cut down where the order is not
+enough: where cells are said to stay ("live cells stay alive"), where a chance is given for the same
+change (else the known rule would change the cells the draw did not pick), after "only if", and for
+states with an "otherwise". "Survives with 3 or 4" replaces the survival list of a Life-like
+automaton (two states, certain death), while "becomes alive with 6" adds to the births: decided on 31
+December. Known rules with nothing left are dropped. A sentence about every state (majority, cycle)
+replaces all known rules; so do rules given with a rule number, with a warning, because the number
+covers every case, and a sentence that only keeps cells is an error there. Messages say what was
+added, changed and left out.
+
+**Counts and names:** a number alone takes the neighbours of the count before it in the sentence ("is
+born with 3 live neighbours and survives with 2 or 3"); the first one must say what it counts. A name
+ends at a comma, or at "on a ... grid", when what follows has words only a description has; a name in
+quotes is taken whole.
 
 **Freer wording:** a sentence can begin with a request ("create", "I want", "let's simulate"), which
 is skipped only when the rest of the sentence says something. "With dead and alive cells" lists

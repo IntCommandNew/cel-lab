@@ -4020,3 +4020,16 @@ i merged the gif branch, check main. also check the other leftover branch and ch
   damaged runs, shares over 100% and odd JSON no longer crash; 1D runs drawn in one pass; *Continue*
   respects 512 MB. Tests and docs updated. Decided: extra rules are added to a known automaton's
   own; explained how (parser branch).
+
+### 2026-12-31 17:52 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+i checked and merged it, check main. you can go with your suggestion for the parser branch question
+````
+
+- **Result:** Checked `main` after PR #73 (all fine). Built `fix/parser-known-rules`: extra rules are
+  added to a known automaton's (`nlp/combine.py`), "born with 3 ... and survives with 2 or 3", names no
+  longer swallow settings, "without" is no typo of "with". Tests, guide and design notes updated.

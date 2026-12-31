@@ -46,7 +46,7 @@ def _numbers(text: str) -> list[int]:
     return [read_number(n) for n in re.findall(N, text)]
 
 
-def _quantity(text: str) -> dict | None:
+def read_quantity(text: str) -> dict | None:
     """The comparison a quantity stands for, e.g. {"ge": 2} for "2 or more"."""
     if text in ("no", "none"):
         return {"eq": 0}
@@ -147,12 +147,12 @@ class ConditionReader:
         """One quantity, or several joined by one kind of connector ("... or more than 3")."""
         if _MAJORITY.fullmatch(text):
             return {"count": states, "ge": self.size // 2 + 1}
-        if single := _quantity(text):
+        if single := read_quantity(text):
             return {"count": states, **single}
         for word, key in (("or", "any"), ("and", "all")):
             for joint in re.finditer(rf",? {word} ", text):
-                left = _quantity(text[: joint.start()])
-                right = _quantity(text[joint.end() :])
+                left = read_quantity(text[: joint.start()])
+                right = read_quantity(text[joint.end() :])
                 if left and right:
                     return {key: [{"count": states, **left}, {"count": states, **right}]}
         return None

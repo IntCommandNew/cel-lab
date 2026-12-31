@@ -41,6 +41,7 @@ def renamed(*names):
         ("how many alive cells after the 20th generation", "alive", 20),
         ("how many alive cells are there in 100 steps", "alive", 100),
         ("How many cells are alive at the start?", "alive", 0),
+        ("How many alive cells does the world start with?", "alive", 0),
         ("Tell me how many cells are dead in the final generation.", "dead", 50),
         ("how many alive cells after 50 steps from the start", "alive", 50),
         ("Count the alive cells after 5 steps", "alive", 5),

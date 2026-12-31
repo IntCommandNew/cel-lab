@@ -105,11 +105,19 @@ _PLACING = (
 _NO_STATE = frozenset(
     ["a", "an", "and", "at", "in", "it", "of", "on", "or", "the", "they", "with"]
 )  # never a wrong cell type
+# Right as they are, though close to a word that is known and says something else: "without" is
+# no "with".
+_NO_TYPO = frozenset(
+    ["without", "after", "before", "until", "except", "never", "neither", "nor", "nothing", "none"]
+    + ["cannot", "unlike", "within", "inside", "beside", "besides"]
+)
 _VAGUE = re.compile(r"\b(?:lots|many|few|some|several|most|mostly)\b")
 
 
 def out_of_scope(sentence: Sentence) -> str | None:
     """Why the sentence asks for something that is not supported, if it does."""
+    if chances.MENTIONED.search(sentence.text) and re.search(r"\d ?/ ?\d", sentence.text):
+        return 'Write a chance like "with probability 0.02" or "with a chance of 1 in 50"'
     for pattern, reason in _OUT_OF_SCOPE:
         if re.search(rf"(?<![a-z])(?:{pattern})(?![a-z])", sentence.text):
             return reason
@@ -170,7 +178,7 @@ class Explainer:
         """What to replace (as for `_replaced`) so that the sentence is readable."""
         changes, others = [], []
         for match in re.finditer(r"[a-z]{3,}", sentence.text):
-            if match[0] in self.vocabulary:
+            if match[0] in self.vocabulary or match[0] in _NO_TYPO:
                 continue
             if close := get_close_matches(match[0], self.vocabulary, n=3, cutoff=0.7):
                 changes.append((*match.span(), close[0]))

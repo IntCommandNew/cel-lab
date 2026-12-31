@@ -88,7 +88,8 @@ In rules you can use the plural ("trees") and these other words for a type:
 
 With the types *tree* and *fire*, "a burning tree" is a fire cell.
 
-To name the automaton, write `Call it Night Sky.`
+To name the automaton, write `Call it Night Sky.` Settings can follow after a comma
+(`Call it Night Sky, on a 50 x 50 grid.`); a name with such words in it goes in quotes.
 
 ## The world
 
@@ -133,6 +134,7 @@ A rule says which cells change, into what, and when. A cell that no rule speaks 
 | `Live cells always become dead.` | An alive cell always becomes dead. |
 | `A live cell dies unless it has 2 or 3 live neighbours.` | An alive cell becomes dead if it has fewer than 2 or more than 3 alive neighbours. |
 | `A live cell survives with 2 or 3 live neighbours, otherwise it dies.` | An alive cell becomes dead if it has fewer than 2 or more than 3 alive neighbours. |
+| `A cell is born with 3 live neighbours and survives with 2 or 3. All other cells die.` | A dead cell becomes alive if it has exactly 3 alive neighbours. An alive cell becomes dead if it has fewer than 2 or more than 3 alive neighbours. |
 
 Some verbs name the new type themselves: *dies* (dead), *is born* and *comes to life* (alive),
 *catches fire*, *ignites* and *burns* (fire), *recovers* (recovered), *crystallises* (crystal),
@@ -149,7 +151,10 @@ Some verbs name the new type themselves: *dies* (dead), *is born* and *comes to 
 | `Tree or fire cells become empty if they have more than 5 fire neighbours.` | A tree or fire cell becomes empty if it has more than 5 fire neighbours. |
 
 - **Survival alone kills nothing.** "A live cell survives with 2 or 3 live neighbours" only says who
-  stays. Add "otherwise it dies" to say what happens to the others.
+  stays. Add "otherwise it dies" to say what happens to the others. (Added to a known automaton it
+  is different: see [Known automata](#known-automata-and-shorthands).)
+- **A number alone** ("... and survives with 2 or 3") counts the same neighbours as the number before
+  it in the sentence.
 - **Reasons are skipped**: "dies, as if by underpopulation" is the same as "dies".
 - **"Everything else" and "all other cells"** are the cells no other rule speaks of. A type that you
   said "stays" as it is, is not one of them.
@@ -266,6 +271,26 @@ You can change a known automaton. What you say wins, the rest stays:
 ```text
 Game of Life on a 100 by 100 grid. The edges do not wrap.
 ```
+
+**Extra rules** are added to its own. Where the two disagree, yours count:
+
+<!-- examples: rules; Game of Life. -->
+
+| You add | The rules are then |
+| --- | --- |
+| `A dead cell with 6 live neighbours becomes alive.` | A dead cell becomes alive if it has exactly 6 alive neighbours. An alive cell becomes dead if it has fewer than 2 or more than 3 alive neighbours. A dead cell becomes alive if it has exactly 3 alive neighbours. |
+| `A live cell survives with 3 or 4 live neighbours.` | An alive cell becomes dead if it has fewer than 3 or more than 4 alive neighbours. A dead cell becomes alive if it has exactly 3 alive neighbours. |
+| `Live cells stay alive.` | A dead cell becomes alive if it has exactly 3 alive neighbours. |
+| `A dead cell becomes alive only if it has 6 live neighbours.` | A dead cell becomes alive if it has exactly 6 alive neighbours. An alive cell becomes dead if it has fewer than 2 or more than 3 alive neighbours. |
+
+- "Survives with" is the whole list: the numbers you leave out no longer keep a cell alive. "Becomes
+  alive with" adds to the numbers there are; write "only if" to replace them.
+- With "otherwise ..." you have said everything about those cells, so the known rules for them go.
+- A rule about every cell at once ("each cell takes the state of the majority of its neighbours")
+  replaces all known rules. So does any rule added to a numbered one such as Rule 30, with a warning:
+  its number already covers every case.
+
+The messages under your text say what was added and what was left out.
 
 With a shorthand you can also name the cell types yourself:
 

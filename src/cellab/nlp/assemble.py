@@ -31,7 +31,7 @@ def _boundary(world: World, default_state: str) -> str | dict | None:
     return "wrap" if world.wrap else {"fixed": default_state}
 
 
-def _as_declared(world: World, known_names: list[str]) -> tuple[list[str], str] | None:
+def as_declared(world: World, known_names: list[str]) -> tuple[list[str], str] | None:
     """The user's names for the states of a rule notation, in its order, and how they were
     matched; None when there are too many or too few."""
     names = world.states
@@ -52,7 +52,8 @@ def _background(names: list[str]) -> str:
 
 
 def build_definition(world: World, rules: list[dict]) -> tuple[dict | None, list[Issue]]:
-    """The definition and the issues found on the way; None when there are no states to use."""
+    """The definition and the issues found on the way; None when there are no states to use. The
+    rules of a known automaton are its own; `combine` joins them with `rules`."""
     issues: list[Issue] = []
 
     def notice(message: str) -> None:
@@ -63,7 +64,7 @@ def build_definition(world: World, rules: list[dict]) -> tuple[dict | None, list
         names = world.state_names
         known_names = [s["name"] for s in definition["states"]]
         renamed = set(names) != set(known_names)
-        declared = _as_declared(world, known_names) if renamed else None
+        declared = as_declared(world, known_names) if renamed else None
         if declared:
             definition = known_definition(world.known, declared[0])
         elif renamed:
@@ -77,14 +78,16 @@ def build_definition(world: World, rules: list[dict]) -> tuple[dict | None, list
             states = [s["name"] for s in definition["states"]]
             definition["rules"] = cycle_rules(states, world.threshold)
             definition["name"] = f"Cyclic ({len(states)} states, threshold {world.threshold})"
-        elif world.threshold is None and family and family.kind == "cyclic" and not rules:
+        elif (
+            world.threshold is None
+            and family
+            and family.kind == "cyclic"
+            and not (world.told and world.told.whole)
+        ):
             notice(
                 f"No threshold given: a cell advances when {DEFAULT_THRESHOLD} neighbours have the "
                 "next state."
             )
-        if rules:  # the user's own rules win over the known ones
-            definition["rules"] = rules
-            notice(f"Your rules replace the ones of {definition['name']}.")
     elif world.states:
         first = _background(world.states)
         states = [first, *(name for name in world.states if name != first)]

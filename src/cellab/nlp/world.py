@@ -13,6 +13,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 
 from cellab.model import Issue, Neighborhood
+from cellab.nlp.combine import RulesTold
 from cellab.nlp.families import (
     SHORTHANDS,
     Facts,
@@ -21,7 +22,7 @@ from cellab.nlp.families import (
     known_family,
     member,
 )
-from cellab.nlp.normalize import Sentence
+from cellab.nlp.normalize import NAMING, Sentence
 from cellab.nlp.result import PROBLEM, Offer, Span
 from cellab.nlp.start import FILLER as START_FILLER
 from cellab.nlp.start import START_CUE, Start, StartReader, tell_start
@@ -190,12 +191,6 @@ _WORLD_WORDS = frozenset(
 )
 _IN_NAMES = {"a", "an", "and", "cell", "cells"}  # words a list of names can have
 _HEADINGS = {"rules", "the rules", "the rules are", "rules are", "transition rules"}
-# Giving the automaton a name; what it is called keeps the user's capitals.
-_NAMING = re.compile(
-    r"(?:(?:please )?(?:call|name) (?:(?:the|this) automaton|it|this)"
-    r"|(?:(?:the|this) automaton|it|this) is (?:called|named)"
-    r"|(?:(?:the|its) )?name(?: is|:)) (?P<name>.+)"
-)
 MAX_NAME = 60  # characters
 
 
@@ -230,6 +225,7 @@ class World:
     # field above -> where those words are, and all the fields they set
     said_at: dict[str, tuple[int, int, frozenset[str]]] = field(default_factory=dict)
     offers: list[Offer] = field(default_factory=list)
+    told: RulesTold | None = None  # about rules, once they are read
 
     def tell(self, facts: Facts, start: int, end: int) -> None:
         """Store what `text[start:end]` says. Repeating a fact is fine, contradicting it is not."""
@@ -487,7 +483,7 @@ class _Reader:
 
     def name(self, sentence: Sentence) -> bool:
         """Read "Call it Night sky"; the words of the name mean nothing else."""
-        match = _NAMING.fullmatch(sentence.text)
+        match = NAMING.fullmatch(sentence.text)
         if match is None or len(match["name"]) > MAX_NAME:
             return False
         start, end = sentence.source(*match.span("name"))
