@@ -53,7 +53,8 @@ def parse_pattern(automaton: Automaton, text: str, wildcard: str | None = None) 
             known = ", ".join(f"{s.symbol} ({s.name})" for s in automaton.states)
             if symbols.get(wildcard) == WILDCARD:
                 known += f", {wildcard} (any state)"
-            raise WorldError(f"Row {n} uses unknown symbols {', '.join(unknown)}. Use: {known}.")
+            symbol = "the unknown symbol" if len(unknown) == 1 else "unknown symbols"
+            raise WorldError(f"Row {n} uses {symbol} {', '.join(unknown)}. Use: {known}.")
     dtype = np.int16 if wildcard is not None else DTYPE
     return np.array([[symbols[c] for c in row] for row in rows], dtype=dtype)
 

@@ -355,7 +355,9 @@ Streamlit's own.
   *Download GIF*) as plain keys that press down 2px (not with reduced motion).
   Keyboard focus on the keys: a 2px accent outline. Tab order: *Options*, counter, Run, Continue,
   Save run, GIF (the last three only once there is a run).
-  The counter with Run, and Continue with Save and GIF, are groups: a narrow column wraps between them.
+  After *Open run* the panel itself has the focus. The keys have 0.5rem of room at the sides, so all
+  four stay on one row at 1440 px up to 10,000 generations. The counter with Run, and Continue with
+  Save and GIF, are groups: a narrow column wraps between them.
   On a phone the status sentence wraps beside *Options*.
 - **Stage**: the World tab's content on white; it holds the eyepiece, the playback controls and
   the counts line.
@@ -564,7 +566,11 @@ Streamlit's own.
 - Keep a visible focus ring on everything that takes focus. Streamlit draws its ring as a
   `box-shadow`, so a rule that sets a button's `box-shadow` (the control panel's keys) must add
   a `:focus-visible` outline (2px `{colors.primary}`, offset 2px).
-- Keep methylene blue for actions, selection and focus only.
+- Keep methylene blue for actions, selection and focus only. The chosen segment's text is the deeper
+  `#18487F`: on its tint the accent falls under 4.5:1 while hovered.
+- Size what sits in a column by the column (a container query), not by the window: the result side
+  is narrow on a tablet and while building. The result tabs drop their icons there, so all four
+  show.
 - Give each screen one primary action, placed where the eye already is.
 - Show every state: empty, invalid, preview (not run yet), running, playing, paused, error.
 - Name buttons by their action and put the number in it when it matters ("Run 50 generations").

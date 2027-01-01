@@ -23,6 +23,8 @@ from cellab.model import Issue
 from cellab.model.definition import ANY_STATE
 from cellab.model.looks import STATE_COLORS, fill_looks
 
+WORLD_PATH = "initial_world"  # of the message about a starting world that no longer fits
+
 # Wording used in the rules table, in the order offered to the user.
 COMPARISONS = {
     "always": None,
@@ -276,7 +278,10 @@ def definition_from_form(form: dict) -> tuple[dict, list[Issue]]:
         "rules": [],
     }
     issues: list[Issue] = []
-    world = _kept_world(form.get("initial_world"), states)
+    grid = data["grid"]
+    world, reason = _kept_world(form.get("initial_world"), states, grid["width"], grid["height"])
+    if reason:
+        issues.append(Issue("warning", WORLD_PATH, reason))
     if elementary:
         data["rules"] = [{"kind": "elementary", "code": int(form["elementary_code"])}]
         return _with_world(data, world), issues
@@ -291,10 +296,13 @@ def definition_from_form(form: dict) -> tuple[dict, list[Issue]]:
     return _with_world(data, world), issues
 
 
-def _kept_world(world: dict | None, states: list[dict]) -> dict | None:
-    """The suggested world, if it still fits the states; otherwise None (the app's default)."""
+def _kept_world(
+    world: dict | None, states: list[dict], width: int, height: int
+) -> tuple[dict | None, str | None]:
+    """The suggested world if it still fits the states and the grid; otherwise None (the app's
+    default) and why. The form keeps it, so it comes back when it fits again."""
     if not world:
-        return None
+        return None, None
     names = {s["name"] for s in states}
     symbols = {s["symbol"] for s in states}
     match world.get("kind"):
@@ -303,10 +311,23 @@ def _kept_world(world: dict | None, states: list[dict]) -> dict | None:
         case "centre":
             ok = world.get("state") in names
         case "text":
-            ok = {c for c in world.get("text", "") if not c.isspace()} <= symbols
+            rows = ["".join(line.split()) for line in world.get("text", "").splitlines()]
+            rows = [row for row in rows if row]
+            ok = set("".join(rows)) <= symbols
+            w, h = max(map(len, rows), default=0), len(rows)
+            if w > width or h > height:
+                return None, (
+                    f"The starting pattern is {w} x {h} cells and does not fit a {width} x "
+                    f"{height} grid, so it is left out."
+                )
         case _:
             ok = False
-    return copy.deepcopy(world) if ok else None
+    if not ok:
+        return None, (
+            "The starting world uses a state or symbol that is no longer in the table, so it is "
+            "left out."
+        )
+    return copy.deepcopy(world), None
 
 
 def _with_world(data: dict, world: dict | None) -> dict:
@@ -322,12 +343,15 @@ def copy_form(form: dict) -> dict:
 # --- renaming states ------------------------------------------------------------------------
 
 
-def state_rows(rows: list[dict], loaded: int, deleted: list[int]) -> dict[tuple, str]:
-    """The name in each row of the states table, by what identifies the row: its place among the
-    `loaded` rows the table started from (some `deleted` since), or among the added ones."""
+def state_rows(
+    rows: list[dict], loaded: int, deleted: list[int], field: str = "name"
+) -> dict[tuple, str]:
+    """The name (or another `field`) in each row of the states table, by what identifies the row:
+    its place among the `loaded` rows the table started from (some `deleted` since), or among the
+    added ones."""
     keys = [("loaded", i) for i in range(loaded) if i not in deleted]
     keys += [("added", i) for i in range(len(rows) - len(keys))]
-    return {key: _text(row.get("name")) for key, row in zip(keys, rows, strict=True)}
+    return {key: _text(row.get(field)) for key, row in zip(keys, rows, strict=True)}
 
 
 def rename_states(known: dict[tuple, str], rows: dict[tuple, str]) -> tuple[dict, dict]:
@@ -351,6 +375,11 @@ def rename_states(known: dict[tuple, str], rows: dict[tuple, str]) -> tuple[dict
         elif old:
             names[key] = old
     return renames, names
+
+
+def with_symbols(text: str, changes: dict[str, str]) -> str:
+    """A world typed or drawn as text, after the states' symbols changed ({old: new})."""
+    return text.translate({ord(old): new for old, new in changes.items() if len(old) == 1})
 
 
 def apply_renames(form: dict, renames: dict[str, str]) -> dict:

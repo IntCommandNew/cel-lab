@@ -24,6 +24,7 @@ from cellab.analysis import (
     state_after,
 )
 from cellab.analysis.answer import plural
+from cellab.analysis.pattern import ANY
 from cellab.engine import Run, SimulationError
 from cellab.model import Automaton
 from cellab.nlp import Asked, example_questions, read_question
@@ -170,7 +171,7 @@ def _reading(run: Run) -> None:
     if asked is None or key != _run_key(run):
         return
     for note in asked.notes if asked.question else ():
-        st.caption(note)
+        st.caption(plain(note))
     if asked.problem:
         choice = len(asked.answers) > 1
         with st.container(key="ask_choices", gap="small"):
@@ -225,7 +226,9 @@ def _pattern_inputs(run: Run) -> dict:
         "as the world is compared with the whole world.",
         **keep("q_pattern", ""),
     )
-    st.caption(plain(f"Symbols: {symbols}, and ? for any state."))
+    if all(s.symbol != ANY for s in run.automaton.states):  # a state's own symbol comes first
+        symbols += f", and {ANY} for any state"
+    st.caption(plain(f"Symbols: {symbols}."))
     turned = st.checkbox("Also look for it rotated or reflected", **keep("q_turn", False))
     return {"text": text, "transforms": turned}
 
@@ -237,9 +240,8 @@ def _inputs(run: Run, question: str) -> tuple[dict, bool]:
     with st.container(horizontal=True, vertical_alignment="bottom"):
         if question in ("state_after", "count"):
             kwargs["n"] = int(
-                st.number_input(
+                st.number_input(  # no min_value, as for Generations: Ask explains -3 instead
                     "Generation N",
-                    min_value=0,
                     step=1,
                     width=170,
                     **keep("q_n", run.last_generation),
@@ -256,7 +258,6 @@ def _inputs(run: Run, question: str) -> tuple[dict, bool]:
         kwargs["limit"] = int(
             st.number_input(
                 "Search up to generation",
-                min_value=0,
                 step=1000,
                 width=200,
                 help="How far a question may compute past the run. The generations the run "
@@ -338,7 +339,7 @@ def _entry(run: Run, index: int) -> None:
             text, figure = st.columns([3, 2], gap="medium", vertical_alignment="top")
         with text:
             st.markdown(
-                f'<span class="cl-step-n">{index + 1}</span> **{question_title(answer)}** '
+                f'<span class="cl-step-n">{index + 1}</span> **{plain(question_title(answer))}** '
                 f"{badges_line(answer)}",
                 unsafe_allow_html=True,
             )
@@ -346,7 +347,7 @@ def _entry(run: Run, index: int) -> None:
                 st.html(f'<p class="cl-entry-asked">"{html.escape(str(words))}"</p>')
             st.html(f'<p class="cl-entry-lead">{html.escape(lead)}</p>')
             if rest:
-                st.markdown(rest)
+                st.markdown(plain(rest))
             if timeline:
                 st.html(timeline)
             key = "answer_show" if index == len(run.analyses) - 1 else f"show_earlier_{index}"
@@ -408,5 +409,5 @@ def analysis_tab(automaton: Automaton | None, setting: dict | None) -> None:
     st.caption(WHAT[question])
     kwargs, asked = _inputs(run, question)
     if asked and (error := _ask(run, question, kwargs)):
-        st.error(error)  # shown once, next to the inputs it is about
+        st.error(plain(error))  # shown once, next to the inputs it is about
     _notebook(run)

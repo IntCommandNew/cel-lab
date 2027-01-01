@@ -7,12 +7,15 @@ import math
 import os
 import re
 import secrets
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, field
+from threading import Lock
 
 import numpy as np
 import streamlit as st
 
 from cellab.engine import (
+    Run,
     RunSettings,
     SimulationError,
     WorldError,
@@ -92,12 +95,21 @@ def _world_owner(automaton: Automaton) -> str:
     return f"{automaton.name}|{default_world(automaton)}"
 
 
-def _reset_world_settings(automaton: Automaton) -> None:
-    """A different automaton gets its own default world (e.g. a centre cell for Rule 30)."""
+def _reset_world_settings(automaton: Automaton, edited: bool) -> None:
+    """A different automaton gets its own default world (e.g. a centre cell for Rule 30). One
+    that is only `edited` (renamed, a new state) keeps a world the user typed or drew; if its
+    symbols are no longer all known, step 2 says which."""
     ss = st.session_state
+    text, kind = ss.get("_saved_w_text", ""), ss.get("_saved_w_kind")
+    typed = edited and text.strip() and text != ss.get("_world_text")
     for key in [k for k in ss if str(k).startswith("_saved_w_")]:
         del ss[key]
+    if typed:
+        ss["_saved_w_text"] = text
+        if kind in ("text", "draw"):
+            ss["_saved_w_kind"] = kind
     ss._world_for = _world_owner(automaton)
+    ss._world_text = default_world(automaton).get("text", "")  # the suggested one, not typed
 
 
 def runs_root() -> str:
@@ -265,7 +277,7 @@ def draw_stage(automaton: Automaton, world: np.ndarray, default: dict | None = N
         st.button(
             "Clear",
             icon=":material/ink_eraser:",
-            help=f"Set every cell to {automaton.default_state}.",
+            help=f"Set every cell to {plain(automaton.default_state)}.",
             on_click=_clear_drawing,
             args=(automaton,),
         )
@@ -281,11 +293,14 @@ def draw_stage(automaton: Automaton, world: np.ndarray, default: dict | None = N
         )
 
 
-def world_section(automaton: Automaton) -> tuple[np.ndarray | None, dict]:
-    """Draw the initial-world settings; return generation 0 (None if invalid) and the setting."""
+def world_section(automaton: Automaton, form: int | None = None) -> tuple[np.ndarray | None, dict]:
+    """Draw the initial-world settings; return generation 0 (None if invalid) and the setting.
+    `form`: which automaton the Build form holds, None when it comes from elsewhere."""
     ss = st.session_state
     if ss.get("_world_for") != _world_owner(automaton):
-        _reset_world_settings(automaton)
+        edited = form is not None and form == ss.get("_world_form")
+        _reset_world_settings(automaton, edited)
+    ss._world_form = form
     default = default_world(automaton)
     kind = st.segmented_control(
         "How the world starts",
@@ -369,7 +384,7 @@ def world_section(automaton: Automaton) -> tuple[np.ndarray | None, dict]:
     try:
         return build_world(automaton, setting), setting
     except WorldError as exc:
-        st.error(str(exc))
+        st.error(plain(str(exc)))
         return None, setting
 
 
@@ -425,12 +440,17 @@ def _run_options(automaton: Automaton) -> RunSettings:
 
 def _mark_saved(run) -> None:
     """Remember that the run on the stage is on disk as it is now (see `run_status`)."""
-    st.session_state.saved_mark = (id(run), run.last_generation, len(run.analyses))
+    st.session_state.saved_mark = _run_mark(run)
+
+
+def _run_mark(run) -> tuple:
+    return run.meta.get("folder"), run.last_generation, len(run.analyses)
 
 
 def _saved_as_it_is(run) -> bool:
-    mark = (id(run), run.last_generation, len(run.analyses))
-    return st.session_state.get("saved_mark") == mark
+    # a run without a folder was never saved, or its folder was discarded
+    in_folder = run.meta.get("folder") is not None
+    return in_folder and st.session_state.get("saved_mark") == _run_mark(run)
 
 
 def run_status(automaton: Automaton | None, setting: dict | None) -> tuple[str, str]:
@@ -493,18 +513,74 @@ def run_toolbar(
             _status_lamp(*run_status(automaton, setting))
     if too_many:
         st.error(
-            f"The GUI computes at most {MAX_GUI_GENERATIONS:,} generations at a time. Use a "
-            "smaller number; Continue extends a run as often as you like."
+            f"Enter {MAX_GUI_GENERATIONS:,} generations or fewer. For a longer run, press "
+            "Continue after it, as often as you like."
         )
     if too_few:
         st.error("Enter 1 generation or more. The World tab shows the world before the first one.")
     if ss.get("run_error"):
-        st.error(ss.pop("run_error"))
+        st.error(plain(ss.pop("run_error")))
     if ss.get("run_notice"):  # "Saved", "Opened": true until the run or the settings change
         if showing_run(automaton, setting) and _saved_as_it_is(ss.run):
             st.success(ss.run_notice)
         else:
             ss.run_notice = None
+    if ss.pop("focus_run", False):
+        _focus_run_bar()
+
+
+def _focus_run_bar() -> None:
+    """After *Open run* the browser is at the top of a new page with nothing focused: a keyboard
+    or screen reader user goes on at the run that was opened."""
+    st.html(
+        """<script>
+        const bar = document.querySelector(".st-key-run_bar");
+        if (bar) { bar.tabIndex = -1; bar.focus({ preventScroll: true }); }
+        </script>""",
+        unsafe_allow_javascript=True,
+    )
+
+
+@dataclass
+class Growth:
+    """A run being computed. A click elsewhere meanwhile starts the script again in another
+    thread, and the one that computes ends without reaching the session state; so it leaves its
+    run here, where the new one waits for it instead of showing half of it."""
+
+    lock: Lock = field(default_factory=Lock)
+    done: tuple | None = None  # (the run, its run_context)
+
+
+def _growth() -> Growth:
+    return st.session_state.setdefault("growth", Growth())
+
+
+def _grow(message: str, work: Callable[[], Run], context: tuple) -> None:
+    """Run or Continue: compute, then show the last generation in the World tab."""
+    growth = _growth()
+    try:
+        with st.spinner(message), growth.lock:
+            growth.done = (work(), context)
+        settle_growth()
+        show_world_tab()
+    except SimulationError as exc:
+        st.session_state.run_error = str(exc)
+
+
+def settle_growth() -> None:
+    """Put the run that was computed on the stage, after waiting for it if need be. Called at
+    the start of every page too, for a run whose own script was ended by a click."""
+    ss = st.session_state
+    growth = _growth()
+    with growth.lock:
+        if growth.done is None:
+            return
+        ss.run, ss.run_context = growth.done
+        ss.draw_edit = False
+        stop_playback()
+        ss.view_gen = None  # the last generation
+        ss.run_notice = None
+        growth.done = None
 
 
 def _run_buttons(
@@ -521,17 +597,11 @@ def _run_buttons(
     ss = st.session_state
     label = generations_label(generations)
     if st.button(f"Run {label}", type="primary", disabled=world is None or blocked):
-        try:
-            with st.spinner(f"Growing {label}..."):
-                ss.run = simulate(automaton, world, generations, settings, setting)
-            ss.run_context = (automaton, setting)
-            ss.draw_edit = False
-            stop_playback()
-            show_world_tab()
-            ss.view_gen = None  # show the last generation
-            ss.run_notice = None
-        except SimulationError as exc:
-            ss.run_error = str(exc)
+        _grow(
+            f"Growing {label}...",
+            lambda: simulate(automaton, world, generations, settings, setting),
+            (automaton, setting),
+        )
     if not showing_run(automaton, setting):
         return
     run = ss.run  # may have been replaced by the Run button just above
@@ -541,13 +611,12 @@ def _run_buttons(
             disabled=blocked,
             help=f"Run {label} more, starting from the last one.",
         ):
-            try:
-                with st.spinner(f"Growing {generations_label(generations)} more..."):
-                    run.advance(generations)
-                ss.view_gen = None
-                show_world_tab()
-            except SimulationError as exc:
-                ss.run_error = str(exc)
+
+            def longer():
+                run.advance(generations)
+                return run
+
+            _grow(f"Growing {label} more...", longer, ss.run_context)
         if st.button("Save run"):
             try:
                 save_run(run, run.meta.get("folder"), root=runs_root())
@@ -902,6 +971,7 @@ def _open_run(folder: str) -> bool:
         ss.run_notice = None
         st.error(plain(str(exc)))
         return False
+    ss.focus_run = True
     ss.adopt_run = True  # shown with the Lab's current settings until they are changed
     _mark_saved(ss.run)
     stop_playback()
@@ -940,13 +1010,14 @@ def _saved_time(folder) -> float:
 
 
 def shelf_labels(runs, unreadable=()) -> dict[str, str]:
-    """Each saved run's name on the shelf: automaton, generations and date on separate lines, and
+    """Each saved run's name on the shelf: automaton (bold, for the CSS), generations and date on
+    separate lines, and
     a word on the runs whose folder is in `unreadable`.
     The browser tells options apart by their text, so a repeated label gets a number."""
     labels: dict[str, str] = {}
     for r in runs:
         label = (
-            f"{plain(short_name(r.automaton))}  \n{generations_label(r.last_generation)}  \n"
+            f"**{plain(short_name(r.automaton))}**  \n{generations_label(r.last_generation)}  \n"
             f"{friendly_date(r.created)}"
         )
         if str(r.folder) in unreadable:
@@ -958,10 +1029,28 @@ def shelf_labels(runs, unreadable=()) -> dict[str, str]:
     return labels
 
 
+def kind_labels(names: list[str]) -> dict[str, str]:
+    """The automata's names on the shelf's chips. Names that look the same once shortened also
+    show their end, and get a number if that is the same too: the browser tells chips apart by
+    their text."""
+    short = {name: short_name(name) for name in names}
+    alike = [name for name in names if list(short.values()).count(short[name]) > 1]
+    for name in alike:
+        short[name] = f"{name[:18].rstrip()}...{name[-19:].lstrip()}"
+    labels: dict[str, str] = {}
+    for name in names:
+        n, label = 2, short[name]
+        while label in labels.values():
+            label, n = f"{short[name]} ({n})", n + 1
+        labels[name] = label
+    return {name: plain(label) for name, label in labels.items()}
+
+
 def _discard(folder: str, label: str) -> None:
     """Delete a saved run (after the confirmation in its popover). A run open in the Lab that
     came from this folder stays in memory but is saved to a new folder next time."""
     ss = st.session_state
+    ss.discard_menu = False  # closed: it would go on with the next run on the shelf
     try:
         delete_run(folder)
     except StorageError as exc:
@@ -975,7 +1064,7 @@ def _discard(folder: str, label: str) -> None:
 
 def _shelf_tools(runs) -> list:
     """Search and automaton chips above the shelf; returns the runs that match."""
-    kinds = sorted({r.automaton for r in runs})
+    kinds = kind_labels(sorted({r.automaton for r in runs}))
     with st.container(horizontal=True, vertical_alignment="bottom", key="shelf_tools"):
         query = st.text_input(
             "Find a run",
@@ -987,8 +1076,8 @@ def _shelf_tools(runs) -> list:
         picked = (
             st.pills(
                 "Automaton",
-                kinds,
-                format_func=lambda name: plain(short_name(name)),
+                list(kinds),
+                format_func=kinds.get,
                 selection_mode="multi",
                 key="shelf_kinds",
             )
@@ -1051,7 +1140,10 @@ def saved_runs_page() -> None:
     with st.container(horizontal=True, vertical_alignment="center"):
         if st.button("Open run", type="primary") and _open_run(choice):
             st.switch_page(LAB_PAGE)
-        with st.popover("Discard run", icon=":material/delete:", key="discard_menu"):
+        # on_change: its open state can then be set, so that `_discard` can close it
+        with st.popover(
+            "Discard run", icon=":material/delete:", key="discard_menu", on_change="rerun"
+        ):
             st.markdown(
                 f"Delete **{label}** from the disk? Its folder is removed and this cannot be "
                 "undone."
@@ -1059,7 +1151,7 @@ def saved_runs_page() -> None:
             st.button(
                 "Discard run",
                 type="primary",
-                key="discard_run",
+                key=f"discard_run_{chosen.folder.name}",  # a double click is for one run only
                 on_click=_discard,
                 args=(choice, label),
             )

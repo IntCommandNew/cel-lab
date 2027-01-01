@@ -252,7 +252,7 @@ def test_initial_world_kinds_are_valid_and_round_trip(base_definition, world):
         ({"kind": "random", "seed": -1}, "initial_world.seed", "0 or more"),
         ({"kind": "centre", "state": "ghost"}, "initial_world.state", "not declared"),
         ({"kind": "text", "text": "  "}, "initial_world.text", "rows of state symbols"),
-        ({"kind": "text", "text": "#x#"}, "initial_world.text", "unknown symbols x"),
+        ({"kind": "text", "text": "#x#"}, "initial_world.text", "unknown symbol x"),
         ({"kind": "text", "text": "##\n#"}, "initial_world.text", "same number of cells"),
         ({"kind": "text", "text": "#" * 11}, "initial_world.text", "grid is only 10 x 8"),
     ],
@@ -287,3 +287,19 @@ def test_initial_world_unknown_keys_are_warnings(base_definition):
 def test_json_python_cannot_take_is_explained(text, message):
     result = validate_json(text)
     assert not result.ok and message in result.errors[0].message
+
+
+def test_conditions_nested_too_deep_are_refused(base_definition):
+    def nested(depth):
+        when = {"count": "alive", "eq": 3}
+        for _ in range(depth - 1):
+            when = {"not": when}
+        base_definition["rules"] = [{"from": "dead", "to": "alive", "when": when}]
+        return validate(base_definition)
+
+    assert nested(20).ok
+    for depth in (21, 300):
+        result = nested(depth)
+        assert not result.ok
+        assert [i.path for i in result.errors] == ["rules[0].when"]
+        assert "inside each other more than 20 deep" in result.errors[0].message

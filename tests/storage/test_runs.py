@@ -207,6 +207,33 @@ def test_delete_run_refuses_folders_that_are_not_only_a_run(tmp_path):
     assert (other / "a.png").exists()
 
 
+@pytest.mark.parametrize("last", ["Infinity", "NaN", "null", '"four"', "[]"])
+def test_a_run_with_an_impossible_length_is_not_listed(saved, last):
+    path = saved / "experiment.json"
+    path.write_text(path.read_text().replace('"last_generation": 4', f'"last_generation": {last}'))
+    assert list_runs(saved.parent) == []
+    with pytest.raises(StorageError):
+        load_run(saved)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"world_source": 5},
+        {"world_source": {"kind": []}},
+        {"elapsed_seconds": "x"},
+        {"elapsed_seconds": float("inf")},
+        {"created": 5},
+    ],
+    ids=str,
+)
+def test_values_that_would_fail_on_the_page_are_damage(saved, change):
+    path = saved / "experiment.json"
+    path.write_text(json.dumps(json.loads(path.read_text()) | change))
+    with pytest.raises(StorageError, match="some of its values are not usable"):
+        load_run(saved)
+
+
 @pytest.mark.parametrize("cut", [0, 1, 40, 300, 600, -200, -30, -1])
 def test_a_history_cut_short_is_damaged_not_a_crash(saved, cut):
     history = saved / "history.npz"

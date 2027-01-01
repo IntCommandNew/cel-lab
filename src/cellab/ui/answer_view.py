@@ -86,10 +86,11 @@ def match_mask(run: Run, answer: Answer, shape: tuple[int, int]) -> np.ndarray |
     if not value.get("found") or "top" not in value:
         return None
     try:
-        pattern = parse(run, answer.params.get("pattern", ""))
+        transforms = bool(answer.params.get("transforms"))
+        pattern = parse(run, answer.params.get("pattern", ""), transforms)
     except ValueError:
         return None
-    turned = dict(variants(pattern, bool(answer.params.get("transforms"))))
+    turned = dict(variants(pattern, transforms))
     used = turned.get(value.get("transform") or "", pattern)
     h, w = used.shape
     if (h, w) == shape:  # the whole world

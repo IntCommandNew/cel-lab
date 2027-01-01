@@ -4108,3 +4108,29 @@ yep, go ahead, read it the same way
 - **Result:** Fixed the parser's misreadings on `fix/parser-misreadings`: "and then", "Game of Life, but
   ...", neighbourhood and grid sizes, names, chances next to a survival list, negative and huge numbers.
   New `tests/nlp/test_misreadings.py`; guide and design notes updated. 2163 tests pass.
+
+### 2027-01-01 15:44 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+k all good now. update your local handoff before continuing
+````
+
+- **Result:** Checked `main` after PR #76: same content as the branch, all tests and checks pass.
+  Deleted the merged local branch and rewrote the local handoff. Created `fix/recheck-findings`
+  and sent its plan: saved runs, Build form and JSON, analysis notebook, layout and accessibility.
+
+### 2027-01-01 15:51 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+alright now we can continue, if you can remember what we we're doing
+````
+
+- **Result:** Built the recheck fixes on `fix/recheck-findings`: saved runs, Build form and JSON,
+  drawing on thin worlds, analysis pictures and messages, layout on narrow screens. A typed world
+  is kept while its automaton is edited in the form. New tests; both design documents updated.

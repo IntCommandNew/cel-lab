@@ -612,6 +612,9 @@ an upright, unjoined print handwriting, so it stays easy to read.
   the stage the field lights up and the slide comes into focus (once, never during playback, not
   with reduced motion). A 1D space-time picture keeps the slide's final size and fills downwards
   during playback. *Draw* keeps a plain white stage (preparing the slide on the bench).
+- **A typed or drawn world** is kept while its automaton is edited in the Build form (renamed, a
+  new cell type); a cell type's new symbol is also changed in it. If a symbol is no longer known,
+  step 2 says which, and nothing typed is lost. Another automaton starts with its own world.
 - **Initial world**: *Random* (a share per non-default state, seed), *Centre cell* (default for 1D
   automata), *Text* (typed symbols, centred) or *Draw* (painted on the grid). Each automaton gets
   its own default world (section 5). The World tab previews generation 0 before anything runs.
@@ -634,8 +637,9 @@ an upright, unjoined print handwriting, so it stays easy to read.
   `run_logic.apply_strokes`, plain Python with tests (AppTest cannot run the component's
   JavaScript). Each message carries every stroke not yet acknowledged, because Streamlit keeps
   only the latest trigger value and quick key strokes (one per Shift + arrow) would be lost.
-  Cells are whole pixels sized to fit the column, so hairlines stay crisp. After *Run* the stage
-  shows the run; *Edit the drawing* under it brings the drawing back.
+  Cells are whole pixels sized to fit the column, so hairlines stay crisp. A very long, thin world
+  (1000 x 1) gets cells of up to 16 pixels in a frame that scrolls along its long side. After *Run*
+  the stage shows the run; *Edit the drawing* under it brings the drawing back.
 - **Run toolbar** (the incubator's control panel, polish round 2): generations (up to 10,000 in
   the GUI; a larger number, or 0, is explained and blocks *Run* instead of being silently replaced);
   *Run N generations* (the page's one primary button), *Continue* (extends the same run by the
@@ -646,7 +650,8 @@ an upright, unjoined print handwriting, so it stays easy to read.
   generation N, saved* (saved or opened, and unchanged since: *Continue* or a new answer makes it
   unsaved again), or *Settings changed since the last run* (the stage previews the new world).
   It is a `role="status"` region, so screen readers hear the change. The messages *Saved to* and
-  *Opened* go away as soon as they no longer describe the run on the stage.
+  *Opened* go away as soon as they no longer describe the run on the stage. A click elsewhere
+  while a run grows does not lose it: the page waits for it and shows it (`run_panel.Growth`).
 - **GIF export** (`ui/run_gif.py`, the *GIF* popover beside *Save run*): the grid alone in its exact
   colours, repeating, with a pause on the last generation; made only when *Download GIF* is pressed.
   At most 300 frames, fewer in large worlds: longer runs show every 2nd, 5th, 10th ... generation and
@@ -664,7 +669,9 @@ an upright, unjoined print handwriting, so it stays easy to read.
   a whole number, so 6 does not find 2026) and one chip
   per automaton on the shelf (several can be picked); the caption counts the runs shown. *Discard
   run* (beside *Open run*) asks in a popover, naming the run, before it deletes the folder; a
-  run open in the Lab that came from it stays in memory and is saved to a new folder next time.
+  run open in the Lab that came from it stays in memory, no longer counts as saved and is saved to a
+  new folder next time. The popover closes after it, so a second click never reaches the next run.
+  Run folders with impossible values are left out or marked *Damaged*, never an error page.
   The filter logic is `run_logic.match_runs` (tested).
 - **Viewer**: the grid drawn as an image with exact state colours (pixel-perfect scaling, no
   blur), embedded in the page as an inline PNG so a fast playback never shows a missing image.
@@ -710,11 +717,11 @@ an upright, unjoined print handwriting, so it stays easy to read.
   faded. *Stability*, *Cycle* and searches that found nothing get a timeline instead: a diagram, not
   to scale, of the generations before the repeat and then one tick per period, with the real numbers
   as text. *Show generation g in the World tab* jumps the viewer to the generation an entry points
-  to; a state computed past the end of the run is shown in its entry instead. Answers belong to the
-  run: they are saved with *Save run* and come back with *Open run*.
-  Before a run, or when the settings no
-  longer match the run, the tab says what to do instead of showing old answers. Errors (an empty
-  pattern, an unknown symbol, a limit too high) appear next to the inputs and add nothing.
+  to; a state or match found past the end of the run is shown in its entry instead. Answers belong
+  to the run: they are saved with *Save run* and come back with *Open run*. Before a run, or when
+  the settings no longer match the run, the tab says what to do instead of showing old answers.
+  Errors (an empty pattern, an unknown symbol, a limit too high) appear next to the inputs and add
+  nothing.
 - Every source of a definition (English text, known automaton, form, JSON) produces the same JSON
   and goes through the same validator. Errors and warnings name the field and say how to fix it;
   warnings never block. Errors in the form or the JSON are listed in step 1, where they are fixed,
@@ -730,16 +737,18 @@ an upright, unjoined print handwriting, so it stays easy to read.
   and edge state. A name that is empty or used twice for a moment is not followed, so passing
   through another state's name never merges the two in the rules. Rules that use a deleted state
   keep its name and the error says it is not declared: an emptied *cell in state* would mean any
-  state. In *number*, *one of* and *none of* take ranges (2-4 is 2, 3, 4). Automata with left and
-  right neighbours but ordinary rules stay in the JSON editor too. *Clear the form* (with a
-  confirmation) resets only the form; known automata and the JSON draft keep their own state.
-  Elementary automata ask for a rule number instead of a rules table. The form logic
-  (`ui/builder.py`) is pure Python and unit-tested; any definition the form can show survives
-  definition -> form -> definition unchanged. The left column widens while building. The form
-  is drawn as a protocol sheet on a clipboard with lettered sections (A *Specimen*, B *Grid*, C
-  *States*, D *Edges and neighbours*, E *Rules*) and fields written on lines; the drawing
-  widget's brushes are stain bottles and its grid lies on a glass slide (GUI distinction track,
-  step 5).
+  state. A suggested starting pattern that no longer fits the grid or the symbols is left out, with
+  a warning under the form, and comes back when it fits again. Fields that are not shown (rule
+  number, radius, state outside) keep their values. In *number*, *one of* and *none of* take ranges
+  (2-4 is 2, 3, 4). Automata with left and right neighbours but ordinary rules stay in the JSON
+  editor too. *Clear the form* (with a confirmation) resets only the form; known automata and the
+  JSON draft keep their own state. Elementary automata ask for a rule number instead of a rules
+  table. The form logic (`ui/builder.py`) is pure Python and unit-tested; any definition the form
+  can show survives definition -> form -> definition unchanged. The left column widens while
+  building. The form is drawn as a protocol sheet on a clipboard with lettered sections (A
+  *Specimen*, B *Grid*, C *States*, D *Edges and neighbours*, E *Rules*) and fields written on
+  lines; the drawing widget's brushes are stain bottles and its grid lies on a glass slide (GUI
+  distinction track, step 5).
 - **Visual refinement** (after the Sprint 2 preview): the glider mark (the five cells of Life's
   best-known pattern) beside the wordmark, now the logo in the top navigation; steps separated by
   hairlines;

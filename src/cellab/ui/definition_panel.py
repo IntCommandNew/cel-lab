@@ -25,9 +25,10 @@ from cellab.ui.build_form import (
     clear_form_control,
     init_form_state,
     load_form,
+    reopen_form,
 )
-from cellab.ui.builder import definition_from_form, form_from_definition
-from cellab.ui.components import empty_bench, render_issues, showing
+from cellab.ui.builder import WORLD_PATH, definition_from_form, form_from_definition
+from cellab.ui.components import empty_bench, plain, render_issues, showing
 from cellab.ui.order_slip import english_of, order_slip, write_description
 from cellab.ui.run_logic import culture_png
 from cellab.ui.specimen import specimen_html
@@ -88,11 +89,17 @@ def current_source() -> str:
     return st.session_state.source_choice
 
 
+def edited_form() -> int | None:
+    """Which automaton is being edited in the form; None while it comes from somewhere else."""
+    ss = st.session_state
+    return ss.get("form_loads", 0) if current_source() == "build" else None
+
+
 def enter_lab() -> None:
     """Called when the Lab page is opened from another page: the form's widgets and tables were
     forgotten there, so the form is loaded again from its saved values."""
     if current_source() == "build":
-        load_form(st.session_state.form)
+        reopen_form(st.session_state.form)
 
 
 def _set_source(source: str) -> None:
@@ -146,7 +153,7 @@ def _on_source_change() -> None:
     if source == "json" and not st.session_state.json_draft.strip():
         _set_json(preset_text(st.session_state.preset_choice))
     elif source == "build":
-        load_form(st.session_state.form)
+        reopen_form(st.session_state.form)
 
 
 def _on_preset_change() -> None:
@@ -257,6 +264,9 @@ def automaton_section() -> ValidationResult | None:
         with st.container(key="clipboard"), st.container(key="protocol"):
             result, _ = builder_section()
         render_issues(result, warnings=False)  # next to the form, whatever tab is open
+        if result.ok:  # it changes step 2 below, so it is not left to the Definition tab
+            for issue in (i for i in result.warnings if i.path == WORLD_PATH):
+                st.warning(plain(issue.message))
         with st.container(horizontal=True):
             st.button(
                 "Edit as JSON",

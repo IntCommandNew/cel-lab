@@ -28,6 +28,7 @@ from cellab.model.definition import (
 MAX_GRID_SIDE = 1000
 MAX_STATES = 256  # grids store state indices as uint8
 MAX_RADIUS = 5
+MAX_NESTING = 20  # conditions inside conditions; reading them is recursive
 COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
 TOP_LEVEL_KEYS = {
     "name",
@@ -203,9 +204,10 @@ class _Checker:
             return
         unknown = sorted({c for row in rows for c in row} - set(self.symbols))
         if self.symbols and unknown:
+            symbol = "the unknown symbol" if len(unknown) == 1 else "unknown symbols"
             self.error(
                 path,
-                f"The initial world uses unknown symbols {', '.join(unknown)}. "
+                f"The initial world uses {symbol} {', '.join(unknown)}. "
                 f"Use: {', '.join(self.symbols)}.",
             )
         if isinstance(grid, dict) and _is_int(grid.get("width")) and _is_int(grid.get("height")):
@@ -397,8 +399,14 @@ class _Checker:
         if isinstance(source, str) and source == rule.get("to"):
             self.warn(path, f"{label} changes '{source}' into itself, so it has no effect.")
 
-    def check_condition(self, cond: object, path: str, label: str) -> None:
+    def check_condition(self, cond: object, path: str, label: str, depth: int = 1) -> None:
         if cond == "always":
+            return
+        if depth > MAX_NESTING:
+            start = path.partition(".when")[0] + ".when"
+            self.error(
+                start, f"{label} has conditions inside each other more than {MAX_NESTING} deep."
+            )
             return
         if not isinstance(cond, dict):
             self.error(
@@ -414,14 +422,14 @@ class _Checker:
                 self.error(path, f"{label}: '{key}' must be the only key of its condition.")
                 return
             if key == "not":
-                self.check_condition(cond["not"], f"{path}.not", label)
+                self.check_condition(cond["not"], f"{path}.not", label, depth + 1)
                 return
             items = cond[key]
             if not isinstance(items, list) or not items:
                 self.error(f"{path}.{key}", f"{label}: '{key}' needs a list of conditions.")
                 return
             for j, item in enumerate(items):
-                self.check_condition(item, f"{path}.{key}[{j}]", label)
+                self.check_condition(item, f"{path}.{key}[{j}]", label, depth + 1)
             return
         if "count" not in cond:
             self.error(path, f"{label}: a condition needs 'count', 'all', 'any' or 'not'.")

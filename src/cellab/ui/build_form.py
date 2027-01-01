@@ -6,6 +6,8 @@ State handling (see the developing-with-streamlit skill, session state and data 
   the user opens the builder, and copies the form into the widget keys. The two tables are
   `st.data_editor`s whose input (`form_base`) stays fixed while the user edits; their key changes
   (`form_version`) each time a form is loaded, so they start fresh from the loaded values.
+- `form_loads` counts the automata put into the form: while it stays the same, a change of the
+  automaton is the user's edit of it, which keeps a world they typed (run_panel.world_section).
 - When a state is added, deleted or renamed, the rules table must offer the new names, and
   Streamlit forgets the edits of a table whose options change. So the rules are read first, then
   shown again from what was read (`rules_version`); the states table itself is left alone.
@@ -30,6 +32,7 @@ from cellab.ui.builder import (
     definition_from_form,
     rename_states,
     state_rows,
+    with_symbols,
 )
 from cellab.ui.components import showing
 
@@ -67,11 +70,20 @@ def _set_form(form: dict) -> None:
     ss.form_version = ss.rules_version = ss.get("form_version", 0) + 1
     rows = state_rows(form["states"], len(form["states"]), [])
     ss.state_names = rename_states({}, rows)[1]  # what the rules call each row of the states table
+    symbols = state_rows(form["states"], len(form["states"]), [], "symbol")
+    ss.state_symbols = rename_states({}, symbols)[1]  # the same for the symbols in the worlds
     ss.shown_names = _names(form["states"])  # the names the lists of states offer
 
 
 def load_form(form: dict) -> None:
-    """Show `form` in the builder. Call from a callback, before the widgets are drawn."""
+    """Show another automaton in the builder. Call from a callback, before the widgets are
+    drawn."""
+    st.session_state.form_loads = st.session_state.get("form_loads", 0) + 1
+    reopen_form(form)
+
+
+def reopen_form(form: dict) -> None:
+    """Show the builder's own form again after its widgets were away. Call from a callback."""
     ss = st.session_state
     _set_form(form)
     for widget, field in FIELDS.items():
@@ -99,9 +111,11 @@ def clear_form_control() -> None:
 
 
 def _keep_choice(widget: str, options: list[str]) -> None:
-    """A select's saved value may disappear (state renamed); fall back to the first option."""
-    if options and st.session_state.get(widget) not in options:
-        st.session_state[widget] = options[0]
+    """A select's saved value may disappear (state renamed); fall back to the first option. The
+    value of one that is not drawn now is in the form."""
+    ss = st.session_state
+    if options and ss.get(widget, ss.form[FIELDS[widget]]) not in options:
+        ss[widget] = options[0]
 
 
 def _names(states: list[dict]) -> list[str]:
@@ -115,8 +129,9 @@ def _deleted_rows(key: str) -> list[int]:
     return (st.session_state.get(key) or {}).get("deleted_rows", [])
 
 
-def _states_editor() -> tuple[list[dict], dict]:
-    """The states table: its rows, and the name of each row by what identifies the row."""
+def _states_editor() -> tuple[list[dict], dict, dict]:
+    """The states table: its rows, and the name and the symbol of each row by what identifies
+    the row."""
     key = f"states_{st.session_state.form_version}"
     base = pd.DataFrame(st.session_state.form_base["states"], columns=list(STATE_COLUMNS))
     edited = st.data_editor(
@@ -139,7 +154,8 @@ def _states_editor() -> tuple[list[dict], dict]:
         },
     )
     states = edited.to_dict("records")
-    return states, state_rows(states, len(base), _deleted_rows(key))
+    place = (states, len(base), _deleted_rows(key))
+    return states, state_rows(*place), state_rows(*place, "symbol")
 
 
 def _rules_editor(names: list[str]) -> list[dict]:
@@ -241,7 +257,7 @@ def builder_section() -> tuple[ValidationResult, dict]:
         )
 
     _section("C", "States", "One row per cell type. Renaming a state also renames it in the rules.")
-    states, rows = _states_editor()
+    states, rows, symbols = _states_editor()
     # the names as they were until this run: widgets drawn with other options lose their values,
     # so after a change the rest of the form is read first and then drawn again
     names = ss.shown_names
@@ -298,10 +314,15 @@ def builder_section() -> tuple[ValidationResult, dict]:
         rules = _rules_editor(names)
 
     world = ss.form.get("initial_world")  # no widget: carried over from the loaded definition
-    ss.form = {field: ss[widget] for widget, field in FIELDS.items() if widget in ss}
+    changes, ss.state_symbols = rename_states(ss.state_symbols, symbols)
+    if changes:
+        if world and world.get("kind") == "text":
+            world = world | {"text": with_symbols(world["text"], changes)}
+        if "_saved_w_text" in ss:  # the world typed or drawn in step 2
+            ss["_saved_w_text"] = with_symbols(ss["_saved_w_text"], changes)
+    # fields that are not drawn now (the rule number, the radius...) keep the value they had
+    ss.form |= {field: ss[widget] for widget, field in FIELDS.items() if widget in ss}
     ss.form |= {"states": states, "rules": rules, "initial_world": world}
-    for field, value in blank_form().items():
-        ss.form.setdefault(field, value)
 
     renames, ss.state_names = rename_states(ss.state_names, rows)
     if renames or _names(states) != names:

@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import math
 import re
 import shutil
 from dataclasses import dataclass
@@ -152,6 +153,21 @@ def load_run(folder: str | Path) -> Run:
         raise StorageError(f"{folder.name} is damaged and cannot be read ({exc!r}).") from exc
 
 
+def _check_experiment(folder: Path, experiment: dict) -> None:
+    """The values that are only shown later: a wrong one would fail there, on the page."""
+    source = experiment.get("world_source", {})
+    elapsed = experiment.get("elapsed_seconds", 0.0)
+    created = experiment.get("created")
+    if not (
+        isinstance(source, dict)
+        and isinstance(source.get("kind", ""), str)
+        and isinstance(elapsed, int | float)
+        and math.isfinite(elapsed)
+        and isinstance(created, str | None)
+    ):
+        raise StorageError(f"{folder / EXPERIMENT} is damaged: some of its values are not usable.")
+
+
 def _load_run(folder: Path) -> Run:
     if not folder.is_dir():
         raise StorageError(f"There is no run folder at {folder}.")
@@ -178,6 +194,7 @@ def _load_run(folder: Path) -> Run:
     except (OSError, KeyError, ValueError) as exc:
         raise StorageError(f"{folder / HISTORY} is damaged: {exc}") from exc
 
+    _check_experiment(folder, experiment)
     last = experiment["last_generation"]
     counts = (last + 1, len(automaton.states))
     if (
@@ -245,7 +262,10 @@ def list_runs(root: str | Path = DEFAULT_ROOT) -> list[RunInfo]:
                     created=str(experiment.get("created", "")),
                 )
             )
-        except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError):
+        except (
+            *(OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError),
+            OverflowError,  # "last_generation": Infinity
+        ):
             continue
     return sorted(runs, key=lambda r: (r.created, r.folder.name), reverse=True)
 

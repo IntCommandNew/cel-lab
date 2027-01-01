@@ -294,9 +294,24 @@ def test_suggested_world_that_no_longer_fits_is_dropped():
     form, _ = form_from_definition(preset_data("forest-fire"))
     form["states"] = [s for s in form["states"] if s["name"] != "fire"]
     form["rules"] = []
-    data, _ = definition_from_form(form)
+    data, issues = definition_from_form(form)
     assert "initial_world" not in data  # the app's generic default is used instead
+    assert [(i.level, i.path) for i in issues] == [("warning", "initial_world")]
     assert "initial_world" not in definition_from_form(blank_form())[0]
+
+
+@pytest.mark.parametrize("preset_id", ["wireworld", "highlife", "seeds"])
+def test_a_pattern_larger_than_the_grid_is_left_out_until_it_fits(preset_id):
+    form, _ = form_from_definition(preset_data(preset_id))
+    width, height = form["width"], form["height"]
+    form |= {"width": 2, "height": 2}
+    data, issues = definition_from_form(form)
+    assert "initial_world" not in data
+    assert "does not fit a 2 x 2 grid" in issues[0].message
+    assert validate(data).ok, "the form is not blocked"
+    form |= {"width": width, "height": height}
+    data, issues = definition_from_form(form)
+    assert data["initial_world"] == form["initial_world"] and not issues
 
 
 def test_left_and_right_neighbours_with_ordinary_rules_are_not_a_rule_number():

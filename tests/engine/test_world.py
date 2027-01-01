@@ -57,7 +57,7 @@ def test_world_to_text_round_trips(forest):
         ("", "empty"),
         ("   \n  ", "empty"),
         ("###\n##", "Row 2 has 2 cells, but row 1 has 3"),
-        ("#x#\n#?#", "Row 1 uses unknown symbols x. Use: . (dead), # (alive)"),
+        ("#x#\n#?#", "Row 1 uses the unknown symbol x. Use: . (dead), # (alive)"),
         ("#" * 41, "41 x 1 cells but the grid is only 40 x 30"),
     ],
 )
