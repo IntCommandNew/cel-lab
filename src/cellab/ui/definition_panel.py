@@ -28,7 +28,7 @@ from cellab.ui.build_form import (
     reopen_form,
 )
 from cellab.ui.builder import WORLD_PATH, definition_from_form, form_from_definition
-from cellab.ui.components import empty_bench, plain, render_issues, showing
+from cellab.ui.components import empty_bench, no_spellcheck, plain, render_issues, showing
 from cellab.ui.order_slip import english_of, order_slip, write_description
 from cellab.ui.run_logic import culture_png
 from cellab.ui.specimen import specimen_html
@@ -279,7 +279,7 @@ def automaton_section() -> ValidationResult | None:
     st.file_uploader(
         "Upload a definition", type="json", key="upload", on_change=_on_upload, max_upload_size=1
     )
-    st.text_area(
+    no_spellcheck("json_field").text_area(
         "Definition (JSON)",
         **showing("json_text", st.session_state.json_draft),
         on_change=_on_json_edit,

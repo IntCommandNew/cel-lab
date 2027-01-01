@@ -4134,3 +4134,44 @@ alright now we can continue, if you can remember what we we're doing
 - **Result:** Built the recheck fixes on `fix/recheck-findings`: saved runs, Build form and JSON,
   drawing on thin worlds, analysis pictures and messages, layout on narrow screens. A typed world
   is kept while its automaton is edited in the form. New tests; both design documents updated.
+
+### 2027-01-01 16:08 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+i checked and merged it, check main
+````
+
+- **Result:** Checked `main` after PR #77: same content as the branch, all tests and checks run on it.
+  Deleted the merged local branch and updated the local handoff.
+
+### 2027-01-01 16:10 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+ok, i want you to run a full interface check. just the frontend, and how it looks, in-browser if possible. let me know if there's any graphical issues, or anything looks wrong, or anything of the sort.
+````
+
+- **Result:** Checked every page in a browser from 390 to 1920 px wide: nothing broken, no
+  overlaps or sideways scroll. Reported ten cosmetic issues (dish rows, World tab icon, tape over
+  a match, cut button on tablets, ...); nothing changed yet. Pictures in `data/screenshots`
+  (git-ignored).
+
+### 2027-01-01 16:17 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+<ide_opened_file>The user opened the file c:\Users\User04\Desktop\ai projects\cel-lab\data\screenshots\2027-01-01-interface\4-tablet-speed-button.png in the IDE. This may or may not be related to the current task.</ide_opened_file>
+yep, create the branch and fix all ten.
+````
+
+- **Result:** Fixed all ten on `fix/interface-polish`: level dishes, lighter World tab icon, tape
+  off the cells, no cut or stranded buttons in narrow columns, mix and count lines that wrap
+  whole, level labels, no spell-check in the JSON and world text fields, thousands separators.
+  `DESIGN.md` updated; checked in a browser from 390 to 1920 px; all tests pass.
