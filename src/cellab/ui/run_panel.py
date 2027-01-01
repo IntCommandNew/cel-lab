@@ -33,7 +33,7 @@ from cellab.storage import (
     load_run,
     save_run,
 )
-from cellab.ui.components import empty_bench, plain, showing, swatch
+from cellab.ui.components import empty_bench, no_spellcheck, plain, showing, swatch
 from cellab.ui.draw_widget import draw_widget
 from cellab.ui.recorder import recorder_html
 from cellab.ui.run_gif import SPEEDS, gif_generations, gif_name, gif_note, run_gif
@@ -177,8 +177,10 @@ def _mix_html(automaton: Automaton, shares: dict[str, float]) -> str:
     bands = "".join(
         f'<span style="flex:{v:.4f};background:{colors[n]}"></span>' for n, v in parts if v > 0
     )
-    words = ", ".join(
-        f"{swatch(colors[n])}{html.escape(n)} <b>{v * 100:.3g}%</b>" for n, v in parts
+    words = " ".join(
+        f'<span class="cl-item">{swatch(colors[n])}{html.escape(n)} <b>{v * 100:.3g}%</b>'
+        f"{',' if i < len(parts) else ''}</span>"
+        for i, (n, v) in enumerate(parts, 1)
     )
     return (
         f'<div class="cl-mix"><div class="cl-mix-strip" aria-hidden="true">{bands}</div>'
@@ -362,7 +364,7 @@ def world_section(automaton: Automaton, form: int | None = None) -> tuple[np.nda
     elif kind == "draw":
         setting["text"] = _draw_section(automaton, default)
     else:
-        text = st.text_area(
+        text = no_spellcheck("text_field").text_area(
             "World as text",
             height=150,
             placeholder=example_pattern(automaton),  # one symbol per square of the paper
@@ -662,8 +664,8 @@ def _stage_head(name: str, status: str) -> None:
 
 def _counts_line(automaton: Automaton, counts) -> None:
     """Legend and counts in one line: swatch (the real cell colour), state, number of cells."""
-    parts = "".join(
-        f"{swatch(s.color)}{html.escape(s.name)}<b>{int(n)}</b>"
+    parts = " ".join(
+        f'<span class="cl-item">{swatch(s.color)}{html.escape(s.name)}<b>{int(n):,}</b></span>'
         for s, n in zip(automaton.states, counts, strict=True)
     )
     st.html(f'<div class="cl-counts">Cells: {parts}</div>')

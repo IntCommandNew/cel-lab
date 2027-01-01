@@ -7,6 +7,7 @@ import re
 from collections.abc import Callable, Collection, Sequence
 
 import streamlit as st
+from streamlit.delta_generator import DeltaGenerator
 
 from cellab.model import ValidationResult
 from cellab.ui.bench import bench_html
@@ -22,6 +23,9 @@ CSS = """
 /* the chosen one in a deeper blue: the accent is under 4.5:1 on its tint while hovered */
 [data-testid="stButtonGroup"] button:is([aria-checked="true"], [aria-pressed="true"],
   [data-selected="true"]) { color: #18487F !important; }
+/* a choice beside a number field or a select box is as tall as the field: labels level */
+:is(.st-key-f_boundary, .st-key-f_neighborhood, .st-key-nn_horizon) [role=radiogroup] button {
+  height: 2.5rem; }
 .cl-step { display: flex; align-items: baseline; gap: 0.6rem; margin: 1.25rem 0 0.25rem;
   padding-top: 1.25rem; border-top: 1px solid #D5DAE3;
   font-size: 1.35rem; font-weight: 700; line-height: 1.2; }
@@ -33,8 +37,9 @@ CSS = """
 .cl-stage-head .cl-name { font-weight: 700; font-size: 1.15rem; }
 .cl-stage-head .cl-gen { color: #5C6178; font-variant-numeric: tabular-nums; }
 .cl-counts { color: #5C6178; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
-.cl-counts .cl-swatch { margin-left: 0.9em; }
-.cl-counts .cl-swatch:first-of-type { margin-left: 0.35em; }
+/* a state's swatch, name and number stay together when the line wraps */
+.cl-item { display: inline-block; max-width: 100%; }
+.cl-counts .cl-item { margin-left: 0.35em; margin-right: 0.3em; }
 .cl-counts b { color: #2E2A5C; font-weight: 700; margin-left: 0.25em; }
 .cl-step-n { font-weight: 400; color: #5C6178; min-width: 1ch; }
 /* the Lab's step numbers in a circle like the protocol's letters; filled once the step is ready */
@@ -233,12 +238,13 @@ textarea[aria-label="Describe the automaton in English"] { padding: 0 0.75rem; f
 [data-testid="stTabs"] .react-aria-SelectionIndicator { display: none; }
 [data-testid="stTab"] { --tab-bg: #FFFEFB; --tab-ink: #2E2A5C; position: relative;
   display: flex; align-items: center; gap: 0.4rem; margin-bottom: -1px;
+  --tab-margin: 0.55rem;
   padding: 0.35rem 0.85rem 0.3rem; border: 1px solid rgba(46, 42, 92, 0.2); border-bottom: none;
   border-radius: 7px 7px 0 0; background: var(--tab-bg); color: var(--tab-ink);
   opacity: 0.72; }
 [data-testid="stTab"]:hover { opacity: 0.9; }
 [data-testid="stTab"] p { color: var(--tab-ink); }
-[data-testid="stTab"]::before { font: 1.05rem/1 "Material Symbols Rounded";
+[data-testid="stTab"]::before { color: var(--tab-ink); font: 1.05rem/1 "Material Symbols Rounded";
   font-feature-settings: "liga"; content: var(--tab-icon); content: var(--tab-icon) / "";
   opacity: 0.8; }  /* / "": a screen reader does not read the icon's name */
 [data-testid="stTab"][aria-selected="true"] { opacity: 1; padding-top: 0.6rem;
@@ -250,8 +256,9 @@ textarea[aria-label="Describe the automaton in English"] { padding: 0 0.75rem; f
 [data-testid="stTab"][data-key="0"] { --tab-bg: #24223D; --tab-ink: #EEEBF8;
   --tab-icon: "biotech"; }
 [data-testid="stTab"][data-key="1"] { --tab-icon: "edit_note";
-  background: linear-gradient(90deg, transparent 0.55rem, #D98080 0.55rem 0.65rem,
-    transparent 0.65rem), #FDFCF8; }
+  background: linear-gradient(90deg, transparent var(--tab-margin),
+    #D98080 var(--tab-margin) calc(var(--tab-margin) + 0.1rem),
+    transparent calc(var(--tab-margin) + 0.1rem)), #FDFCF8; }
 [data-testid="stTab"][data-key="2"] { --tab-icon: "label";
   background: linear-gradient(120deg, #DCE6EE, #F2F6F9 45%, #E3EBF1); }
 [data-testid="stTab"][data-key="3"] { --tab-icon: "receipt_long";
@@ -261,12 +268,12 @@ textarea[aria-label="Describe the automaton in English"] { padding: 0 0.75rem; f
 [data-testid="stTabs"] { container: tabs / inline-size; }
 @container tabs (max-width: 26.5rem) {
   [data-testid="stTabs"] [role="tablist"] { gap: 0.2rem; }
-  [data-testid="stTab"] { padding-left: 0.55rem; padding-right: 0.55rem; }
+  [data-testid="stTab"] { --tab-margin: 0.25rem; padding-left: 0.55rem; padding-right: 0.55rem; }
   [data-testid="stTab"]::before { display: none; }
 }
 @container tabs (max-width: 18rem) {
   [data-testid="stTabs"] [role="tablist"] { gap: 0.1rem; }
-  [data-testid="stTab"] { padding-left: 0.3rem; padding-right: 0.3rem; }
+  [data-testid="stTab"] { --tab-margin: 0.1rem; padding-left: 0.3rem; padding-right: 0.3rem; }
 }
 /* Definition tab: the specimen. A glass slide (75 x 25 mm, so 3:1) with the name written on
    its frosted end and the culture under a cover slip, then the catalogue card filed with it:
@@ -347,7 +354,8 @@ img.cl-grid { display: block; margin: 0.4rem auto; width: auto; height: auto; ma
    definition_panel.dish_css and run_panel._shelf_dish_css. */
 :is(.st-key-preset_id, .st-key-open_choice) { width: 100% !important; }
 :is(.st-key-preset_id, .st-key-open_choice) [role=radiogroup] { display: grid; width: 100%;
-  grid-template-columns: repeat(auto-fill, minmax(6.75rem, 1fr)); gap: 0.6rem 0.4rem; }
+  grid-template-columns: repeat(auto-fill, minmax(6.75rem, 1fr)); gap: 0.6rem 0.4rem;
+  align-items: start; }  /* dishes level, also beside a name on two lines */
 :is(.st-key-preset_id, .st-key-open_choice) [role=radiogroup] > div { margin: 0; }
 :is(.st-key-preset_id, .st-key-open_choice) label[data-testid=stRadioOption] {
   display: flex; flex-direction: column; align-items: center; gap: 0.55rem; width: 100%;
@@ -385,7 +393,6 @@ img.cl-grid { display: block; margin: 0.4rem auto; width: auto; height: auto; ma
   font-weight: 400; }
 .st-key-open_choice label[data-selected] p { font-weight: 400; }
 .st-key-open_choice label[data-selected] p strong { font-weight: 700; }
-.st-key-open_choice [role=radiogroup] { align-items: start; }
 .st-key-open_choice label[data-testid=stRadioOption] p { overflow-wrap: anywhere; }
 .st-key-shelf_kinds button { max-width: 100%; height: auto; }
 .st-key-shelf_kinds button p { white-space: normal; overflow-wrap: anywhere; }
@@ -504,7 +511,9 @@ img.cl-grid { display: block; margin: 0.4rem auto; width: auto; height: auto; ma
 .st-key-delay_menu button:hover:enabled { color: #FFFFFF; border-color: #EEEBF8; }
 .st-key-delay_menu button:disabled { opacity: 0.45; color: #EEEBF8; background: transparent;
   border-color: rgba(238, 235, 248, 0.3); }
-@media (max-width: 640px) {
+/* too narrow for one row (a phone, a tablet's column): the track on its own line */
+.st-key-stage { container: stage / inline-size; }
+@container stage (max-width: 32rem) {
   .st-key-run_view,
   .st-key-scope_controls [data-testid="stElementContainer"]:has([data-testid="stProgress"]) {
     order: -1; flex-basis: 100%; }
@@ -516,19 +525,36 @@ img.cl-grid { display: block; margin: 0.4rem auto; width: auto; height: auto; ma
 .st-key-inoculum [class*="st-key-w_p_"] [data-testid="stWidgetLabel"] p::before {
   content: ""; display: inline-block; width: 0.95em; height: 0.95em; margin-right: 0.45em;
   border: 1px solid #7A8094; border-radius: 2px; vertical-align: -0.12em; }
-/* on a phone the four kinds wrap 3 + 1, leaving Draw alone; set them 2 x 2 instead */
-@media (max-width: 30rem) {
+/* the four sources and the four kinds of world would wrap 3 + 1 in a narrow column, leaving the
+   last one alone: tighter first (the sources), then 2 x 2 */
+[data-testid="stColumn"]:has(.st-key-source) { container: setup / inline-size; }
+@container setup (max-width: 24rem) {
+  .st-key-source [role=radiogroup] > button { padding-left: 0.5rem; padding-right: 0.5rem; }
+}
+@container setup (max-width: 20.5rem) {
+  .st-key-source [role=radiogroup] { display: grid; grid-template-columns: 1fr 1fr; }
+  .st-key-source button { width: 100%; margin: 0; }
+  .st-key-source button:nth-child(even) { width: calc(100% + 1px); margin-left: -1px; }
+  .st-key-source button:nth-child(2) { border-top-right-radius: 0.5rem; }
+  .st-key-source button:nth-child(3) { border-bottom-left-radius: 0.5rem; }
+  .st-key-source button:nth-child(3):not([aria-checked="true"]) {
+    border-left: 1px solid #D5DAE3 !important; }
+}
+@container setup (max-width: 26rem) {
   .st-key-w_kind [role=radiogroup] { display: grid; grid-template-columns: 1fr 1fr; }
-  .st-key-w_kind [role=radiogroup] > button { width: 100%; margin: 0; }
-  .st-key-w_kind [role=radiogroup] > button:nth-child(2) { border-top-right-radius: 0.5rem; }
-  .st-key-w_kind [role=radiogroup] > button:nth-child(3) { border-bottom-left-radius: 0.5rem; }
+  .st-key-w_kind button { width: 100%; margin: 0; }
+  .st-key-w_kind button:nth-child(even) { width: calc(100% + 1px); margin-left: -1px; }
+  .st-key-w_kind button:nth-child(2) { border-top-right-radius: 0.5rem; }
+  .st-key-w_kind button:nth-child(3) { border-bottom-left-radius: 0.5rem; }
+  .st-key-w_kind button:nth-child(3):not([aria-checked="true"]) {
+    border-left: 1px solid #D5DAE3 !important; }
 }
 .cl-mix { margin-top: 0.15rem; }
 .cl-mix-strip { display: flex; height: 0.6rem; margin-bottom: 0.4rem; overflow: hidden;
   border: 1px solid #7A8094; border-radius: 2px; }
 .cl-world-note { margin: 0; color: #5C6178; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.cl-world-note .cl-item { margin-right: 0.25em; }
 .cl-world-note b { color: #2E2A5C; font-weight: 700; }
-.cl-world-note .cl-swatch:not(:first-child) { margin-left: 0.2em; }
 .cl-world-key { margin-top: 0.1rem; font-size: 0.9rem; }
 .cl-world-hint { max-width: 36rem; }
 .cl-world-key .cl-chip-stain { width: 1.3rem; height: 1.3rem; }
@@ -725,11 +751,16 @@ textarea[aria-label="World as text"] { padding: 0.6rem; background-color: #FDFCF
 /* the question in the user's own words, under the title it was read as */
 .cl-entry-asked { margin: -0.4rem 0 0.2rem; color: #5C6178; font-family: var(--cl-hand);
   font-size: 1.15rem; overflow-wrap: anywhere; }
+/* "Show generation ... in the World tab" wraps in a narrow column instead of being cut */
+[class*="st-key-entry_"] button[kind="tertiary"] { height: auto; text-align: left; }
+[class*="st-key-entry_"] button[kind="tertiary"] :is(div, span, p) { white-space: normal;
+  overflow: visible; }
 /* a print of the slide, taped in slightly askew */
 .cl-taped { position: relative; display: inline-block; margin: 0.8rem 0 0.4rem;
-  padding: 0.4rem; background: #FFFFFF; rotate: -0.8deg;
+  padding: 0.75rem 0.4rem 0.4rem; background: #FFFFFF; rotate: -0.8deg;
   box-shadow: 0 1px 3px rgba(46, 42, 92, 0.2); }
 [class*="st-key-entry_"]:nth-of-type(even) .cl-taped { rotate: 0.7deg; }
+/* the tape holds the mount above the picture, never over its cells */
 .cl-taped::before { content: ""; position: absolute; top: -0.6rem; left: 50%; width: 4.5rem;
   height: 1.15rem; translate: -50% 0; rotate: 2deg; background: rgba(246, 239, 207, 0.78);
   box-shadow: 0 0 0 1px rgba(190, 178, 130, 0.25); }
@@ -809,6 +840,20 @@ def step_heading(number: int, title: str) -> Callable[[bool], None]:
 
     mark(False)  # drawn at once, so nothing below it moves
     return mark
+
+
+def no_spellcheck(key: str) -> DeltaGenerator:
+    """A container for a text area that holds symbols or code: the browser's spell-check, which
+    would underline them in red, is off in it. Streamlit has no option for it. Set on the
+    container, as the text area is built anew when its value changes from outside."""
+    box = st.container(key=key)
+    st.html(
+        f"""<script>
+        document.querySelector(".st-key-{key}")?.setAttribute("spellcheck", "false");
+        </script>""",
+        unsafe_allow_javascript=True,
+    )
+    return box
 
 
 def swatch(color: str) -> str:

@@ -710,6 +710,8 @@ def test_run_and_browse_generations(app):
     assert not app.exception
     assert app.session_state["run"].last_generation == 50
     assert headline(app) == "**Game of Life**: generation 50 of 50."
+    dead = app.session_state["run"].population_table()[50, 0]
+    assert dead > 1000 and f"dead<b>{dead:,}</b>" in texts(app)
     app.select_slider(key="run_view").set_value(10).run()
     assert headline(app) == "**Game of Life**: generation 10 of 50."
     assert "Cells: " in texts(app) and "dead<b>" in texts(app)

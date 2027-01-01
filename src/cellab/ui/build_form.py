@@ -271,7 +271,7 @@ def builder_section() -> tuple[ValidationResult, dict]:
         help="The default state of the grid.",
     )
     _section("D", "Edges and neighbours")
-    with st.container(horizontal=True, vertical_alignment="bottom"):
+    with st.container(horizontal=True, vertical_alignment="top"):
         st.segmented_control(
             "Edges",
             list(BOUNDARIES),
@@ -282,7 +282,7 @@ def builder_section() -> tuple[ValidationResult, dict]:
         if ss.f_boundary == "fixed":
             st.selectbox("State outside the grid", names, **_field("f_fixed", "index", names))
 
-    with st.container(horizontal=True, vertical_alignment="bottom"):
+    with st.container(horizontal=True, vertical_alignment="top"):
         st.segmented_control(
             "Neighbours",
             list(NEIGHBOURHOODS),

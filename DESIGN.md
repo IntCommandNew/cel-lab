@@ -339,7 +339,8 @@ Streamlit's own.
   toolbar's *Run* stays in view above it.
 - **Segmented control** for 2-5 visible choices (source, world kind, edges, neighbours; the delay,
   inside its popover); segmented controls and chips wrap onto a second line instead of
-  scrolling sideways, which hid options on a phone;
+  scrolling sideways, which hid options on a phone; four choices that do not fit one line (source,
+  world kind) stand 2 x 2, never three and one. Beside a field they are as tall as it (2.5rem);
   select boxes for longer lists.
 - **Control panel** (the run toolbar, `run_panel.run_toolbar`): the incubator's control panel,
   an enamel plate (white to `#EDF0F5`, a `#C9CFDA` edge, a screw in each corner, a small shadow)
@@ -381,18 +382,19 @@ Streamlit's own.
   named keys). The generation slider is the focus track: a pale track, a lamp-coloured thumb, a
   graduation of fine ticks under it, no number on the thumb (the eyepiece's corner shows it).
   While playing it becomes a progress bar in the same colours. The delay is a small pill
-  (timer icon, *0.3 s*) that opens a popover with the segmented control. On a phone the track
-  takes its own line above the knobs. Focus ring on the dark band, also around the slider's thumb:
-  `#9CC3F0`.
+  (timer icon, *0.3 s*) that opens a popover with the segmented control. In a stage
+  under 32rem (a phone, a tablet) the track takes its own line above the knobs. Focus ring on the
+  dark band, also around the slider's thumb: `#9CC3F0`.
 - **Focus moment**: when a new automaton is placed on the stage, the field lights up (0.7 s) and
   the slide comes into focus from a blur (1.2 s). Only then: not on every run, not during
   playback, and not at all with reduced motion.
 - **Petri-dish picker** (known automata): a `st.radio` drawn as a row of dishes (it wraps), each
-  with its culture: the automaton grown from its default world, a square patch of the generation
-  (from the 4th to the 24th) showing the most states, so a fire is caught while it burns; 1D
-  automata show their space-time triangle. The radio's circle is hidden; the selected dish has an
-  accent ring and a bold name; keyboard focus is a 2px accent outline. Being a real radio group,
-  it keeps arrow-key navigation, screen-reader names and `AppTest` support.
+  level with its row whatever the length of its name, with its culture: the automaton grown from
+  its default world, a square patch of the generation (from the 4th to the 24th) showing the most
+  states, so a fire is caught while it burns; 1D automata show their space-time triangle. The
+  radio's circle is hidden; the selected dish has an accent ring and a bold name; keyboard focus
+  is a 2px accent outline. Being a real radio group, it keeps arrow-key navigation, screen-reader
+  names and `AppTest` support.
 - **Order slip** (*Describe*, `ui/order_slip.py`): a lab order form with a tear-off copy, on paper
   `#FFFEFB` with 2px corners. The user writes on the ruled top half: the text area's lines
   (`#D5DFEC`) are exactly one line of text apart (1.8rem) and scroll with it; its outline is
@@ -430,7 +432,8 @@ Streamlit's own.
   (*edit_note*), Definition slide glass (*label*), JSON green-bar paper (*receipt_long*). Rounded
   top corners, no bottom edge, standing on a hairline. Closed tabs are faded (0.72); the open one
   is opaque, taller, bold, with a 3px accent top edge, so the choice never depends on colour
-  alone. Streamlit's sliding underline is hidden. Below 640px the icons drop so all four fit.
+  alone. Streamlit's sliding underline is hidden. In a narrow column the icons drop so all four fit,
+  and the margin rule moves to the edge, clear of the label.
   Icons drawn with CSS `content` get an empty alternative text (`/ ""`), or a screen reader would
   read their names (*biotech*); the message tags' icons too.
 - **Empty states** (`ui/bench.py`, `components.empty_bench`): an empty bench. A dashed outline
@@ -528,12 +531,12 @@ Streamlit's own.
   `{typography.hand-lead}` (the answer is the headline, its numbers stay in the sentence), the rest
   in `{typography.hand-body}`, then *Show generation g in the World tab* as a tertiary button.
   Beside the text, a print of the slide taped in: white mount, tilted under 1 degree (alternating),
-  a strip of `{colors.tape}` tape; drawn without cell hairlines (they shimmer when scaled), counted
-  cells or the pattern's first match at full colour and the rest faded, the match outlined in the
-  accent. Stability and cycles get a timeline drawn on the page instead (ink up to the repeat,
-  accent ticks one per period, labels as HTML text so they keep their size on a phone). Below 640px
-  the spine and margin narrow and the header stacks. Empty notebook: one sentence saying how to fill
-  it.
+  a strip of `{colors.tape}` tape on the mount's wider top edge, never over the cells; drawn
+  without cell hairlines (they shimmer when scaled), counted cells or the pattern's first match at
+  full colour and the rest faded, the match outlined in the accent. Stability and cycles get a
+  timeline drawn on the page instead (ink up to the repeat, accent ticks one per period, labels as
+  HTML text so they keep their size on a phone). Below 640px the spine and margin narrow and the
+  header stacks. Empty notebook: one sentence saying how to fill it.
 - **Status badges**: Streamlit badges in semantic colours, never the accent: green *Answered*,
   orange *Not found within N generations*, grey *Not applicable* and *This seed only*. The words
   carry the meaning; the colour only helps scanning.
