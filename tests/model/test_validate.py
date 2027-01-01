@@ -287,3 +287,19 @@ def test_initial_world_unknown_keys_are_warnings(base_definition):
 def test_json_python_cannot_take_is_explained(text, message):
     result = validate_json(text)
     assert not result.ok and message in result.errors[0].message
+
+
+def test_conditions_nested_too_deep_are_refused(base_definition):
+    def nested(depth):
+        when = {"count": "alive", "eq": 3}
+        for _ in range(depth - 1):
+            when = {"not": when}
+        base_definition["rules"] = [{"from": "dead", "to": "alive", "when": when}]
+        return validate(base_definition)
+
+    assert nested(20).ok
+    for depth in (21, 300):
+        result = nested(depth)
+        assert not result.ok
+        assert [i.path for i in result.errors] == ["rules[0].when"]
+        assert "inside each other more than 20 deep" in result.errors[0].message

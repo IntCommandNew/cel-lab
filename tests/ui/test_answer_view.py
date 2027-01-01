@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import numpy as np
 
 from cellab.analysis import count_cells, cycle_answer, find_pattern, stable_answer, state_after
@@ -77,6 +79,15 @@ def test_pattern_match_found_rotated_uses_the_turned_shape():
     answer = find_pattern(run, "###", transforms=True)
     mask = match_mask(run, answer, run.current.shape)
     assert mask.sum() == 3
+
+
+def test_a_pattern_that_only_fits_turned_is_outlined():
+    life = load_preset("game-of-life").automaton
+    life = replace(life, grid=replace(life.grid, width=9, height=4))
+    run = simulate(life, build_world(life, {"kind": "text", "text": "#####"}), 0)
+    answer = find_pattern(run, "\n".join("#####"), transforms=True)
+    mask = match_mask(run, answer, run.current.shape)
+    assert (mask == (run.current == 1)).all()
 
 
 def test_timelines():

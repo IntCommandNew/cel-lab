@@ -133,6 +133,9 @@ def find_pattern(
             if count > 1:
                 text_out += f"; {count:,} matches in that generation"
             text_out += "."
+            shown = None
+            if g > run.last_generation:  # not in the run, so the answer brings it along
+                shown = pattern.astype(run.current.dtype) if exact else grid.copy()
             if observed:
                 text_out += " The automaton has random rules: this is what happened with this seed."
             return Answer(
@@ -150,6 +153,7 @@ def find_pattern(
                 limit=upto,
                 params=params,
                 observed=observed,
+                grid=shown,
             )
         if not observed and h in seen:
             earlier = seen[h]

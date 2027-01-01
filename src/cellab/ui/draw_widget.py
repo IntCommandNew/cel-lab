@@ -27,9 +27,11 @@ from cellab.ui.run_logic import GRID_LINE, LINE_MIN_CELL_PX, cell_size
 HTML = """
 <div class="cl-draw">
   <div class="cl-brushes" role="group" aria-label="Paint with"></div>
-  <div class="cl-frame">
-    <canvas tabindex="0"></canvas>
-    <div class="cl-cursor" aria-hidden="true"></div>
+  <div class="cl-pan">
+    <div class="cl-frame">
+      <canvas tabindex="0"></canvas>
+      <div class="cl-cursor" aria-hidden="true"></div>
+    </div>
   </div>
   <div class="cl-status" aria-live="polite"></div>
 </div>
@@ -83,6 +85,12 @@ canvas {
   display: block; max-width: 100%; max-height: calc(100vh - 29rem); width: auto; height: auto;
   image-rendering: pixelated; cursor: crosshair; touch-action: none;
 }
+/* a very long, thin world: cells of a size to paint on, in a frame that scrolls */
+.cl-long .cl-pan { overflow: auto; max-height: calc(100vh - 25rem); min-height: 4.5rem;
+  scrollbar-gutter: stable; }
+.cl-long .cl-frame { max-width: none; margin: 1.1rem auto; border: 0 solid transparent;
+  border-width: 0 0.7rem; }
+.cl-long canvas { max-width: none; max-height: none; }
 .cl-cursor {
   position: absolute; display: none; pointer-events: none;
   outline: 2px solid var(--st-primary-color); box-shadow: 0 0 0 2px #FFFFFF;
@@ -92,6 +100,8 @@ canvas {
 
 JS = """
 const views = new WeakMap();
+const THIN = 48;  // pixels: a world whose short side is under this, drawn whole, is too thin
+const LONG_CELL = 16;  // pixels per cell then; 1000 cells stay under the limit for a canvas
 
 function rgb(hex) {
   return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
@@ -102,6 +112,7 @@ export default function (component) {
   const root = parentElement.querySelector(".cl-draw");
   if (!root) return;
   const canvas = root.querySelector("canvas");
+  const pan = root.querySelector(".cl-pan");
   const cursorBox = root.querySelector(".cl-cursor");
   const brushes = root.querySelector(".cl-brushes");
   const status = root.querySelector(".cl-status");
@@ -135,13 +146,18 @@ export default function (component) {
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const room = Math.max(12 * rem, window.innerHeight - 27 * rem);
     const width = root.clientWidth || v.w * v.maxCell;
-    const fit = Math.min(Math.floor(width / v.w), Math.floor(room / v.h));
-    return Math.max(1, Math.min(v.maxCell, fit));
+    const across = Math.floor(width / v.w), down = Math.floor(room / v.h);
+    const fit = Math.max(1, Math.min(v.maxCell, across, down));
+    // whole, a world of 1000 x 1 is a line under a pixel thick: let its long side scroll
+    const larger = Math.min(LONG_CELL, Math.max(across, down));
+    v.long = Math.min(v.w, v.h) * fit < THIN && larger > fit;
+    return v.long ? larger : fit;
   }
 
   function drawAll() {
     v.cell = fitCell();
     v.lines = v.cell >= v.lineMin;
+    root.classList.toggle("cl-long", v.long);
     const { w, h, cell } = v;
     canvas.width = w * cell;
     canvas.height = h * cell;
@@ -169,6 +185,11 @@ export default function (component) {
       ctx.fillRect(canvas.width - 1, 0, 1, canvas.height);
       ctx.fillRect(0, canvas.height - 1, canvas.width, 1);
     }
+    if (v.long && v.centred !== w + "x" + h) {  // patterns are placed in the centre
+      pan.scrollLeft = (pan.scrollWidth - pan.clientWidth) / 2;
+      pan.scrollTop = (pan.scrollHeight - pan.clientHeight) / 2;
+    }
+    v.centred = w + "x" + h;
   }
 
   function applyStroke(s) {
@@ -371,6 +392,7 @@ export default function (component) {
     }
     e.preventDefault();
     placeCursor();
+    if (v.long) cursorBox.scrollIntoView({ block: "nearest", inline: "nearest" });
   };
 
   return () => {

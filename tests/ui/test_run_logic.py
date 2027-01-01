@@ -348,12 +348,26 @@ def test_match_runs_by_words_and_automata():
     assert folders(match_runs(runs, "life")) == ["a", "c"]
     assert folders(match_runs(runs, "LIFE 6 dec")) == ["a"]  # every word, any case
     assert folders(match_runs(runs, "6 dec")) == ["a"], "not 2026"
+    assert folders(match_runs(runs, "06 dec")) == ["a"]
     assert folders(match_runs(runs, "12 dec")) == [], "not the month's number"
     assert folders(match_runs(runs, "rule 30")) == ["b"]
     assert folders(match_runs(runs, "18:02")) == ["a"]
     assert folders(match_runs(runs, "2026-11")) == ["c"]  # the ISO date works too
     assert folders(match_runs(runs, "", ["Rule 30"])) == ["b"]
     assert folders(match_runs(runs, "life", ["Rule 30"])) == []
+
+
+def test_chips_of_names_that_start_the_same_can_be_told_apart():
+    from cellab.ui.run_panel import kind_labels
+
+    start, end = "A very long name of an automaton ", " that ends the very same way"
+    names = ["Rule 30", start + "with fire", start + "with water"]
+    names += [start + "one" + end, start + "two" + end]
+    labels = kind_labels(names)
+    assert labels["Rule 30"] == "Rule 30"
+    assert labels[names[1]] == "A very long name o...automaton with fire"
+    assert len(set(labels.values())) == len(names)
+    assert all(len(label) <= 44 for label in labels.values())
 
 
 def test_space_time_computes_each_generation_once(monkeypatch):

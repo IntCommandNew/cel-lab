@@ -53,11 +53,20 @@ def test_glider_found_where_it_was_placed(life):
     assert "row 3, column 4" in answer.text  # people count from 1
 
 
+def step_twice(run):
+    longer = simulate(run.automaton, run.stored[0], 2)
+    return [longer.generation(g) for g in range(3)]
+
+
 def test_search_continues_after_the_run_and_leaves_it_alone(life):
     run = simulate(life, world_from_text(life, BLINKER), 0)
     answer = find_pattern(run, "#\n#\n#")
     assert answer.generation == 1
     assert run.last_generation == 0 and list(run.stored) == [0]
+    assert np.array_equal(answer.grid, step_twice(run)[1]), "it can be shown"
+    assert find_pattern(run, BLINKER).grid is None, "in the run: not kept twice"
+    whole = world_to_text(life, step_twice(run)[1])
+    assert np.array_equal(find_pattern(run, whole).grid, answer.grid)
 
 
 def test_a_match_can_cross_the_edge_of_a_wrapped_world(resized):

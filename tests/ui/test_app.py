@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
+from cellab.engine import simulate, world_to_text
 from cellab.model import automaton_to_dict
 from cellab.nlp import parse
 from cellab.presets import preset_ids, preset_path
@@ -831,12 +832,67 @@ def test_discarding_a_run_deletes_its_folder(app, tmp_path, monkeypatch):
     run_button(app).click().run()
     button(app, "Save run").click().run()
     open_saved_runs(app)
-    by_key(app, "discard_run").click().run()
+    discard_button(app).click().run()
     assert list(tmp_path.iterdir()) == []
     assert re.fullmatch(r"Discarded: Game of Life, 5 generations, .+\.", app.success[0].value)
     assert "No saved runs yet" in texts(app)
     assert "folder" not in app.session_state["run"].meta, "saved anew next time"
     assert not app.exception
+
+
+def discard_button(at):
+    return next(b for b in at.button if (b.key or "").startswith("discard_run_"))
+
+
+def test_discarding_closes_its_popover_and_a_second_click_deletes_nothing(
+    app, tmp_path, monkeypatch
+):
+    monkeypatch.setenv("CELLAB_RUNS_DIR", str(tmp_path))
+    app.number_input(key="r_generations").set_value(5).run()
+    for _ in range(2):
+        run_button(app).click().run()
+        button(app, "Save run").click().run()
+    open_saved_runs(app)
+    app.session_state["discard_menu"] = True  # opened by the user
+    first = discard_button(app)
+    first.click().run()
+    assert app.session_state["discard_menu"] is False
+    assert len(list(tmp_path.iterdir())) == 1
+    assert discard_button(app).key != first.key, "a double click can not reach the next run"
+
+
+def test_a_discarded_run_is_not_saved_any_more(app, tmp_path, monkeypatch):
+    monkeypatch.setenv("CELLAB_RUNS_DIR", str(tmp_path))
+    run_button(app).click().run()
+    button(app, "Save run").click().run()
+    assert panel_status(app) == "Grown to generation 50, saved"
+    open_saved_runs(app)
+    button(app, "Open run").click().run()
+    assert panel_status(app) == "Grown to generation 50, saved"
+    open_saved_runs(app)
+    discard_button(app).click().run()
+    app.switch_page("app_pages/lab.py").run()
+    assert panel_status(app) == "Grown to generation 50, not saved"
+
+
+def test_continue_shows_the_new_end_even_when_interrupted(app, monkeypatch):
+    from streamlit.runtime.scriptrunner import StopException
+
+    from cellab.engine import Run
+
+    run_button(app).click().run()
+    app.session_state["view_gen"] = 7
+    advance = Run.advance
+
+    def interrupted(run, n):
+        advance(run, n)
+        raise StopException  # as when another click ends the script run
+
+    monkeypatch.setattr(Run, "advance", interrupted)
+    button(app, "Continue").click().run()
+    monkeypatch.undo()
+    app.run()
+    assert headline(app).endswith("generation 100 of 100.")
 
 
 def test_one_dimensional_automata_start_from_a_centre_cell(app):
@@ -933,7 +989,7 @@ def test_blank_text_world_is_a_hint_not_an_error(app):
     assert "Type the world here" in texts(app)
     assert run_button(app).disabled
     app.text_area(key="w_text").input("T#").run()
-    assert "unknown symbols #" in app.error[0].value, "real mistakes still get the error tag"
+    assert r"unknown symbols \#" in app.error[0].value, "real mistakes still get the error tag"
 
 
 def test_arrow_buttons_step_through_generations(app):
@@ -1111,6 +1167,51 @@ def test_question_errors_are_explained(app):
     ask(app, "pattern", q_pattern="")
     assert "The pattern is empty" in texts(app)
     assert app.session_state["run"].analyses == []
+
+
+@pytest.mark.parametrize("question,field", [("state_after", "q_n"), ("stable", "q_limit")])
+def test_a_negative_number_is_explained_not_replaced(app, question, field):
+    run_button(app).click().run()
+    ask(app, question, **{field: -3})
+    assert "0 or more" in app.error[0].value
+    assert app.number_input(key=field).value == -3
+    assert app.session_state["run"].analyses == []
+
+
+def test_a_pattern_found_after_the_run_is_pictured(app):
+    group(app, "w_kind").set_value("text").run()
+    app.number_input(key="r_generations").set_value(2).run()
+    app.text_area(key="w_text").input(".#.\n..#\n###").run()
+    run_button(app).click().run()
+    later = app.session_state["run"].automaton
+    far = simulate(later, app.session_state["run"].stored[0], 20).generation(20)
+    ask(app, "pattern", q_pattern=world_to_text(later, far))
+    assert app.session_state["run"].analyses[-1].generation == 20
+    assert "first match outlined" in texts(app)
+    assert "after the end of the run" in texts(app)
+
+
+def test_names_and_symbols_in_the_notebook_are_shown_as_typed(app):
+    states = [
+        {"name": "_low_", "symbol": "?", "color": "#FFFFFF"},
+        {"name": "*hot*", "symbol": "h", "color": "#AA0000"},
+    ]
+    data = {
+        "name": "Marks",
+        "grid": {"width": 6, "height": 6},
+        "states": states,
+        "default_state": "_low_",
+        "neighborhood": {"type": "moore", "radius": 1},
+        "rules": [{"from": "*hot*", "to": "_low_", "when": {"count": "*hot*", "lt": 2}}],
+    }
+    use_json(app, json.dumps(data))
+    run_button(app).click().run()
+    ask(app, "count", q_state="*hot*")
+    title = next(b for b in badges(app) if "Cells in state" in b)
+    assert r"\*hot\*" in title
+    group(app, "q_kind").set_value("pattern").run()
+    symbols = next(c.value for c in app.caption if c.value.startswith("Symbols"))
+    assert "any state" not in symbols, "here ? is a state's own symbol"
 
 
 def test_random_rules_answers_say_this_seed_only(app):

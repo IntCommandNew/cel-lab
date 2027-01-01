@@ -290,7 +290,8 @@ def match_runs(runs: list, query: str = "", automata: list[str] | None = None) -
         text = f"{r.automaton} {date} {r.created}".lower()
         # a number is a whole one of the name or the day: "6 dec" is not 16 Dec, 2026 or 17:06
         numbers = re.findall(r"\d+", f"{r.automaton} {date.split(',')[0]}")
-        if all(w in numbers if w.isdecimal() else w in text for w in words):
+        numbers = {n.lstrip("0") for n in numbers}  # "06 dec" is "6 dec"
+        if all(w.lstrip("0") in numbers if w.isdecimal() else w in text for w in words):
             picked.append(r)
     return picked
 

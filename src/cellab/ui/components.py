@@ -800,7 +800,7 @@ def swatch(color: str) -> str:
 
 def plain(text: str) -> str:
     """Text for a Markdown message: what the user typed is shown, never formatted."""
-    return re.sub(r"([\\`*_\[\]~$<>:#|])", r"\\\1", text)
+    return re.sub(r"([\\`*_\[\]~$<>:#|&])", r"\\\1", text)
 
 
 def _issue_lines(issues) -> str:

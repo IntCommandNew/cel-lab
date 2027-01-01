@@ -9,6 +9,7 @@ from cellab.ui.definition_panel import (
     automaton_section,
     current_source,
     definition_tab,
+    edited_form,
     enter_lab,
     init_state,
     json_tab,
@@ -42,7 +43,7 @@ with left:
     if automaton is None:
         st.caption("Choose a valid automaton first.")
     else:
-        world, setting = world_section(automaton)
+        world, setting = world_section(automaton, edited_form())
     mark_world(world is not None)
 
 adopt_opened_run(automaton, setting)
