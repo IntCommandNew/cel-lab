@@ -15,12 +15,14 @@ from dataclasses import dataclass, field
 from cellab.model import Issue, Neighborhood
 from cellab.nlp.combine import RulesTold
 from cellab.nlp.families import (
+    KNOWN,
     SHORTHANDS,
     Facts,
     Known,
     known_definition,
     known_family,
     member,
+    names_known,
 )
 from cellab.nlp.normalize import NAMING, Sentence
 from cellab.nlp.result import PROBLEM, Offer, Span
@@ -31,22 +33,6 @@ from cellab.nlp.words import NUMBER, read_number, state_words
 # --- Pieces of patterns ---------------------------------------------------------------------
 
 N = NUMBER
-# Names of known automata -> preset id; shorthands for families of them are in families.py.
-KNOWN = {
-    r"(?:conway's )?game of life": "game-of-life",
-    r"brian's brain": "brians-brain",
-    r"crystal growth": "crystal-growth",
-    # The versions with chances first: their names contain the names of the others.
-    r"forest fire (?:model )?(?:with|\()\s?(?:regrowth and lightning|lightning and regrowth"
-    r"|regrowth, lightning|lightning|regrowth|chances)\b": "forest-fire-lightning",
-    r"(?:stochastic|probabilistic) forest fire(?: model)?\b": "forest-fire-lightning",
-    r"sir (?:epidemic|model) (?:with |\()(?:chances|probabilities)\b": "sir-epidemic-chances",
-    r"(?:stochastic|probabilistic) sir (?:epidemic|model)\b": "sir-epidemic-chances",
-    r"forest fire": "forest-fire",
-    r"sir (?:epidemic|model)": "sir-epidemic",
-    r"voter model": "voter",
-    r"wire[- ]?world\b": "wireworld",
-}
 # Words that can not be (part of) a state name in a list of states.
 _NOT_NAMES = (
     "the|and|or|nor|cells?|each|every|either|neither|both|not|no|in|with|of|its?|is|are|if|when|"
@@ -147,6 +133,16 @@ _CELLS = r"(?:(?:all|any|the) )*(?:cells?|everything|anything)"
 _ARE = r"(?: always)? (?:is|are|counts? as|(?:is|are) (?:treated|counted) as)(?: always| all)?"
 
 _AROUND = r"(?:surrounding|nearest|closest|neighbouring|adjacent)"
+# What tells that a number of cells is the neighbourhood, not the size of the grid.
+_LOOKS = re.compile(
+    r"\b(?:neighbour\w*|looks?|sees?|considers?|checks?|counts?|adjacent|nearest|closest)\b"
+)
+WIDTH_AND_HEIGHT = 'the grid needs a width and a height, for example "40 by 30"'
+_BLOCK = r"(?:square|area|window|region|cells)(?: of cells)?"
+_ROUND_IT = (
+    r"(?:(?:directly )?(?:around|surrounding)|cent(?:re|er)ed (?:on|at|around)) "
+    r"(?:it(?:self)?|(?:an?|the|each|every) cell)\b"
+)
 _FOUR_SIDES = (
     r"(?:above, below, (?:to the )?left,? and (?:to the )?right|up, down, left,? and right|"
     r"north, south, east,? and west)(?: of (?:it|(?:a|the|each) cell))?"
@@ -171,6 +167,7 @@ _REQUEST = re.compile(
     r"(?:create|make|build|generate|set up|simulate|model))"
     r"(?: me)?(?: (?:this|it))?"
     r"|(?:it|this|the (?:game|simulation)) (?:is played|takes place|happens|runs)"
+    r"|(?:it|this) (?:is|works|behaves) (?:(?:just|exactly|almost|much) )?(?:like|similar to)"
     r"|(?:here|this) is"
     r"|(?:an?|the) (?:disease|virus|infection|epidemic) spreads"
     r"|(?:the|this|my|our) (?:automaton|simulation|game) (?:lives|is|runs|happens)"
@@ -321,6 +318,27 @@ def _von_neumann(count: str | None) -> Facts | str:
     return f"There are 4 orthogonal neighbours, not {size}"
 
 
+def _square(match: re.Match) -> Facts | str:
+    """ "A 5 by 5 neighbourhood": its sides count the cell itself."""
+    sides = {read_number(v) for k, v in match.groupdict().items() if k[0] in "ab" and v}
+    side = sides.pop()
+    if sides or side % 2 == 0 or side < 3:
+        return (
+            "the cell is in the centre of its neighbourhood, so both sides are the same odd "
+            "number, like 3 by 3 or 5 by 5"
+        )
+    kind = "von_neumann" if "von neumann" in match[0] else "moore"
+    return {"neighbourhood": kind, "radius": side // 2}
+
+
+def _cells(match: re.Match) -> Facts | str:
+    """ "Each cell looks at 8 cells" is the neighbourhood, "the grid has 80 cells" is not."""
+    about_cells = match["near"] or match["around"] or match["what"] == "neighbours"
+    if not about_cells and not _LOOKS.search(match.string):
+        return WIDTH_AND_HEIGHT
+    return neighbourhood_of(read_number(match["n"]))
+
+
 def _row_width(match: re.Match) -> Facts | str:
     count = read_number(match["n"])
     return neighbourhood_of(count) if "neighbour" in match.string else {"width": count}
@@ -362,6 +380,16 @@ def _phrases(words: dict[str, str], one_row: bool = False) -> list[_Phrase]:
     add("edges", rf"\b(?:{wrap}|torus|toroidal|periodic)\b", {"wrap": True})
     add("edges", r"\b(?:edges|borders|sides) (?:are )?(?:connected|joined)\b", {"wrap": True})
 
+    a_by_b = rf"(?P<a%d>{N}) ?(?:by|x) ?(?P<b%d>{N})"
+    kind = r"(?:(?:moore|von neumann) )?"
+    add(
+        "neighbours",
+        rf"{a_by_b % (1, 1)} {kind}neighbourhood\b(?: {_ROUND_IT})?"
+        rf"|\b{kind}neighbourhood (?:is |of |has )?(?:(?:the |a )?size )?(?:of )?(?:an? )?"
+        rf"{a_by_b % (2, 2)}(?: cells\b)?"
+        rf"|{a_by_b % (3, 3)}(?: {_BLOCK})? {_ROUND_IT}",
+        _square,
+    )
     add(
         "size",
         rf"(?P<w>{N})(?: cells)? ?(?:by|x) ?(?P<h>{N})(?: cells\b)?",
@@ -380,6 +408,7 @@ def _phrases(words: dict[str, str], one_row: bool = False) -> list[_Phrase]:
         )
     if one_row:
         around = r"around|surrounding|touching|next|nearby|on"
+        add("size", rf"(?<=has )(?P<n>{N}) cells\b(?! (?:{around})\b)", _row_width)
         add("size", rf"(?<=with )(?P<n>{N}) cells\b(?! (?:{around})\b)", _row_width)
         add("size", rf"(?<=on )(?P<n>{N}) cells\b(?! (?:{around})\b)", _row_width)
         add("size", rf"(?<=of )(?P<n>{N}) cells\b(?! (?:{around})\b)", _row_width)
@@ -407,9 +436,10 @@ def _phrases(words: dict[str, str], one_row: bool = False) -> list[_Phrase]:
     )
     add(
         "neighbours",
-        rf"(?P<n>{N}) (?:{_AROUND} )?(?:cells|neighbours)"
-        r"(?: (?:directly )?(?:around|surrounding|touching)(?: (?:it|(?:an?|the|each) cell))?)?\b",
-        lambda m: neighbourhood_of(read_number(m["n"])),
+        rf"(?P<n>{N}) (?P<near>{_AROUND} )?(?P<what>cells|neighbours)"
+        r"(?P<around> (?:directly )?(?:around|surrounding|touching)"
+        r"(?: (?:it|(?:an?|the|each) cell))?)?\b",
+        _cells,
     )
     add("neighbours", r"\ball surrounding cells\b", {"neighbourhood": "moore"})
     add(
@@ -426,11 +456,6 @@ def _phrases(words: dict[str, str], one_row: bool = False) -> list[_Phrase]:
 
 
 # --- Reading --------------------------------------------------------------------------------
-
-
-def _names_known(text: str) -> bool:
-    patterns = [rf"\b{pattern}" for pattern in KNOWN] + [pattern for pattern, _ in SHORTHANDS]
-    return any(re.search(pattern, text) for pattern in patterns)
 
 
 def _split_names(text: str) -> list[str]:
@@ -533,7 +558,7 @@ class _Reader:
         left = _REQUEST.sub(lambda m: "|" * len(m[0]), left)
         cue = START_CUE.search(left) or self.start.names.search(left)
         # "Game of Life on a 64x64 grid with 30% alive cells"
-        about_world = _WORLD.match(left) or (_names_known(left) and not _HAPPENS.search(left))
+        about_world = _WORLD.match(left) or (names_known(left) and not _HAPPENS.search(left))
         cue = cue or (about_world and _SHARE_OF_CELLS.search(left))
         if cue or self.after_start:
             masked, about_start = self.start.scan(left)
@@ -578,7 +603,8 @@ class _Reader:
             start, end = sentence.source(*match.span())
             facts = phrase.read(match)
             if isinstance(facts, str):
-                offers = self._which_neighbours(start, end) if phrase.kind == "neighbours" else ()
+                which = phrase.kind == "neighbours" and facts != WIDTH_AND_HEIGHT
+                offers = self._which_neighbours(start, end) if which else ()
                 self.world.problem(f'"{self.world.quote(start, end)}": {facts}.', offers=offers)
                 self.world.spans.append(Span(start, end, PROBLEM))
                 continue

@@ -4058,3 +4058,53 @@ the plan's ok to build. fonts-wise, don't include them
 - **Result:** Built the 15 points on `fix/interface`: *Play* on large worlds, *Continue* for opened
   runs, errors in step 1, title strip on narrow screens, contrast, focus, headings, uploads, pattern
   search, `pandas` dependency. Tests and both design documents updated. Fonts still load from Google.
+
+### 2027-01-01 14:50 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+ok i merged. you can check it out.
+````
+
+- **Result:** Checked `main` after PR #75: same content as the branch, all tests and checks pass.
+  Deleted the merged local branch and updated the local handoff.
+
+### 2027-01-01 14:53 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+ok, please full recheck the application now we've done the fixes. i also want screenshots of about every page with features visible of the application if possible. you may use agents again
+````
+
+- **Result:** Took 30 screenshots of every page (`data/screenshots/2027-01-01`, not committed) and
+  rechecked the whole application with five agents. Engine, analysis, GIF and examples are correct;
+  about 25 smaller bugs found, nothing fixed yet (list given to the user, who decides what to fix).
+
+### 2027-01-01 15:27 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+ok, lets fix up the parser first. send the plan first so i can have a look over all your findings
+````
+
+- **Result:** Created `fix/parser-misreadings` and sent its plan (seven parts, from the recheck's
+  findings and about 45 variants of them tried on the parser). Nothing built yet.
+
+### 2027-01-01 15:34 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yep, go ahead, read it the same way
+````
+
+- **Result:** Fixed the parser's misreadings on `fix/parser-misreadings`: "and then", "Game of Life, but
+  ...", neighbourhood and grid sizes, names, chances next to a survival list, negative and huge numbers.
+  New `tests/nlp/test_misreadings.py`; guide and design notes updated. 2163 tests pass.

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from cellab.model import (
     AllOf,
@@ -47,8 +47,9 @@ def in_english(a: Automaton) -> English:
             reason = 'mixes "and" and "or", which has two meanings in a sentence.'
             return English(None, f'"{describe_rule(rule)}" {reason}')
     reason = ""
-    for name in (True, False):  # some names can not be said ("Life. Again"): leave those out
-        text = to_english(a, name)
+    # "Blinky, radius 2" is only a name in quotes; some can not be said at all ("Life. Again")
+    for name in (a.name, f'"{a.name}"', None):
+        text = to_english(replace(a, name=name or a.name), name is not None)
         result = parse(text)
         if result.automaton is None:
             quoted = result.quote(result.unread[0]) if result.unread else ""

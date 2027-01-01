@@ -13,6 +13,8 @@ import re
 from dataclasses import dataclass, replace
 from functools import lru_cache
 
+from cellab.nlp.families import names_known
+
 # Typed or pasted characters with a keyboard equivalent of the same length.
 _CHARACTERS = str.maketrans(
     {
@@ -80,7 +82,7 @@ _DRAWN = re.compile(
 )
 # "rule 30 on a row of 81 cells, starting with one alive cell": the start is its own sentence.
 _START_JOINT = re.compile(
-    r",? (?:(?:and|then|that|which) )*(?=(?:starts?|starting|begins?|beginning) (?:with|from) )"
+    r",? (?:(?:and|then|that|which|but) )*(?=(?:starts?|starting|begins?|beginning) (?:with|from) )"
 )
 # Giving the automaton a name; what it is called keeps the user's capitals.
 NAMING = re.compile(
@@ -91,10 +93,19 @@ NAMING = re.compile(
 # "Call it Night sky, on a 50 x 50 grid": what follows the name is its own sentence. Words that
 # only a description has; a name with a comma and one of them can be written in quotes.
 _AFTER_NAME = re.compile(
-    r"(?:, (?:and |but |with )?|,? (?=on an? [^,]*\d))"
+    r"(?:, (?:and |but |with )?|,? (?=on an? [^,]*\d)| and (?=(?:make|use|set|let|give|put)\b))"
     r"(?=.*(?:\b(?:cells?|grid|edges?|neighbours?|rows?|columns?|states?|start(?:s|ing)?|wrap\w*"
-    r"|becomes?|born|dies?|survives?|turns?)\b|\d ?(?:x|by) ?\d))"
+    r"|becomes?|born|dies?|survives?|turns?|neighbourhood|torus|toroidal|radius \d+|rule \d+"
+    r"|threshold)\b|\d ?(?:x|by) ?\d|\bb\d*/s\d*))"
 )
+# "Game of Life, but a dead cell with 6 live neighbours is born": what follows is its own
+# sentence. Not when the first part is a rule itself, whose "but" joins two clauses.
+_CHANGED = re.compile(
+    r",? (?:but|except|with (?:the|one) (?:difference|exception|change))(?: that)?,? (?:also )?"
+    r"|,? where (?=.*\b(?:becomes?|born|dies?|survives?|turns?|stays?|comes?)\b)"
+)
+_NO_CHANGE = re.compile(r"\b(?:if|when|whenever|unless|becomes?|born|dies?|survives?|stays?)\b")
+_SETTING = re.compile(r"(?:with|on|in|without|using)\b")  # "but with a 50 by 50 grid"
 # "People are healthy, sick or immune": then "person" and "people" mean cells in every sentence.
 _NOUNS = (
     ("person", "people"),
@@ -221,11 +232,28 @@ def _split_name(sentence: Sentence) -> list[Sentence]:
     if naming is None or naming["name"][0] in "\"'\u201c\u2018":
         return [sentence]
     match = _AFTER_NAME.search(sentence.text, naming.start("name") + 1)
-    if match is None:
+    if match is None or "(" in re.sub(r"\([^()]*\)", "", sentence.text[: match.start()]):
         return [sentence]
     a, b = match.span()
     return [
         Sentence(sentence.text[:a], sentence.starts[:a], sentence.ends[:a]),
+        Sentence(sentence.text[b:], sentence.starts[b:], sentence.ends[b:]),
+    ]
+
+
+def _split_changes(sentence: Sentence) -> list[Sentence]:
+    """A known automaton and what is different from it."""
+    match = _CHANGED.search(sentence.text)
+    if match is None or NAMING.fullmatch(sentence.text):
+        return [sentence]
+    a, b = match.span()
+    head = sentence.text[:a]
+    if b == len(sentence.text) or _NO_CHANGE.search(head) or not names_known(head):
+        return [sentence]
+    if _SETTING.match(sentence.text, b):
+        return [sentence.spliced(a, b, " ")]
+    return [
+        Sentence(head, sentence.starts[:a], sentence.ends[:a]),
         Sentence(sentence.text[b:], sentence.starts[b:], sentence.ends[b:]),
     ]
 
@@ -279,7 +307,8 @@ def sentences(text: str) -> list[Sentence]:
             end -= 1
         if start < end:
             for part in _split_name(_rewrite(clean, start, end)):
-                result += _split_start(part)
+                for piece in _split_start(part):
+                    result += _split_changes(piece)
     for start, end in drawn:
         at = max(i for i, s in enumerate(result) if s.end <= start)
         rows = tuple(text[start:end].splitlines())

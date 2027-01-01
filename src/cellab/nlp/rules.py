@@ -34,7 +34,7 @@ from cellab.nlp.world import World, neighbourhood_of
 # Verbs that name the new state themselves -> a word for that state.
 _VERBS = {
     r"dies?|is killed|are killed": "dead",
-    r"(?:is|are) born|comes? (?:to life|alive)|lives?": "alive",
+    r"(?:is|are) (?:also )?born|comes? (?:to life|alive)|lives?": "alive",
     r"(?:catch(?:es)?|goes up in) fire|ignites?|burns?|starts? to burn": "fire",
     r"recovers?": "recovered",
     r"crystalli[sz]es?": "crystal",
@@ -43,7 +43,7 @@ _VERBS = {
     r"wakes? up|awakens?": "awake",
     r"falls? asleep": "asleep",
 }
-_BIRTH = re.compile(r"(?:is|are) born|comes? (?:to life|alive)")
+_BIRTH = re.compile(r"(?:is|are) (?:also )?born|comes? (?:to life|alive)")
 _KEEP = (
     r"(?:survives?|lives? on|(?:does|do) not change|never changes?|(?:stays?|remains?)"
     r"(?: (?:the same|unchanged|as (?:it is|they are)))?|(?:is|are) unchanged"
@@ -55,9 +55,10 @@ _TIME = (
 )
 _IF = r"(?:only )?(?:if|when|whenever|as long as|provided(?: that)?)"
 _ONLY = re.compile(r"\bonly (?:if|when|whenever|as long as|provided)\b")
+_THEN = r"(?:then|later(?: on)?|afterwards?|after (?:that|this)|eventually)"
 _LEAD = (
     r"(?:(?:(?:the )?rules?(?: are)?|births?|survival|deaths?) ?: ?)?"
-    r"(?:(?:similarly|also|finally|then|and|but"
+    rf"(?:(?:similarly|also|finally|{_THEN}|and|but"
     r"|(?:in|at) (?:each|every) (?:generation|step|turn|tick)),? )*"
 )
 # A longer sentence is not a rule, and matching one could take minutes.
@@ -66,8 +67,15 @@ _CLAUSE_JOINT = re.compile(
     r",? (?:and|but|while|whereas) |,? (?=otherwise\b)"
     r"|,? or (?=(?:an? |the )?[\w-]+(?: cells?)? with )"  # "... or c with probability 0.3"
     r"|, (?=(?:an? |the )?[\w-]+(?: cells?)? becomes )"  # "a -> b, b -> c"
+    rf"|,? (?={_THEN} )"
     r"|, (?=(?:all others|the others|everything else|all other cells) )"
 )
+# "It becomes fire and then ...", "then it ...", "it then ...": about what the cell has become.
+_AFTER = re.compile(
+    rf"(?:(?:and|but|also|finally),? )*{_THEN}\b"
+    rf"|(?:(?:and|but),? )*(?:it|they|the cells?) {_THEN}\b"
+)
+_THE_CELL = re.compile(rf"(?:(?:and|but|{_THEN}),? )*the cells?\b")
 # Why something happens, for people: skipped, because the rule itself is already said.
 _WHY = (
     r"(?:loneliness|isolation|under-?population|over-?population|over-?crowding|crowding"
@@ -107,6 +115,7 @@ class RuleReader:
         self.events: list[_Event] = []
         self.drawn: list[_Event] = []  # by the clause before, if it had a chance (same sentence)
         self.subject: list[str] | None = None  # what "it" is
+        self.became: list[str] = []  # what the clause before made of its cells
         self.counted: str | list[str] | None = None  # by the condition before (same sentence)
         self.whole = False  # one sentence was the rule of every state
         self.known_from = self._known_from()
@@ -154,7 +163,7 @@ class RuleReader:
         )
         verbs = "|".join(_VERBS)
         action = (
-            r"(?:(?:always|immediately|also) )?(?:"
+            rf"(?:(?:always|immediately|also|{_THEN}) )?(?:"
             rf"(?P<verb>{verbs})"
             rf"|(?:stays?|remains?) (?P<stay>{one})(?: cells?)?(?: forever)?"
             rf"|(?P<keep>{_KEEP}(?: forever)?)"
@@ -183,6 +192,10 @@ class RuleReader:
             rf"(?:(?P<otherwise>otherwise),? )?(?:to |into )?(?:(?:an?|the) )?(?P<short>{state})"
             r"(?: cells?)?"
         )
+        self.then_short = re.compile(
+            rf"(?:and )?{_THEN},? (?:(?:to|into|back to) )?(?:(?:an?|the) )?(?P<state>{state})"
+            r"(?: cells?)?(?: again)?"
+        )
         self.grows = re.compile(
             rf"(?:(?:an?|new) )?(?P<new>{state})(?: cells?)?"
             r" (?:grows?(?: back)?|appears?|sprouts?) (?:on|in|at)"
@@ -204,11 +217,11 @@ class RuleReader:
             if text and (moves := self.majority.read(text.text) or self.cycle.read(text.text)):
                 self._add_moves(sentence, moves, chance)
                 return True
-        before = len(self.events), self.subject
+        before = len(self.events), self.subject, self.became
         clauses = self._clauses(sentence, 0)
         if clauses is None:
             del self.events[before[0] :]
-            self.subject = before[1]
+            self.subject, self.became = before[1:]
             return False
         self.world.spans += clauses
         return True
@@ -235,7 +248,7 @@ class RuleReader:
         if chance:
             self.world.spans.append(Span(*chance.place, "chance"))
         if moves.changes:
-            self.subject, self.whole = list(self.names), True
+            self.subject, self.whole, self.became = list(self.names), True, []
 
     def _clauses(self, sentence: Sentence, start: int) -> list[Span] | None:
         text = sentence.text
@@ -243,13 +256,13 @@ class RuleReader:
             return spans
         drawn = self.drawn
         for joint in _CLAUSE_JOINT.finditer(text, start):
-            before = len(self.events), self.subject, self.counted
+            before = len(self.events), self.subject, self.counted, self.became
             self.drawn = drawn
             if spans := self._read_clause(sentence, start, joint.start()):
                 if rest := self._clauses(sentence, joint.end()):
                     return spans + rest
                 del self.events[before[0] :]
-                self.subject, self.counted = before[1:]
+                self.subject, self.counted, self.became = before[1:]
         return None
 
     def _subjects(self, match: re.Match) -> list[str] | None:
@@ -262,6 +275,38 @@ class RuleReader:
         if match["any"] or match["rest"]:
             return list(self.names)
         return self.subject
+
+    def _then(self, match: re.Match, text: str, first: bool, chance: bool) -> list[str] | None:
+        """The states of "it" in "becomes fire and then becomes empty": what the clause before
+        made of the cells, not what they were. Without "then", only for a bare "and becomes
+        empty", which would contradict the clause before. Empty: it says the same change again.
+        None: "it" is what it was."""
+        groups = match.groupdict()
+        if not self.became or groups.get("otherwise") or groups.get("late") or match["other"]:
+            return None
+        if match["any"] and not _THE_CELL.match(text):
+            return None
+        after = _AFTER.match(text)
+        bare = not first and not chance and not any(groups.get(g) for g in ("c1", "c2", "c3"))
+        target = self._target(match)
+        if not after and not first and not match["any"] and self.subject == [target]:
+            # "a dead cell with 3 ... is born and dies with 4": dead cells can not die
+            return None if match["stay"] else self.became
+        if not after and (not bare or match["any"]):
+            return None
+        if self.became == [target] and not match["stay"]:
+            return [] if bare else None
+        return self.became
+
+    def _target(self, match: re.Match) -> str | None:
+        """The state the clause names, if any."""
+        if word := match["to"] or match["stay"]:
+            return self.words[re.sub(r"^(?:an?|the) (?=\S)", "", word)]
+        if match["verb"]:
+            return self.words.get(
+                next(w for p, w in _VERBS.items() if re.fullmatch(p, match["verb"]))
+            )
+        return None
 
     def _read_clause(self, sentence: Sentence, start: int, end: int) -> list[Span] | None:
         whole = sentence.source(start, end)
@@ -281,6 +326,9 @@ class RuleReader:
             who = "it" if start else "all other cells"
             clause = clause.spliced(0, len(text), f"otherwise {who} becomes {last['else']}")
             text = clause.text
+        elif self.became and (next_one := self.then_short.fullmatch(text)):  # ", then empty"
+            clause = clause.spliced(0, len(text), f"then it becomes {next_one['state']}")
+            text = clause.text
         match = self.clause.fullmatch(text) or self.if_first.fullmatch(text)
         if match is None:
             return None
@@ -297,12 +345,20 @@ class RuleReader:
 
         # "and survives with 2 or 3", "and is born with 3" after a clause about other cells
         implied = not (match["with"] or match["states"] or match["any"] or match["rest"])
+        later = None
+        if implied or match["any"]:
+            later = self._then(match, text, first=start == 0, chance=chance is not None)
+        if later == []:
+            return [Span(*whole, "rule")]
+        all_states = set(self.names)
         birth = bool(match["verb"] and _BIRTH.fullmatch(match["verb"]))
         alive = self.words.get("alive")
         lives = bool(groups["keep"] and groups["keep"].startswith(("surviv", "live")))
-        if implied and birth and states == [alive]:
+        if later:
+            states = later
+        elif implied and birth and states == [alive]:
             states = list(self.names)
-        elif implied and lives and alive and set(states) == set(self.names):
+        elif implied and lives and alive and (self.became == [alive] or set(states) == all_states):
             states = [alive]
 
         conditions = []
@@ -329,7 +385,7 @@ class RuleReader:
         if len(conditions) == 1:
             when = conditions[0]
 
-        general = bool(match["any"]) or everything_else or (implied and birth)
+        general = not later and (bool(match["any"]) or everything_else or (implied and birth))
         born = False
         target: str | None = None
         words = self.world.quote(*whole)
@@ -365,6 +421,7 @@ class RuleReader:
         ]
         self.events += new
         self.subject, self.counted = states, counted
+        self.became = list(dict.fromkeys(e.to for e in new if e.to != e.state))
         if chance:
             self.drawn = new
         return spans
@@ -391,6 +448,7 @@ class RuleReader:
             for e in drawn
         ]
         self.events += new
+        self.became = list(dict.fromkeys([*self.became, *(e.to for e in new if e.to != e.state)]))
         self.drawn = new if chance else []
         spans = [Span(*whole, "rule")]
         return spans + ([Span(*chance.place, "chance")] if chance else [])
