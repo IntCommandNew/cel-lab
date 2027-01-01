@@ -343,26 +343,32 @@ opposite of what was said to stay, so "2 or 3 survive, otherwise it dies" become
 count, the first one counts and a warning names the count. "And" and "or" are not mixed in one
 condition, because that has two meanings. A rule sentence has at most 500 characters.
 
-**Decided readings:** a bare number is exact ("3 live neighbours" = exactly 3); "a cell is born"
-is about dead cells, whatever is said about living ones; a known automaton's
-name can be combined with changes ("Game of Life on a 100 by 100 grid" keeps the rules, changes the
-size). With a rule notation the user can name the states: "Cells are white or black. Rule 90" (the
-background, or else the first one, counts as 0 or dead), and the reading is reported. A majority is
-more than half of the neighbours; otherwise, as on a tie, a cell keeps its state. "The most common
-state" is only accepted with two states, because rules can not compare counts. "Rule 1: ..." (one
-digit and a colon) numbers a sentence; it is not elementary rule 1. A cyclic automaton without a
-threshold gets 2, reported as a default.
+**Decided readings:** a bare number is exact ("3 live neighbours" = exactly 3); "a cell is born" is
+about dead cells, whatever is said about living ones; a known automaton's name can be combined with
+changes ("Game of Life on a 100 by 100 grid" keeps the rules, changes the size). "Game of Life, but
+..." ("except that", "where" before a rule) is split into two sentences
+(`normalize._split_changes`), only after a known name and not when the first part is a rule. With a
+rule notation the user can name the states: "Cells are white or black. Rule 90" (the background, or
+else the first one, counts as 0 or dead), and the reading is reported. A majority is more than half
+of the neighbours; otherwise, as on a tie, a cell keeps its state. "The most common state" is only
+accepted with two states, because rules can not compare counts. "Rule 1: ..." (one digit and a
+colon) numbers a sentence; it is not elementary rule 1. A cyclic automaton without a threshold gets
+2, reported as a default. After a change, "then it", "and later" and a bare "and becomes c" speak of
+what the cells have become ("a becomes b and then c": b becomes c; decided on 1 January), "otherwise
+it" and "and becomes c if ..." of what they were. "5 by 5 neighbourhood" counts the cell itself:
+radius 2. A number of cells is the neighbourhood only when the sentence speaks of neighbours,
+looking or counting; a grid needs its width and height. The minus sign of a number is never skipped.
 
-**Rules added to a known automaton** (`nlp/combine.py`): the user's rules go first, so they win where
-both apply, and the known rules decide the rest. The known rules are cut down where the order is not
-enough: where cells are said to stay ("live cells stay alive"), where a chance is given for the same
-change (else the known rule would change the cells the draw did not pick), after "only if", and for
-states with an "otherwise". "Survives with 3 or 4" replaces the survival list of a Life-like
-automaton (two states, certain death), while "becomes alive with 6" adds to the births: decided on 31
-December. Known rules with nothing left are dropped. A sentence about every state (majority, cycle)
-replaces all known rules; so do rules given with a rule number, with a warning, because the number
-covers every case, and a sentence that only keeps cells is an error there. Messages say what was
-added, changed and left out.
+**Rules added to a known automaton** (`nlp/combine.py`): the user's rules go first, so they win
+where both apply, and the known rules decide the rest. The known rules are cut down where the order
+is not enough: where cells are said to stay ("live cells stay alive"), where a chance is given for
+the same change (else the known rule would change the cells the draw did not pick), after "only if",
+and for states with an "otherwise". "Survives with 3 or 4" replaces the survival list of a Life-like
+automaton (two states, certain death), but not for the counts that get a chance of dying, while
+"becomes alive with 6" adds to the births: decided on 31 December. Known rules with nothing left are
+dropped. A sentence about every state (majority, cycle) replaces all known rules; so do rules given
+with a rule number, with a warning, because the number covers every case, and a sentence that only
+keeps cells is an error there. Messages say what was added, changed and left out.
 
 **Counts and names:** a number alone takes the neighbours of the count before it in the sentence ("is
 born with 3 live neighbours and survives with 2 or 3"); the first one must say what it counts. A name

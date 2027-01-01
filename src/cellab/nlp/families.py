@@ -158,7 +158,7 @@ def _read_life(match: re.Match) -> Facts | str:
 
 
 def _read_elementary(match: re.Match) -> Facts | str:
-    code = int(next(v for v in match.groups() if v))
+    code = read_number(next(v for v in match.groups() if v))
     if code > 255:
         return "Elementary rules go from 0 to 255"
     return {"known": member("elementary", code), "shorthand": True}
@@ -188,6 +188,23 @@ _ON_A_GRID = (
     r"(?:,? (?:on|with|in)|,) (?=.*[\d|])(?!.*\b(?:becomes|grow|dies?|if|when|neighbours?)\b)"
 )
 _CYCLIC = rf"\bcyclic {_AUTOMATON}"
+
+# Names of known automata -> preset id; shorthands for families of them are below.
+KNOWN = {
+    r"(?:conway's )?game of life": "game-of-life",
+    r"brian's brain": "brians-brain",
+    r"crystal growth": "crystal-growth",
+    # The versions with chances first: their names contain the names of the others.
+    r"forest fire (?:model )?(?:with|\()\s?(?:regrowth and lightning|lightning and regrowth"
+    r"|regrowth, lightning|lightning|regrowth|chances)\b": "forest-fire-lightning",
+    r"(?:stochastic|probabilistic) forest fire(?: model)?\b": "forest-fire-lightning",
+    r"sir (?:epidemic|model) (?:with |\()(?:chances|probabilities)\b": "sir-epidemic-chances",
+    r"(?:stochastic|probabilistic) sir (?:epidemic|model)\b": "sir-epidemic-chances",
+    r"forest fire": "forest-fire",
+    r"sir (?:epidemic|model)": "sir-epidemic",
+    r"voter model": "voter",
+    r"wire[- ]?world\b": "wireworld",
+}
 
 # In order: the first one that matches a place in the text is used there.
 SHORTHANDS: tuple[tuple[str, Callable[[re.Match], Facts | str]], ...] = (
@@ -220,3 +237,9 @@ SHORTHANDS: tuple[tuple[str, Callable[[re.Match], Facts | str]], ...] = (
     ),
     (_CYCLIC, lambda m: {"cyclic": True}),  # as many states as are declared
 )
+
+
+def names_known(text: str) -> bool:
+    """Whether a normalised text has the name or shorthand of a known automaton in it."""
+    patterns = [rf"\b{pattern}" for pattern in KNOWN] + [pattern for pattern, _ in SHORTHANDS]
+    return any(re.search(pattern, text) for pattern in patterns)

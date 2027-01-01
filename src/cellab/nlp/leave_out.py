@@ -37,7 +37,9 @@ _INTRODUCES = re.compile(
     r"|(?:this|here|it) is (?:about )?(?:an?|the|my|our) [^,:]+"
 )
 _MARKER = re.compile(r"[ \t]*(?:[-*\u2022]|\d+[.)]|[Rr]ule [1-9] ?[:)])?[ \t]*")
-_JOINED = re.compile(r"[ \t]*,?(?:[ \t]+(?:and|then|that|which))*[ \t]*$", re.IGNORECASE)
+_JOINED = re.compile(
+    r"[ \t]*,?(?:[ \t]+(?:and|then|that|which|but|except|where|also))*[ \t]*$", re.IGNORECASE
+)
 
 
 def _is_introduction(sentence: Sentence, names: list[str]) -> bool:

@@ -25,8 +25,11 @@ _WORDS = (
 )
 
 # A whole number, in digits or words, as a piece of a larger pattern (no groups inside).
-NUMBER = rf"(?:(?<![\d.])\d+(?!\.?\d)|\b{_WORDS}\b)"
+# The sign of a negative number is not skipped: "-20" is no 20, but "2-3" has two numbers.
+POSITIVE = r"(?<![\d.])(?<!\s-)(?<!^-)"
+NUMBER = rf"(?:{POSITIVE}\d+(?!\.?\d)|\b{_WORDS}\b)"
 _NUMBER = re.compile(NUMBER)
+MAX_DIGITS = 18  # a longer number is too large for everything, and slow or refused by Python
 
 
 def read_number(text: str) -> int:
@@ -34,7 +37,7 @@ def read_number(text: str) -> int:
     if not _NUMBER.fullmatch(text):
         raise ValueError(f"'{text}' is not a whole number.")
     if text.isdecimal():
-        return int(text)
+        return int(text) if len(text) <= MAX_DIGITS else 10**MAX_DIGITS
     total = 0
     for word in re.split(r"[- ]", text):
         if word in ("hundred", "thousand"):

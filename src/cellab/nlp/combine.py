@@ -192,10 +192,18 @@ def combine(
         if stays and state not in told.complete and all(s.when != "always" for s in stays):
             found = _survival(state, stays, of_state, definition, told.size)
             if found is not None:
+                # the cells a chance was given for: the draw decides alone
+                drawn = [
+                    (s.when, True)
+                    for s in told.said
+                    if s.state == state != s.to and s.chance is not None and s.when != "always"
+                ]
+                left = [(rule["to"], _without(rule["when"], drawn, told.size)) for rule in found]
+                found = [_rule(state, to, when) for to, when in left if when is not None]
                 survival[state] = found
                 before = " ".join(map(_in_words, of_state))
                 after = " ".join(map(_in_words, found)) or f"{state} cells never change."
-                if after != before:
+                if after != before and (found or not drawn):
                     notices.append(f'"{stays[0].words}" is the whole list: {after}')
                 result += [(rule, stays[0].words) for rule in found]
     for rule in single:

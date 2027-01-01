@@ -18,7 +18,7 @@ from cellab.model import Automaton
 from cellab.model.looks import pattern_symbols
 from cellab.model.patterns import CELL, SHAPES, Piece, centred
 from cellab.nlp.result import PROBLEM, Span
-from cellab.nlp.words import NUMBER, read_number
+from cellab.nlp.words import NUMBER, POSITIVE, read_number
 
 N = NUMBER
 _WORLD = r"(?:world|grid|board|row|simulation|automaton|map)"
@@ -50,7 +50,7 @@ _SHARE_WORDS = {
     "a tenth": 1 / 10,
     "one tenth": 1 / 10,
 }
-DECIMAL = r"(?<![\d.])\d*\.?\d+"
+DECIMAL = rf"{POSITIVE}\d*\.?\d+"
 PERCENT = rf"(?:(?:{DECIMAL}|{N}) ?(?:%|percent\b|per cent\b))"
 SHARE = rf"(?:{PERCENT}|\b(?:{'|'.join(_SHARE_WORDS)})\b|{N} (?:in|out of) (?:every )?{N})"
 _ODDS = r"(?:probability|chance|density|share)"

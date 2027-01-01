@@ -48,6 +48,7 @@ _VOCABULARY = frozenset(
 
 # What a model of cells that only count neighbours can not do: words -> why.
 _OUT_OF_SCOPE = (
+    (r"(?<![\w.])-\d+", "A number can not be negative"),
     (
         r"infinite|infinitely|unbounded|endless",
         'The grid needs a size, for example "The grid is 100 by 100". Edges that wrap around come '

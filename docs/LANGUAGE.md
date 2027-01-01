@@ -103,10 +103,12 @@ To name the automaton, write `Call it Night Sky.` Settings can follow after a co
 | `I want a 60 by 45 board.` | 60 x 45, edges wrap around |
 | `A row of 81 cells.` | 81 x 1, edges wrap around |
 | `The world is a torus.` | 40 x 30, edges wrap around |
+| `A 20 by 30 grid whose edges do not wrap.` | 20 x 30, cells outside the grid count as dead |
 | `The edges do not wrap.` | 40 x 30, cells outside the grid count as dead |
 | `Cells outside the grid are alive.` | 40 x 30, cells outside the grid count as alive |
 
-Width and height go from 1 to 1000.
+Width and height go from 1 to 1000. A number of cells ("the grid has 100 cells") is not enough: say
+both.
 
 <!-- examples: neighbours; Cells are dead or alive. -->
 
@@ -114,6 +116,7 @@ Width and height go from 1 to 1000.
 | --- | --- |
 | `Neighbours are the 8 surrounding cells.` | the 8 surrounding cells |
 | `Use the Moore neighbourhood with radius 2.` | the 24 surrounding cells within distance 2 |
+| `Each cell looks at a 5 by 5 neighbourhood.` | the 24 surrounding cells within distance 2 |
 | `Only the 4 orthogonal neighbours count.` | the 4 cells above, below, left and right |
 | `Use the von Neumann neighbourhood.` | the 4 cells above, below, left and right |
 | `Each cell looks at its left and right neighbours.` | the left and right cell |
@@ -148,11 +151,16 @@ Some verbs name the new type themselves: *dies* (dead), *is born* and *comes to 
 | `Trees next to fire become fire.` | A tree cell becomes fire if it has at least 1 fire neighbour. |
 | `A tree without tree neighbours becomes empty.` | A tree cell becomes empty if it has exactly 0 tree neighbours. |
 | `Trees grow on empty cells with probability 0.01.` | An empty cell becomes tree with probability 0.01. |
+| `A tree next to fire becomes fire and then becomes empty.` | A tree cell becomes fire if it has at least 1 fire neighbour. A fire cell always becomes empty. |
+| `A tree next to fire becomes fire, otherwise it becomes empty.` | A tree cell becomes fire if it has at least 1 fire neighbour. A tree cell always becomes empty. |
 | `Tree or fire cells become empty if they have more than 5 fire neighbours.` | A tree or fire cell becomes empty if it has more than 5 fire neighbours. |
 
 - **Survival alone kills nothing.** "A live cell survives with 2 or 3 live neighbours" only says who
   stays. Add "otherwise it dies" to say what happens to the others. (Added to a known automaton it
   is different: see [Known automata](#known-automata-and-shorthands).)
+- **"And then it ..."** is about what the cell has become: in "a tree becomes fire and then becomes
+  empty" the fire becomes empty, one generation later. "Later", "after that" and a bare "and becomes
+  empty" mean the same; "otherwise it ..." is still about the tree.
 - **A number alone** ("... and survives with 2 or 3") counts the same neighbours as the number before
   it in the sentence.
 - **Reasons are skipped**: "dies, as if by underpopulation" is the same as "dies".
@@ -281,7 +289,11 @@ Game of Life on a 100 by 100 grid. The edges do not wrap.
 | `A dead cell with 6 live neighbours becomes alive.` | A dead cell becomes alive if it has exactly 6 alive neighbours. An alive cell becomes dead if it has fewer than 2 or more than 3 alive neighbours. A dead cell becomes alive if it has exactly 3 alive neighbours. |
 | `A live cell survives with 3 or 4 live neighbours.` | An alive cell becomes dead if it has fewer than 3 or more than 4 alive neighbours. A dead cell becomes alive if it has exactly 3 alive neighbours. |
 | `Live cells stay alive.` | A dead cell becomes alive if it has exactly 3 alive neighbours. |
+| `A live cell with more than 3 live neighbours dies with probability 0.25.` | An alive cell becomes dead if it has more than 3 alive neighbours, with probability 0.25. An alive cell becomes dead if it has at most 1 alive neighbour. A dead cell becomes alive if it has exactly 3 alive neighbours. |
 | `A dead cell becomes alive only if it has 6 live neighbours.` | A dead cell becomes alive if it has exactly 6 alive neighbours. An alive cell becomes dead if it has fewer than 2 or more than 3 alive neighbours. |
+
+One sentence works too: "Game of Life, but a dead cell with 6 live neighbours is born", with "but",
+"except that" or "where". Settings can follow as well: "Game of Life, but the grid is 50 by 50".
 
 - "Survives with" is the whole list: the numbers you leave out no longer keep a cell alive. "Becomes
   alive with" adds to the numbers there are; write "only if" to replace them.
@@ -372,6 +384,9 @@ some have to be said differently:
 | `A dead cell becomes alive if it has 3 alive neighbours and 1 dead neighbour or 5 alive neighbours.` | "And" with "or" has two meanings. Write two sentences: `A dead cell becomes alive if it has 3 alive neighbours and 1 dead neighbour.` `A dead cell becomes alive if it has 5 alive neighbours.` |
 | `A dead cell sometimes becomes alive.` | Say how likely it is: `A dead cell becomes alive with probability 0.1.` |
 | `Neighbours are the adjacent cells.` | Say which ones: `Neighbours are the 8 surrounding cells.` or `Only the 4 orthogonal neighbours count.` |
+| `The grid has 100 cells.` | Say how wide and how high: `The grid is 10 by 10.` |
+| `The grid is -20 by 30.` | Numbers can not be negative. |
+| `Each cell looks at a 4 by 4 neighbourhood.` | The cell is in the centre, so the sides are odd: `Each cell looks at a 3 by 3 neighbourhood.` |
 | `The grid is infinite.` | A grid has a size: `The grid is 100 by 100.` |
 | `Run it for 100 generations.` | That is not part of the automaton: choose it next to the Run button. |
 | `Start with 10 alive cells.` | Only shares work, not exact numbers: `Start with 1% alive cells at random.` |
