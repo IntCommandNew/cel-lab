@@ -204,9 +204,10 @@ class _Checker:
             return
         unknown = sorted({c for row in rows for c in row} - set(self.symbols))
         if self.symbols and unknown:
+            symbol = "the unknown symbol" if len(unknown) == 1 else "unknown symbols"
             self.error(
                 path,
-                f"The initial world uses unknown symbols {', '.join(unknown)}. "
+                f"The initial world uses {symbol} {', '.join(unknown)}. "
                 f"Use: {', '.join(self.symbols)}.",
             )
         if isinstance(grid, dict) and _is_int(grid.get("width")) and _is_int(grid.get("height")):

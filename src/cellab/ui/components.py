@@ -19,6 +19,9 @@ CSS = """
 /* segmented controls and chips wrap instead of scrolling sideways, which hid options on a
    phone (the Build form's Neighbours, the Analysis questions, the shelf's automata) */
 [data-testid="stButtonGroup"] > div:last-child { flex-wrap: wrap; overflow: visible; }
+/* the chosen one in a deeper blue: the accent is under 4.5:1 on its tint while hovered */
+[data-testid="stButtonGroup"] button:is([aria-checked="true"], [aria-pressed="true"],
+  [data-selected="true"]) { color: #18487F !important; }
 .cl-step { display: flex; align-items: baseline; gap: 0.6rem; margin: 1.25rem 0 0.25rem;
   padding-top: 1.25rem; border-top: 1px solid #D5DAE3;
   font-size: 1.35rem; font-weight: 700; line-height: 1.2; }
@@ -45,7 +48,8 @@ CSS = """
 .cl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
   white-space: nowrap; }
 /* the Lab's main heading is only for screen readers: it takes no room in the layout */
-[data-testid="stElementContainer"]:has(> [data-testid="stHtml"] > h1.cl-sr) { position: absolute; }
+[data-testid="stElementContainer"]:has(> [data-testid="stHtml"] > h1.cl-sr) { position: absolute;
+  width: 1px; }  /* at full width it reached past the page and made it scroll sideways */
 /* captions in muted ink: Streamlit's 60% ink is under 4.5:1 on the page */
 [data-testid="stCaptionContainer"] { color: #5C6178 !important; opacity: 1 !important; }
 /* The header as the front edge of the bench: a hairline and a lip of shade under it. The page
@@ -166,7 +170,7 @@ textarea[aria-label="Describe the automaton in English"] { padding: 0 0.75rem; f
   padding: 0; list-style: none; }
 .cl-slip-marked li { margin: 0; padding: 0; font-size: 0.875rem; }
 .cl-slip-marked li:last-child { color: #5C6178; }
-:is(.cl-slip-marked, .cl-slip-reading) h4 { margin: 0 0 0.6rem; padding: 0;
+:is(.cl-slip-marked, .cl-slip-reading) h3 { margin: 0 0 0.6rem; padding: 0;
   font-size: 1.05rem; font-weight: 700; }
 .cl-slip-reading dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1rem;
   margin: 0; padding: 0; }
@@ -177,7 +181,7 @@ textarea[aria-label="Describe the automaton in English"] { padding: 0 0.75rem; f
 .cl-slip-reading .cl-slip-states { display: flex; flex-wrap: wrap; gap: 0.1rem 1rem; padding: 0;
   list-style: none; }
 .cl-slip-filled { margin-top: 0.9rem; padding-top: 0.8rem; border-top: 1px solid #C9D3E2; }
-.cl-slip-filled h4 { margin-bottom: 0.3rem; }
+.cl-slip-filled h3 { margin-bottom: 0.3rem; }
 /* Saved runs: the automaton chips are typed paper labels, like those on a lab shelf; the
    button that deletes a run from the disk is the error colour, not the accent. */
 .st-key-shelf_kinds button { border-radius: 2px; background: #FFFEFB; border-color: #CFC9B8;
@@ -252,10 +256,17 @@ textarea[aria-label="Describe the automaton in English"] { padding: 0 0.75rem; f
   background: linear-gradient(120deg, #DCE6EE, #F2F6F9 45%, #E3EBF1); }
 [data-testid="stTab"][data-key="3"] { --tab-icon: "receipt_long";
   background: repeating-linear-gradient(#E3EEE2 0 0.45rem, #FFFEFB 0.45rem 0.9rem); }
-@media (max-width: 640px) {  /* four tabs fit a phone without their icons */
+/* four tabs fit a narrow column (a phone, a tablet, the result side while building) without
+   their icons: none is hidden behind a scroll arrow */
+[data-testid="stTabs"] { container: tabs / inline-size; }
+@container tabs (max-width: 26.5rem) {
   [data-testid="stTabs"] [role="tablist"] { gap: 0.2rem; }
   [data-testid="stTab"] { padding-left: 0.55rem; padding-right: 0.55rem; }
   [data-testid="stTab"]::before { display: none; }
+}
+@container tabs (max-width: 18rem) {
+  [data-testid="stTabs"] [role="tablist"] { gap: 0.1rem; }
+  [data-testid="stTab"] { padding-left: 0.3rem; padding-right: 0.3rem; }
 }
 /* Definition tab: the specimen. A glass slide (75 x 25 mm, so 3:1) with the name written on
    its frosted end and the culture under a cover slip, then the catalogue card filed with it:
@@ -370,9 +381,10 @@ img.cl-grid { display: block; margin: 0.4rem auto; width: auto; height: auto; ma
   outline: 2px solid #1F5FA6; outline-offset: 2px; }
 /* a saved run's label: the automaton's name, then its generations and date in smaller type */
 .st-key-open_choice label[data-testid=stRadioOption] p { font-size: 0.8rem; line-height: 1.35; }
-.st-key-open_choice label[data-testid=stRadioOption] p::first-line { font-size: 1rem; }
+.st-key-open_choice label[data-testid=stRadioOption] p strong { font-size: 1rem;
+  font-weight: 400; }
 .st-key-open_choice label[data-selected] p { font-weight: 400; }
-.st-key-open_choice label[data-selected] p::first-line { font-weight: 700; }
+.st-key-open_choice label[data-selected] p strong { font-weight: 700; }
 .st-key-open_choice [role=radiogroup] { align-items: start; }
 .st-key-open_choice label[data-testid=stRadioOption] p { overflow-wrap: anywhere; }
 .st-key-shelf_kinds button { max-width: 100%; height: auto; }
@@ -482,6 +494,7 @@ img.cl-grid { display: block; margin: 0.4rem auto; width: auto; height: auto; ma
   box-shadow: 0 0 0 2px #17162B, 0 0 0.7rem rgba(255, 236, 190, 0.55); }
 .st-key-run_view [role="group"] > div > div:nth-child(2):has(input:focus-visible) {
   outline: 2px solid #9CC3F0; outline-offset: 4px; }
+.st-key-run_bar:focus { outline: none; }  /* focused by code only, to read on from there */
 .st-key-scope_controls [data-testid="stProgressBarTrack"] { height: 0.25rem;
   background: rgba(238, 235, 248, 0.42); }
 .st-key-scope_controls [data-testid="stProgressBarTrack"] > div { background: #F1EBDA; }
@@ -526,7 +539,8 @@ textarea[aria-label="World as text"] { padding: 0.6rem; background-color: #FDFCF
     linear-gradient(90deg, #E4EBF4 1px, transparent 1px);
   background-size: 1.2rem 1.2rem; background-origin: content-box;
   background-position: calc((1ch - 1.2rem) / 2) 0;
-  background-attachment: local; }
+  background-attachment: local;
+  white-space: pre; overflow-x: auto; }  /* a row of the world is one line, however long */
 /* The run toolbar as the incubator's control panel: an enamel plate with four screws, a status
    line (lamp + sentence) with Options, then the generation counter (a dark window with lamp
    digits, like the eyepiece), the lit Run key and the plain keys. */
@@ -559,6 +573,9 @@ textarea[aria-label="World as text"] { padding: 0.6rem; background-color: #FDFCF
   background: radial-gradient(circle at 35% 30%, #F2FBF4, #7CC596 60%, #4F9D69); }
 .cl-lamp-changed { border: 2px solid #A87410; background: #FBF3E0; }
 .st-key-run_bar_keys { flex-wrap: wrap; row-gap: 0.6rem; }
+/* narrower than usual: all four keys stay on one row at 1440 px, up to 10,000 generations */
+.st-key-run_bar_keys :is(.stButton, .stPopover) button { padding-left: 0.5rem;
+  padding-right: 0.5rem; }
 .st-key-run_bar [data-testid="stNumberInputContainer"] { background: #17162B;
   border-color: #17162B; box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.7); }
 .st-key-run_bar [data-testid="stNumberInputContainer"]:focus-within {
@@ -718,7 +735,7 @@ textarea[aria-label="World as text"] { padding: 0.6rem; background-color: #FDFCF
   box-shadow: 0 0 0 1px rgba(190, 178, 130, 0.25); }
 .cl-taped img.cl-grid { display: block; max-height: 13rem; min-height: 0; margin: 0;
   border: none; }
-@media (max-width: 640px) {
+@media (max-width: 900px) {  /* a phone, or the narrow column of a tablet */
   .st-key-notebook { padding-left: 3.9rem; border-left-width: 0.8rem; }
   .st-key-notebook::before { left: -0.47rem; }
   .st-key-notebook::after { left: 1.25rem; }

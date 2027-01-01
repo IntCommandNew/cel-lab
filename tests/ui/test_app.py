@@ -792,7 +792,7 @@ def test_saved_runs_are_a_shelf_of_dishes(app, tmp_path, monkeypatch):
     open_saved_runs(app)
     shelf = app.radio(key="open_choice")
     names = [o.split("  \n")[:2] for o in shelf.options]
-    assert names == [["Rule 30", "5 generations"], ["Game of Life", "5 generations"]]
+    assert names == [["**Rule 30**", "5 generations"], ["**Game of Life**", "5 generations"]]
     life, rule = sorted(str(f) for f in tmp_path.iterdir())
     assert shelf.value == rule, "the newest run is picked"
     dishes = next(
@@ -816,11 +816,11 @@ def test_shelf_can_be_searched_and_filtered(app, tmp_path, monkeypatch):
     open_saved_runs(app)
     app.text_input(key="shelf_query").input("life").run()
     shelf = app.radio(key="open_choice")
-    assert [o.split("  \n")[0] for o in shelf.options] == ["Game of Life"]
+    assert [o.split("  \n")[0] for o in shelf.options] == ["**Game of Life**"]
     assert shelf.value.endswith("game-of-life"), "the pick follows the filter"
     app.text_input(key="shelf_query").input("").run()
     app.get("button_group")[0].set_value(["Rule 30"]).run()  # the automaton chips
-    assert [o.split("  \n")[0] for o in app.radio(key="open_choice").options] == ["Rule 30"]
+    assert [o.split("  \n")[0] for o in app.radio(key="open_choice").options] == ["**Rule 30**"]
     app.text_input(key="shelf_query").input("life").run()
     assert "No saved run matches" in texts(app)
     assert not app.exception
@@ -875,24 +875,18 @@ def test_a_discarded_run_is_not_saved_any_more(app, tmp_path, monkeypatch):
     assert panel_status(app) == "Grown to generation 50, not saved"
 
 
-def test_continue_shows_the_new_end_even_when_interrupted(app, monkeypatch):
-    from streamlit.runtime.scriptrunner import StopException
-
-    from cellab.engine import Run
-
+def test_a_run_whose_script_was_ended_by_a_click_is_shown_by_the_next_one(app):
     run_button(app).click().run()
     app.session_state["view_gen"] = 7
-    advance = Run.advance
-
-    def interrupted(run, n):
-        advance(run, n)
-        raise StopException  # as when another click ends the script run
-
-    monkeypatch.setattr(Run, "advance", interrupted)
-    button(app, "Continue").click().run()
-    monkeypatch.undo()
+    run = app.session_state["run"]
+    run.advance(50)  # as left by Continue when another tab was clicked meanwhile
+    app.session_state["growth"].done = (run, app.session_state["run_context"])
     app.run()
     assert headline(app).endswith("generation 100 of 100.")
+    assert panel_status(app) == "Grown to generation 100, not saved"
+    app.session_state["view_gen"] = 7
+    app.run()
+    assert headline(app).endswith("generation 7 of 100."), "once only"
 
 
 def test_one_dimensional_automata_start_from_a_centre_cell(app):
@@ -923,7 +917,7 @@ def test_json_suggested_world_is_used_and_updates_when_edited(app):
 def test_text_world_errors_disable_running(app):
     group(app, "w_kind").set_value("text").run()
     app.text_area(key="w_text").input("#x#").run()
-    assert "unknown symbols x" in app.error[0].value
+    assert "unknown symbol x" in app.error[0].value
     assert run_button(app).disabled
 
 
@@ -989,7 +983,7 @@ def test_blank_text_world_is_a_hint_not_an_error(app):
     assert "Type the world here" in texts(app)
     assert run_button(app).disabled
     app.text_area(key="w_text").input("T#").run()
-    assert r"unknown symbols \#" in app.error[0].value, "real mistakes still get the error tag"
+    assert r"unknown symbol \#" in app.error[0].value, "real mistakes still get the error tag"
 
 
 def test_arrow_buttons_step_through_generations(app):
@@ -1077,7 +1071,7 @@ def test_skip_while_playing_goes_to_the_end(app):
 def test_too_many_generations_are_explained_and_block_running(app):
     """Regression: a value over the limit used to stay in the field while 50 was used."""
     app.number_input(key="r_generations").set_value(20000).run()
-    assert "at most 10,000 generations" in app.error[0].value
+    assert "Enter 10,000 generations or fewer" in app.error[0].value
     assert run_button(app).disabled
     app.number_input(key="r_generations").set_value(0).run()
     assert "1 generation or more" in app.error[0].value and run_button(app).disabled
@@ -1309,7 +1303,7 @@ def test_shelf_labels_are_unique():
 
     same = [RunInfo(Path(f"r{i}"), "Game of Life", 50, 51, f"2026-12-06T17:00:0{i}") for i in "123"]
     labels = list(shelf_labels(same).values())
-    assert labels[0] == "Game of Life  \n50 generations  \n6 Dec 2026, 17:00"
+    assert labels[0] == "**Game of Life**  \n50 generations  \n6 Dec 2026, 17:00"
     assert labels[1:] == [labels[0] + " (2)", labels[0] + " (3)"]
 
 
@@ -1648,7 +1642,7 @@ def test_names_are_shown_as_typed_on_the_shelf(app, tmp_path, monkeypatch):
     saved_run(tmp_path, monkeypatch, "game-of-life", "a *b* _c_ " + "long" * 20)
     open_saved_runs(app)
     label = app.radio(key="open_choice").options[0].split("  \n")[0]
-    assert label.startswith(r"a \*b\* \_c\_ long") and label.endswith("...")
+    assert label.startswith(r"**a \*b\* \_c\_ long") and label.endswith("...**")
     button(app, "Open run").click().run()
     assert r"a \*b\* \_c\_" in app.success[0].value
 

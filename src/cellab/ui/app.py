@@ -14,6 +14,7 @@ from pathlib import Path
 import streamlit as st
 
 from cellab.ui.components import inject_css
+from cellab.ui.run_panel import settle_growth
 
 HERE = Path(__file__).parent
 
@@ -31,4 +32,5 @@ page = st.navigation(
 )
 st.session_state.setdefault("page", None)
 st.session_state.previous_page, st.session_state.page = st.session_state.page, page.url_path
+settle_growth()
 page.run()

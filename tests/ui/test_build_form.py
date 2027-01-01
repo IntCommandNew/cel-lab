@@ -130,7 +130,7 @@ def test_a_typed_world_whose_cell_type_is_gone_says_so(lab, tables):
     tables["deleted"] = [1]
     lab.run()
     assert typed(lab) == "a a\nd a", "nothing typed is lost"
-    assert "unknown symbols a" in lab.error[0].value
+    assert "unknown symbol a" in lab.error[0].value
 
 
 def test_another_automaton_starts_with_its_own_world(lab):

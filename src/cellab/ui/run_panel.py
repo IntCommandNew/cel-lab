@@ -7,12 +7,15 @@ import math
 import os
 import re
 import secrets
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, field
+from threading import Lock
 
 import numpy as np
 import streamlit as st
 
 from cellab.engine import (
+    Run,
     RunSettings,
     SimulationError,
     WorldError,
@@ -510,8 +513,8 @@ def run_toolbar(
             _status_lamp(*run_status(automaton, setting))
     if too_many:
         st.error(
-            f"The GUI computes at most {MAX_GUI_GENERATIONS:,} generations at a time. Use a "
-            "smaller number; Continue extends a run as often as you like."
+            f"Enter {MAX_GUI_GENERATIONS:,} generations or fewer. For a longer run, press "
+            "Continue after it, as often as you like."
         )
     if too_few:
         st.error("Enter 1 generation or more. The World tab shows the world before the first one.")
@@ -522,6 +525,62 @@ def run_toolbar(
             st.success(ss.run_notice)
         else:
             ss.run_notice = None
+    if ss.pop("focus_run", False):
+        _focus_run_bar()
+
+
+def _focus_run_bar() -> None:
+    """After *Open run* the browser is at the top of a new page with nothing focused: a keyboard
+    or screen reader user goes on at the run that was opened."""
+    st.html(
+        """<script>
+        const bar = document.querySelector(".st-key-run_bar");
+        if (bar) { bar.tabIndex = -1; bar.focus({ preventScroll: true }); }
+        </script>""",
+        unsafe_allow_javascript=True,
+    )
+
+
+@dataclass
+class Growth:
+    """A run being computed. A click elsewhere meanwhile starts the script again in another
+    thread, and the one that computes ends without reaching the session state; so it leaves its
+    run here, where the new one waits for it instead of showing half of it."""
+
+    lock: Lock = field(default_factory=Lock)
+    done: tuple | None = None  # (the run, its run_context)
+
+
+def _growth() -> Growth:
+    return st.session_state.setdefault("growth", Growth())
+
+
+def _grow(message: str, work: Callable[[], Run], context: tuple) -> None:
+    """Run or Continue: compute, then show the last generation in the World tab."""
+    growth = _growth()
+    try:
+        with st.spinner(message), growth.lock:
+            growth.done = (work(), context)
+        settle_growth()
+        show_world_tab()
+    except SimulationError as exc:
+        st.session_state.run_error = str(exc)
+
+
+def settle_growth() -> None:
+    """Put the run that was computed on the stage, after waiting for it if need be. Called at
+    the start of every page too, for a run whose own script was ended by a click."""
+    ss = st.session_state
+    growth = _growth()
+    with growth.lock:
+        if growth.done is None:
+            return
+        ss.run, ss.run_context = growth.done
+        ss.draw_edit = False
+        stop_playback()
+        ss.view_gen = None  # the last generation
+        ss.run_notice = None
+        growth.done = None
 
 
 def _run_buttons(
@@ -538,17 +597,11 @@ def _run_buttons(
     ss = st.session_state
     label = generations_label(generations)
     if st.button(f"Run {label}", type="primary", disabled=world is None or blocked):
-        try:
-            with st.spinner(f"Growing {label}..."):
-                ss.run = simulate(automaton, world, generations, settings, setting)
-            ss.run_context = (automaton, setting)
-            ss.draw_edit = False
-            stop_playback()
-            show_world_tab()
-            ss.view_gen = None  # show the last generation
-            ss.run_notice = None
-        except SimulationError as exc:
-            ss.run_error = str(exc)
+        _grow(
+            f"Growing {label}...",
+            lambda: simulate(automaton, world, generations, settings, setting),
+            (automaton, setting),
+        )
     if not showing_run(automaton, setting):
         return
     run = ss.run  # may have been replaced by the Run button just above
@@ -558,14 +611,12 @@ def _run_buttons(
             disabled=blocked,
             help=f"Run {label} more, starting from the last one.",
         ):
-            try:
-                # first: a click elsewhere while it grows ends this script run right after it
-                ss.view_gen = None
-                with st.spinner(f"Growing {generations_label(generations)} more..."):
-                    run.advance(generations)
-                show_world_tab()
-            except SimulationError as exc:
-                ss.run_error = str(exc)
+
+            def longer():
+                run.advance(generations)
+                return run
+
+            _grow(f"Growing {label} more...", longer, ss.run_context)
         if st.button("Save run"):
             try:
                 save_run(run, run.meta.get("folder"), root=runs_root())
@@ -920,6 +971,7 @@ def _open_run(folder: str) -> bool:
         ss.run_notice = None
         st.error(plain(str(exc)))
         return False
+    ss.focus_run = True
     ss.adopt_run = True  # shown with the Lab's current settings until they are changed
     _mark_saved(ss.run)
     stop_playback()
@@ -958,13 +1010,14 @@ def _saved_time(folder) -> float:
 
 
 def shelf_labels(runs, unreadable=()) -> dict[str, str]:
-    """Each saved run's name on the shelf: automaton, generations and date on separate lines, and
+    """Each saved run's name on the shelf: automaton (bold, for the CSS), generations and date on
+    separate lines, and
     a word on the runs whose folder is in `unreadable`.
     The browser tells options apart by their text, so a repeated label gets a number."""
     labels: dict[str, str] = {}
     for r in runs:
         label = (
-            f"{plain(short_name(r.automaton))}  \n{generations_label(r.last_generation)}  \n"
+            f"**{plain(short_name(r.automaton))}**  \n{generations_label(r.last_generation)}  \n"
             f"{friendly_date(r.created)}"
         )
         if str(r.folder) in unreadable:

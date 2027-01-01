@@ -445,7 +445,7 @@ def _phrases(words: dict[str, str], one_row: bool = False) -> list[_Phrase]:
     add(
         "neighbours",
         r"\b(?:adjacent|neighbouring|nearby|touching) (?:cells?|ones?)\b",
-        lambda m: 'is that "the 8 surrounding cells" or "the 4 orthogonal cells"? Write one',
+        lambda m: 'write either "the 8 surrounding cells" or "the 4 orthogonal cells"',
     )
     add(
         "neighbours",

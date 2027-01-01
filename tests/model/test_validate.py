@@ -252,7 +252,7 @@ def test_initial_world_kinds_are_valid_and_round_trip(base_definition, world):
         ({"kind": "random", "seed": -1}, "initial_world.seed", "0 or more"),
         ({"kind": "centre", "state": "ghost"}, "initial_world.state", "not declared"),
         ({"kind": "text", "text": "  "}, "initial_world.text", "rows of state symbols"),
-        ({"kind": "text", "text": "#x#"}, "initial_world.text", "unknown symbols x"),
+        ({"kind": "text", "text": "#x#"}, "initial_world.text", "unknown symbol x"),
         ({"kind": "text", "text": "##\n#"}, "initial_world.text", "same number of cells"),
         ({"kind": "text", "text": "#" * 11}, "initial_world.text", "grid is only 10 x 8"),
     ],

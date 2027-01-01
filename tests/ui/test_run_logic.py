@@ -77,7 +77,7 @@ def test_build_world_kinds():
 
 
 def test_build_world_errors_are_readable():
-    with pytest.raises(WorldError, match="unknown symbols x"):
+    with pytest.raises(WorldError, match="unknown symbol x"):
         build_world(preset("game-of-life"), {"kind": "text", "text": "#x#"})
     with pytest.raises(WorldError, match="more than 1"):
         build_world(

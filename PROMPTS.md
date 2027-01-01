@@ -4131,4 +4131,6 @@ k all good now. update your local handoff before continuing
 alright now we can continue, if you can remember what we we're doing
 ````
 
-- **Result:** *pending - the assistant fills this in at the end of the turn*
+- **Result:** Built the recheck fixes on `fix/recheck-findings`: saved runs, Build form and JSON,
+  drawing on thin worlds, analysis pictures and messages, layout on narrow screens. A typed world
+  is kept while its automaton is edited in the form. New tests; both design documents updated.

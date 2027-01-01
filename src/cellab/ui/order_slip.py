@@ -161,9 +161,9 @@ def _reading_html(automaton: Automaton, result: ParseResult) -> str:
     rules = "".join(f"<li>{html.escape(describe_rule(r))}</li>" for r in automaton.rules)
     rules = f"<ol>{rules}</ol>" if rules else "None"
     filled = "".join(f"<li>{html.escape(i.message)}</li>" for i in result.notices)
-    filled = f'<div class="cl-slip-filled"><h4>Filled in for you</h4><ul>{filled}</ul></div>'
+    filled = f'<div class="cl-slip-filled"><h3>Filled in for you</h3><ul>{filled}</ul></div>'
     return (
-        '<div class="cl-slip-reading"><h4>How it was read</h4>'
+        '<div class="cl-slip-reading"><h3>How it was read</h3>'
         f'<dl><dt>Cell types</dt><dd><ul class="cl-slip-states">{states}</ul></dd>'
         f"{rows}<dt>Rules</dt><dd>{rules}</dd></dl>"
         f"{filled if result.notices else ''}</div>"
@@ -195,7 +195,7 @@ def _marked_html(result: ParseResult) -> str:
         if mark in used
     )
     return (
-        f'<div class="cl-slip-marked"><h4>Your text</h4><p tabindex="0">{text.strip()}</p>'
+        f'<div class="cl-slip-marked"><h3>Your text</h3><p tabindex="0">{text.strip()}</p>'
         f'<ul aria-label="What the marks mean">{legend}<li>Unmarked words change nothing</li></ul>'
         "</div>"
     )
