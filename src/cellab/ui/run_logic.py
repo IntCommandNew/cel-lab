@@ -23,6 +23,7 @@ from PIL import Image
 from cellab.analysis.walk import walk
 from cellab.engine import (
     Run,
+    RunSettings,
     centre_cell,
     empty_world,
     random_world,
@@ -160,12 +161,14 @@ def culture(automaton: Automaton, generations: int = 24) -> np.ndarray:
     known-automata picker. After a few generations (past the raw random start) it takes the one
     showing the most states and, among those, the most cells of its rarest state, so a fire is
     caught while it burns. 1D automata show their space-time picture from the first row."""
+    world = build_world(automaton, default_world(automaton))
+    seeded = RunSettings(seed=1)  # random rules: the same dish every time
     if automaton.is_elementary:
         generations = automaton.grid.width // 2  # the pattern's triangle fills the square
-        run = simulate(automaton, build_world(automaton, default_world(automaton)), generations)
+        run = simulate(automaton, world, generations, seeded)
         grid = space_time(run, generations)
     else:
-        run = simulate(automaton, build_world(automaton, default_world(automaton)), generations)
+        run = simulate(automaton, world, generations, seeded)
         table = run.population_table()
         default = [s.name for s in automaton.states].index(automaton.default_state)
 

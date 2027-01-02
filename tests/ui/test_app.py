@@ -1704,3 +1704,52 @@ def test_an_empty_start_is_empty(app, start):
     assert not app.exception and app.number_input(key="w_p_alive").value == 0
     run_button(app).click().run()
     assert (app.session_state["run"].generation(0) == 0).all()
+
+
+def test_a_stopped_run_keeps_its_generations(app, monkeypatch):
+    """Stop, pressed while generation 7 is computed."""
+    from cellab.ui import run_panel
+
+    def press_stop(growth, total):
+        def watch(done):
+            growth.stop = done == 7
+            return not growth.stop
+
+        return watch
+
+    monkeypatch.setattr(run_panel, "_watcher", press_stop)
+    run_button(app).click().run()
+    assert not app.exception and app.session_state["run"].last_generation == 7
+    assert [i.value for i in app.info] == ["Stopped at generation 7. Continue goes on from there."]
+    monkeypatch.undo()
+    button(app, "Continue").click().run()
+    assert app.session_state["run"].last_generation == 57
+    assert not app.info
+
+
+def test_a_long_run_shows_how_far_it_is(app, monkeypatch):
+    from cellab.ui import run_panel
+
+    shown = []
+    bar = type("Bar", (), {"progress": lambda self, value, text: shown.append(text)})()
+    monkeypatch.setattr(run_panel, "PROGRESS_AFTER", -1)
+    monkeypatch.setattr(run_panel, "PROGRESS_EVERY", -1)
+    monkeypatch.setattr(run_panel.st, "progress", lambda value: bar)
+    run_button(app).click().run()
+    assert not app.exception
+    assert shown[0] == "1 of 50 generations" and shown[-1] == "50 of 50 generations"
+    assert all(b.key != "stop_growing" for b in app.button), "gone when the run is there"
+
+
+def test_a_run_goes_on_when_its_script_was_ended(monkeypatch):
+    """A click elsewhere: the next update of the bar raises, the computing does not stop."""
+    from cellab.ui import run_panel
+
+    def ended(value):
+        raise run_panel.StopException
+
+    monkeypatch.setattr(run_panel, "PROGRESS_AFTER", -1)
+    monkeypatch.setattr(run_panel, "PROGRESS_EVERY", -1)
+    monkeypatch.setattr(run_panel.st, "progress", ended)
+    watch = run_panel._watcher(run_panel.Growth(), 3)
+    assert [watch(1), watch(2), watch(3)] == [True, True, True]

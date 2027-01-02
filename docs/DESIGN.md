@@ -375,9 +375,23 @@ with a rule number, with a warning, because the number covers every case, and a 
 keeps cells is an error there. Messages say what was added, changed and left out.
 
 **Counts and names:** a number alone takes the neighbours of the count before it in the sentence ("is
-born with 3 live neighbours and survives with 2 or 3"); the first one must say what it counts. A name
+born with 3 live neighbours and survives with 2 or 3"); the first one must say what it counts. In a
+sentence about "it" the count can be in the sentence before ("It dies too if it has more than 3"),
+which a notice says. A count without a cell type ("4 or more neighbours") is a question with a button
+for each type (`Explainer.which_counted`). A name
 ends at a comma, or at "on a ... grid", when what follows has words only a description has; a name in
 quotes is taken whole.
+
+**Negations and shares:** "never dies" and "does not become b" are read as staying, but only with two
+cell types: with more, the cells could still become a third one, so it is an error that asks for
+"stays" (`RuleReader._stays`). "Does not have 3" is every number but 3, and "does not have any" is 0.
+"Half" is half of the neighbourhood's size: of an odd number "at least half" is rounded up, and no
+count is exactly half. An even number can be 0. A fraction is a chance or a share ("1/4"), except
+"50/50".
+
+**Automata that do not fit** (`suggest.not_here`): well-known names such as Langton's Ant, sandpile,
+Wa-Tor or Lenia get the reason, and two known automata that come close as answers, instead of "the
+cell types are missing".
 
 **Freer wording:** a sentence can begin with a request ("create", "I want", "let's simulate"), which
 is skipped only when the rest of the sentence says something. "With dead and alive cells" lists
@@ -511,9 +525,10 @@ state symbols), from Google Fonts with system fallbacks. Designed for legibility
 distinct digits, which matters for counts read from the back of a room.
 
 **Messages.** Errors, warnings and notes are drawn as specimen tags (a coloured tab with a punched
-hole and an icon, the message on a tinted tag) in signal colours tuned to the palette in the
-theme; spinners are a petri dish being scanned and speak lab words (*Growing 50
-generations...*). GUI distinction track, step 3.
+hole and an icon, the message on a tinted tag) in signal colours tuned to the palette in the theme;
+a run that takes longer than 0.7 seconds also shows a progress bar and *Stop* under the spinner
+(section on the run toolbar); spinners are a petri dish being scanned and speak lab words (*Growing
+50 generations...*). GUI distinction track, step 3.
 
 **Definition tab.** The checked definition is shown as a specimen (GUI distinction track, step
 4): a microscope slide with the name handwritten on its frosted end and the automaton's culture
@@ -645,6 +660,10 @@ an upright, unjoined print handwriting, so it stays easy to read.
   Cells are whole pixels sized to fit the column, so hairlines stay crisp. A very long, thin world
   (1000 x 1) gets cells of up to 16 pixels in a frame that scrolls along its long side. After *Run*
   the stage shows the run; *Edit the drawing* under it brings the drawing back.
+- **Progress and Stop**: *Run* and *Continue* report every generation (`watch` in `Run.advance`), so
+  a longer run has a bar ("477 of 10,000 generations") and *Stop*, which ends it after the
+  generation being computed. What was computed is a complete run: it can be played, analysed, saved
+  and continued, and a message says where it stopped. A click elsewhere does not end a run.
 - **Run toolbar** (the incubator's control panel, polish round 2): generations (up to 10,000 in
   the GUI; a larger number, or 0, is explained and blocks *Run* instead of being silently replaced);
   *Run N generations* (the page's one primary button), *Continue* (extends the same run by the

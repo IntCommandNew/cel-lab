@@ -7,12 +7,14 @@ import math
 import os
 import re
 import secrets
+import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from threading import Lock
 
 import numpy as np
 import streamlit as st
+from streamlit.runtime.scriptrunner import RerunException, StopException
 
 from cellab.engine import (
     Run,
@@ -73,6 +75,8 @@ WORLD_ICONS = {
 }
 HISTORY = {"all": "Every generation", "every": "Every k-th", "final": "Only the last"}
 MAX_GUI_GENERATIONS = 10_000
+PROGRESS_AFTER = 0.7  # seconds; a shorter run only shows the spinner
+PROGRESS_EVERY = 0.25  # seconds between two updates of the progress bar
 
 
 # --- keeping widget values while the widget is hidden ----------------------------------------
@@ -487,12 +491,15 @@ def run_toolbar(
     ss = st.session_state
     with st.container(key="run_bar", gap="small"):
         with st.container(horizontal=True, vertical_alignment="center", key="run_bar_head"):
-            status = st.empty()  # filled last: Run, Continue or Save may change it
+            status = st.empty()  # filled again last: Run, Continue or Save may change it
+            with status:
+                _status_lamp(*run_status(automaton, setting))
             with st.container(horizontal=True, horizontal_alignment="right"):
                 settings = _run_options(automaton or ss.run.automaton)
         keys = dict(horizontal=True, vertical_alignment="center", gap="small", width="content")
         with st.container(horizontal=True, vertical_alignment="center", key="run_bar_keys"):
             start, pair = st.container(**keys), st.container(**keys)
+        growing = st.empty()  # how far Run or Continue is, and Stop
         with start:
             # the label printed on the plate beside the counter window, as on an instrument;
             # the field keeps "Generations" as its accessible name
@@ -509,7 +516,10 @@ def run_toolbar(
             too_many = int(generations) > MAX_GUI_GENERATIONS
             too_few = int(generations) < 1
             _run_buttons(
-                *(automaton, world, setting, settings, int(generations)), too_many or too_few, pair
+                *(automaton, world, setting, settings, int(generations)),
+                too_many or too_few,
+                pair,
+                growing,
             )
         with status:
             _status_lamp(*run_status(automaton, setting))
@@ -522,6 +532,10 @@ def run_toolbar(
         st.error("Enter 1 generation or more. The World tab shows the world before the first one.")
     if ss.get("run_error"):
         st.error(plain(ss.pop("run_error")))
+    stopped, at = ss.get("run_stopped") or (None, 0)
+    still_there = stopped is not None and stopped is ss.run and at == stopped.last_generation
+    if still_there and showing_run(automaton, setting):
+        st.info(f"Stopped at generation {at:,}. Continue goes on from there.")
     if ss.get("run_notice"):  # "Saved", "Opened": true until the run or the settings change
         if showing_run(automaton, setting) and _saved_as_it_is(ss.run):
             st.success(ss.run_notice)
@@ -551,21 +565,75 @@ class Growth:
 
     lock: Lock = field(default_factory=Lock)
     done: tuple | None = None  # (the run, its run_context)
+    stop: bool = False  # Stop was pressed
+    stopped: bool = False  # ... before the last generation
 
 
 def _growth() -> Growth:
     return st.session_state.setdefault("growth", Growth())
 
 
-def _grow(message: str, work: Callable[[], Run], context: tuple) -> None:
-    """Run or Continue: compute, then show the last generation in the World tab."""
+def _stop_growing() -> None:
+    """Runs while the run is still being computed, in the script that the click started."""
+    _growth().stop = True
+
+
+def _watcher(growth: Growth, total: int) -> Callable[[int], bool]:
+    """For a run that takes a while: a progress bar and Stop. The computing goes on when a click
+    elsewhere has ended its script, only without the bar."""
+    began = shown = time.monotonic()
+    bar, ended = None, False
+
+    def watch(done: int) -> bool:
+        nonlocal shown, bar, ended
+        now = time.monotonic()
+        if not ended and now - began > PROGRESS_AFTER and now - shown > PROGRESS_EVERY:
+            shown = now
+            try:
+                if bar is None:
+                    bar = st.progress(0.0)
+                    st.button(
+                        "Stop",
+                        key="stop_growing",
+                        icon=":material/stop_circle:",
+                        help="End the run here and keep the generations it has.",
+                        on_click=_stop_growing,
+                    )
+                bar.progress(done / total, text=f"{done:,} of {total:,} generations")
+            except (StopException, RerunException):
+                ended = True
+        return not growth.stop
+
+    return watch
+
+
+def _grow(
+    message: str,
+    total: int,
+    place,
+    work: Callable[[Callable[[int], bool]], Run],
+    context: tuple,
+) -> None:
+    """Run or Continue: compute `total` generations, then show the last one in the World tab."""
     growth = _growth()
     try:
-        with st.spinner(message), growth.lock:
-            growth.done = (work(), context)
+        with place.container(), st.spinner(message), growth.lock:
+            growth.stop, done = False, 0
+            watch = _watcher(growth, total)
+
+            def counted(n: int) -> bool:
+                nonlocal done
+                done = n
+                return watch(n)
+
+            run = work(counted)
+            growth.stopped = done < total
+            growth.done = (run, context)
+        place.empty()
         settle_growth()
         show_world_tab()
     except SimulationError as exc:
+        place.empty()
         st.session_state.run_error = str(exc)
 
 
@@ -578,6 +646,8 @@ def settle_growth() -> None:
         if growth.done is None:
             return
         ss.run, ss.run_context = growth.done
+        ss.run_stopped = (ss.run, ss.run.last_generation) if growth.stopped else None
+        growth.stopped = False
         ss.draw_edit = False
         stop_playback()
         ss.view_gen = None  # the last generation
@@ -593,6 +663,7 @@ def _run_buttons(
     generations: int,
     blocked: bool,
     pair,
+    growing,
 ) -> None:
     """Run beside the counter (the caller's container); Continue and Save as a pair after it,
     so a narrow panel wraps them together onto the next line."""
@@ -601,7 +672,9 @@ def _run_buttons(
     if st.button(f"Run {label}", type="primary", disabled=world is None or blocked):
         _grow(
             f"Growing {label}...",
-            lambda: simulate(automaton, world, generations, settings, setting),
+            generations,
+            growing,
+            lambda watch: simulate(automaton, world, generations, settings, setting, watch),
             (automaton, setting),
         )
     if not showing_run(automaton, setting):
@@ -613,12 +686,13 @@ def _run_buttons(
             disabled=blocked,
             help=f"Run {label} more, starting from the last one.",
         ):
-
-            def longer():
-                run.advance(generations)
-                return run
-
-            _grow(f"Growing {label} more...", longer, ss.run_context)
+            _grow(
+                f"Growing {label} more...",
+                generations,
+                growing,
+                lambda watch: run.advance(generations, watch),
+                ss.run_context,
+            )
         if st.button("Save run"):
             try:
                 save_run(run, run.meta.get("folder"), root=runs_root())

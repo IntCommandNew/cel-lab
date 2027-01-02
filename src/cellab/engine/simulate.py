@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import hashlib
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -83,8 +84,12 @@ class Run:
         """Array (generations + 1, states): cells in each state per generation."""
         return np.stack(self.populations)
 
-    def advance(self, generations: int) -> Run:
-        """Compute `generations` more generations (in place); returns the run itself."""
+    def advance(self, generations: int, watch: Callable[[int], bool] | None = None) -> Run:
+        """Compute `generations` more generations (in place); returns the run itself.
+
+        `watch(done)` is called after each one; when it returns False the run ends there, complete
+        up to that generation.
+        """
         check_generations(generations)
         last = self.last_generation
         kept = len(self.stored) + _kept(self.settings, last, generations)
@@ -99,6 +104,8 @@ class Run:
             self.populations.append(np.bincount(grid.ravel(), minlength=n_states))
             if self.settings.keeps(g):
                 self.stored[g] = grid
+            if watch is not None and not watch(g - last):
+                break
         # the previous latest generation stays only if the history mode keeps it
         if last != 0 and not self.settings.keeps(last) and generations:
             self.stored.pop(last, None)
@@ -175,8 +182,9 @@ def simulate(
     generations: int,
     settings: RunSettings | None = None,
     world_source: dict | None = None,
+    watch: Callable[[int], bool] | None = None,
 ) -> Run:
-    """Run `generations` steps from `world` (generation 0)."""
+    """Run `generations` steps from `world` (generation 0); `watch` as in `Run.advance`."""
     settings = settings or RunSettings()
     check_settings(settings, automaton, generations)
     check_world(automaton, world)
@@ -192,4 +200,4 @@ def simulate(
         current=initial,
         rng=rng,
     )
-    return run.advance(generations)
+    return run.advance(generations, watch)

@@ -35,6 +35,18 @@ _ONE_OF = re.compile(rf"(?:{_EXACTLY} |either )?(?P<list>{_LIST})")
 _NONE_OF = re.compile(rf"(?:not|other than|neither) (?P<list>{N}(?:(?:, ?| or | nor ){N})+)")
 _SOME = re.compile(r"any|some|an?")
 _MAJORITY = re.compile(r"(?:the |a )?majority|most|more than half")
+_HALF = re.compile(
+    rf"(?:(?P<op>{_AT_LEAST}|{_AT_MOST}|{_EXACTLY}|(?:fewer|less|more) than) )?half(?: the| its)?"
+    r"(?P<after> or (?:more|fewer|less))?"
+)
+_PARITY = re.compile(r"(?:an? )?(?P<which>odd|even) number(?: of)?")
+# "does not have 3 alive neighbours", "is not next to a fire cell"
+_HAS_NOT = re.compile(
+    r"(?:(?:it|they|the cell) )?(?:(?:does|do) not (?P<has>have|touch)|(?:is|are) not"
+    r"(?= (?:next|adjacent) to| touching| surrounded by)) (?P<rest>.+)"
+)
+
+_OWN_VERB = re.compile(r"(?:(?:it|they|the cell) )?(?:has|have|is|are|does|do|touch(?:es)?)\b")
 
 _NEGATED = {"eq": "ne", "ne": "eq", "lt": "ge", "ge": "lt", "gt": "le", "le": "gt"}
 _NEGATED |= {"in": "not_in", "not_in": "in"}
@@ -147,6 +159,10 @@ class ConditionReader:
         """One quantity, or several joined by one kind of connector ("... or more than 3")."""
         if _MAJORITY.fullmatch(text):
             return {"count": states, "ge": self.size // 2 + 1}
+        if match := _HALF.fullmatch(text):
+            return self._half(match, states)
+        if match := _PARITY.fullmatch(text):
+            return {"count": states, "in": list(range(match["which"] == "odd", self.size + 1, 2))}
         if single := read_quantity(text):
             return {"count": states, **single}
         for word, key in (("or", "any"), ("and", "all")):
@@ -157,7 +173,31 @@ class ConditionReader:
                     return {key: [{"count": states, **left}, {"count": states, **right}]}
         return None
 
+    def _half(self, match: re.Match, states: str | list[str]) -> dict | None:
+        """ "At least half": of 9 neighbours that is 5 or more, and no count is exactly half."""
+        op, after = match["op"] or "", match["after"] or ""
+        if op and after:
+            return None
+        up, down = (self.size + 1) // 2, self.size // 2
+        if re.fullmatch(_AT_LEAST, op) or after == " or more":
+            return {"count": states, "ge": up}
+        if re.fullmatch(_AT_MOST, op) or after:
+            return {"count": states, "le": down}
+        if op in ("fewer than", "less than"):
+            return {"count": states, "lt": up}
+        if op == "more than":
+            return {"count": states, "gt": down}
+        return {"count": states, "eq": down} if up == down else None
+
     def _atom(self, text: str) -> dict | None:
+        if match := _HAS_NOT.fullmatch(text):
+            verb = {"have": "has ", "touch": "touches "}.get(match["has"], "")
+            opposite = self._atom(verb + match["rest"])
+            if opposite is None or "count" not in opposite:
+                return None
+            if opposite.get("ge") == 1:  # "does not have any"
+                return {"count": opposite["count"], "eq": 0}
+            return negate(opposite)
         for pattern in self.atoms:
             if match := pattern.fullmatch(text):
                 states = self._states(match["states"])
@@ -186,6 +226,8 @@ class ConditionReader:
             if left is None:
                 continue
             rest = text[match.end() :]
+            if _HAS_NOT.match(text) and not _OWN_VERB.match(rest):
+                continue  # "does not have 2 a neighbours and 3 b neighbours": without both?
             if last := self._atom(rest):
                 return [left, last]
             if others := self._joined(rest, joint):

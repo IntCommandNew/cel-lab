@@ -46,6 +46,39 @@ _VOCABULARY = frozenset(
     re.findall(r"[a-z]+", _MORE_WORDS + PATTERN_WORDS + " ".join(EXAMPLES).lower())
 )
 
+# Well-known automata that need more than cells that count their neighbours: name -> (why, known
+# automata that come close).
+_MOVES = "its cells would have to move"
+_NOT_HERE = (
+    (
+        r"langton(?:'s)? (?:ant|loops?)|turmites?",
+        "Langton's Ant and its relatives need directions: cells here can only count their "
+        "neighbours",
+        ("Wireworld", "Rule 30"),
+    ),
+    (
+        r"(?:abelian |bak-tang-wiesenfeld )?sand ?piles?(?: model)?|falling sand",
+        "Sand can not fall or topple here: cells only count their neighbours and pass nothing on",
+        ("Forest fire with lightning", "Crystal growth"),
+    ),
+    (
+        r"lattice gas|billiard[- ]ball(?: model)?|margolus|critters|hpp model",
+        f"Automata of moving particles are not supported: {_MOVES}",
+        ("Wireworld", "Brian's Brain"),
+    ),
+    (
+        r"lenia|smooth ?life",
+        "Its cells have values in between; here a cell has one type out of a list",
+        ("Conway's Game of Life", "HighLife"),
+    ),
+    (
+        r"wa-?tor|predator[- ](?:and[- ])?prey|lotka[- ]volterra|schelling(?:'s)?(?: model| "
+        r"segregation(?: model)?)?|boids",
+        f"Animals or people can not walk here: {_MOVES}",
+        ("SIR epidemic", "Cyclic automaton with 3 states"),
+    ),
+)
+
 # What a model of cells that only count neighbours can not do: words -> why.
 _OUT_OF_SCOPE = (
     (r"(?<![\w.])-\d+", "A number can not be negative"),
@@ -81,7 +114,9 @@ _OUT_OF_SCOPE = (
         "A cell has nothing but its state: rules can only count the neighbours in each state",
     ),
     (
-        r"most (?:common|frequent|popular)|plurality",
+        r"most (?:common|frequent|popular)|plurality"
+        r"|more (?!than\b)(?:[\w-]+ ){1,3}than [\w-]+(?: (?:neighbours?|cells?|ones?))?$"
+        r"|as many (?:[\w-]+ ){1,3}as",
         "Counts of different states can not be compared. The majority, more than half of the "
         "neighbours, can be used",
     ),
@@ -112,7 +147,18 @@ _NO_TYPO = frozenset(
     ["without", "after", "before", "until", "except", "never", "neither", "nor", "nothing", "none"]
     + ["cannot", "non", "unlike", "within", "inside", "beside", "besides"]
 )
+_NOT = re.compile(r"\b(?:never|(?:does|do|will|can) not)\b")
+_BARE = re.compile(r"(?<=\s)neighbours?\b")
+_BACKGROUND = ("dead", "empty", "off")
 _VAGUE = re.compile(r"\b(?:lots|many|few|some|several|most|mostly)\b")
+
+
+def not_here(sentence: Sentence) -> tuple[str, tuple[str, ...]] | None:
+    """Why a well-known automaton can not be described, and which ones to use instead."""
+    for pattern, why, instead in _NOT_HERE:
+        if re.search(rf"\b(?:{pattern})\b", sentence.text):
+            return why, instead
+    return None
 
 
 def out_of_scope(sentence: Sentence) -> str | None:
@@ -284,8 +330,23 @@ class Explainer:
             (label("or", "and"), [lead + " and ".join(case) for case in apart]),
         ]
 
+    def which_counted(self, sentence: Sentence) -> list[tuple[str, int]]:
+        """ "Dies with 4 or more neighbours": the cell types that can be meant, with the place
+        where the word is missing; empty when that is not what is wrong."""
+        for bare in _BARE.finditer(sentence.text):
+            at = bare.start()
+            names = sorted(self.names, key=lambda name: name in _BACKGROUND)
+            if all(
+                self.readable(self._replaced(sentence, [(at, at + 1, f"{name} n")]))
+                for name in names[:MAX_CASES]
+            ):
+                return [(name, sentence.source(at, at + 1)[0]) for name in names[:MAX_CASES]]
+        return []
+
     def offers(self, sentence: Sentence) -> list:
         """Answers for `World.problem`: (label, edits)."""
+        if counted := self.which_counted(sentence):
+            return [(f"Count {name} neighbours", [(at, at, f"{name} ")]) for name, at in counted]
         if self.mixes_and_with_or(sentence):
             place = sentence.start, sentence.end
             return [(label, [(*place, ". ".join(cases))]) for label, cases in self._cases(sentence)]
@@ -305,6 +366,8 @@ class Explainer:
                 f'Not understood: "{words}". With both "and" and "or" a condition can be read in '
                 "two ways. Write a sentence of its own for each case."
             )
+        if self.which_counted(sentence):
+            return f'"{words}": neighbours of which cell type are counted?'
         if fixed := self.correction(sentence):
             return f'Not understood: "{words}". Did you mean "{fixed}"?'
         if START_CUE.search(sentence.text) and _VAGUE.search(sentence.text):
@@ -317,5 +380,13 @@ class Explainer:
             return f'"{word}" in "{words}" is not one of the cell types: {", ".join(self.names)}.'
         if reason := out_of_scope(sentence):
             return f'Not understood: "{words}". {reason}.'
+        if _NOT.search(sentence.text) and self.names:
+            said = (self.states.get(word) for word in re.findall(r"[\w-]+", sentence.text))
+            name = next((state for state in said if state), self.names[-1])
+            return (
+                f'Not understood: "{words}". Say what the cells do instead, for example '
+                f'"{name.capitalize()} cells stay {name}". Cells no rule '
+                "speaks of stay as they are."
+            )
         example = closest_example(sentence.text, self.names)
         return f'Not understood: "{words}". Try a sentence like "{example}".'

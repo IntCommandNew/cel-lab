@@ -136,6 +136,8 @@ A rule says which cells change, into what, and when. A cell that no rule speaks 
 | `If a cell is dead and has 3 live neighbours, it becomes alive.` | A dead cell becomes alive if it has exactly 3 alive neighbours. |
 | `dead -> alive if exactly 3 alive neighbours` | A dead cell becomes alive if it has exactly 3 alive neighbours. |
 | `Live cells always become dead.` | An alive cell always becomes dead. |
+| `A live cell does not die if it has 2 or 3 live neighbours, otherwise it dies.` | An alive cell becomes dead if it has fewer than 2 or more than 3 alive neighbours. |
+| `A live cell with fewer than 2 live neighbours dies. It dies too if it has more than 3.` | An alive cell becomes dead if it has fewer than 2 alive neighbours. An alive cell becomes dead if it has more than 3 alive neighbours. |
 | `A live cell dies unless it has 2 or 3 live neighbours.` | An alive cell becomes dead if it has fewer than 2 or more than 3 alive neighbours. |
 | `A live cell survives with 2 or 3 live neighbours, otherwise it dies.` | An alive cell becomes dead if it has fewer than 2 or more than 3 alive neighbours. |
 | `A cell is born with 3 live neighbours and survives with 2 or 3. All other cells die.` | A dead cell becomes alive if it has exactly 3 alive neighbours. An alive cell becomes dead if it has fewer than 2 or more than 3 alive neighbours. |
@@ -163,7 +165,9 @@ Some verbs name the new type themselves: *dies* (dead), *is born* and *comes to 
   empty" the fire becomes empty, one generation later. "Later", "after that" and a bare "and becomes
   empty" mean the same; "otherwise it ..." is still about the tree.
 - **A number alone** ("... and survives with 2 or 3") counts the same neighbours as the number before
-  it in the sentence.
+  it in the sentence. In a new sentence this works after "it": "It dies too if it has more than 3".
+- **"Never die" means they stay.** With two cell types "live cells never die" says that they stay
+  alive. With more types say what they stay: "trees never burn" could still become empty.
 - **Reasons are skipped**: "dies, as if by underpopulation" is the same as "dies".
 - **"Everything else" and "all other cells"** are the cells no other rule speaks of. A type that you
   said "stays" as it is, is not one of them.
@@ -221,6 +225,10 @@ A bare number is exact: "3 alive neighbours" is not "3 or more".
 | `A tree becomes fire if 2 of its neighbours are burning.` | A tree cell becomes fire if it has exactly 2 fire neighbours. |
 | `A tree becomes fire if all its neighbours are burning.` | A tree cell becomes fire if it has exactly 8 fire neighbours. |
 | `A tree becomes fire if most of its neighbours are burning.` | A tree cell becomes fire if it has at least 5 fire neighbours. |
+| `A tree becomes fire if at least half of its neighbours are burning.` | A tree cell becomes fire if it has at least 4 fire neighbours. |
+| `A tree becomes fire if an even number of its neighbours are burning.` | A tree cell becomes fire if it has exactly 0, 2, 4, 6 or 8 fire neighbours. |
+| `A tree becomes empty if it does not have any tree neighbours.` | A tree cell becomes empty if it has exactly 0 tree neighbours. |
+| `A tree becomes empty if it does not have 3 tree neighbours.` | A tree cell becomes empty if it has a number of tree neighbours other than 3. |
 | `A tree becomes fire if it has a number of fire neighbours other than 3.` | A tree cell becomes fire if it has a number of fire neighbours other than 3. |
 | `A tree becomes fire if it has at least 2 fire or empty neighbours.` | A tree cell becomes fire if it has at least 2 fire or empty neighbours. |
 | `A tree becomes fire if it has at least 1 fire neighbour and no empty neighbours.` | A tree cell becomes fire if it has at least 1 fire neighbour and it has exactly 0 empty neighbours. |
@@ -235,6 +243,7 @@ Join conditions with "and" or with "or", but not with both in one sentence.
 | --- | --- |
 | `An empty cell becomes a tree with probability 0.05.` | An empty cell becomes tree with probability 0.05. |
 | `A tree has a 1% chance of catching fire.` | A tree cell becomes fire with probability 0.01. |
+| `An empty cell becomes a tree with probability 1/4.` | An empty cell becomes tree with probability 0.25. |
 | `5% of the empty cells become trees.` | An empty cell becomes tree with probability 0.05. |
 | `A tree becomes fire with probability 0.3 if it has a fire neighbour.` | A tree cell becomes fire if it has at least 1 fire neighbour, with probability 0.3. |
 | `Trees stay trees with probability 0.9, otherwise they become empty.` | A tree cell becomes empty with probability 0.1. |
@@ -398,6 +407,13 @@ some have to be said differently:
 | `Start with a rotated glider.` | Named patterns can not be turned or mirrored: draw it in rows, or paint it with *Draw* in step 2. |
 | `Start with a glider and 20% alive cells at random.` | A pattern can not be put on a random world: `Start with a glider.` or `Start with 20% alive cells at random.` |
 | `A dead cell becomes alive if it has exactly 9 alive neighbours.` | A cell has 8 neighbours, unless you choose a larger neighbourhood. |
+
+Some well-known automata do not fit either: Langton's Ant, sandpiles, moving particles (lattice gases),
+Lenia, and models where animals or people walk (Wa-Tor, Schelling). Name one and CelLab says why, with
+buttons for known automata that come close.
+
+If you leave out which neighbours are counted ("dies with 4 or more neighbours"), buttons ask for the
+cell type.
 
 "The most common state" is only understood with two cell types, because CelLab can not compare two
 counts. With more types use "the majority", which is more than half.

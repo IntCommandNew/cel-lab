@@ -52,7 +52,10 @@ _SHARE_WORDS = {
 }
 DECIMAL = rf"{POSITIVE}\d*\.?\d+"
 PERCENT = rf"(?:(?:{DECIMAL}|{N}) ?(?:%|percent\b|per cent\b))"
-SHARE = rf"(?:{PERCENT}|\b(?:{'|'.join(_SHARE_WORDS)})\b|{N} (?:in|out of) (?:every )?{N})"
+FRACTION = rf"(?!50 ?/ ?50\b)(?:{N} ?/ ?{N})"  # "50/50" is half
+SHARE = (
+    rf"(?:{PERCENT}|{FRACTION}|\b(?:{'|'.join(_SHARE_WORDS)})\b|{N} (?:in|out of) (?:every )?{N})"
+)
 _ODDS = r"(?:probability|chance|density|share)"
 _CENTRE = (
     r"(?:in|at) (?:the )?(?:exact |very )?(?:centre|middle)(?: cell)?"
@@ -89,7 +92,7 @@ _ONE = r"(?:(?:only|just|exactly) )?(?:(?:an?|one|1|the) )?"
 def read_share(text: str) -> float:
     if text in _SHARE_WORDS:
         return _SHARE_WORDS[text]
-    if match := re.fullmatch(rf"({N}) (?:in|out of) (?:every )?({N})", text):
+    if match := re.fullmatch(rf"({N}) ?(?:in|out of|/) ?(?:every )?({N})", text):
         part, whole = (read_number(n) for n in match.groups())
         return part / whole if whole else 2.0  # more than everything: reported as such
     number = re.sub(r" ?(?:%|percent|per cent)$", "", text)

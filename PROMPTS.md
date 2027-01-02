@@ -4241,3 +4241,42 @@ commit, push and open a pull request into main
 
 - **Result:** Committed the review fixes on `fix/review-findings-2`, pushed the branch and opened a
   pull request into `main`.
+
+### 2027-01-02 14:06 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+merged. before the presentation, what else can we improve in the app?
+````
+
+- **Result:** Confirmed #79 merged, synced `main` (34de3c0), deleted the local branch, updated the
+  handoff. Measured speed and limits, tried likely sentences, and proposed improvements before the
+  presentation (parser wording first). No repository files changed except this log.
+
+### 2027-01-02 14:12 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+do 1, 2, 3, 5, and the README fix.
+````
+
+- **Result:** On `feature/everyday-wording` (not committed): more everyday wording and reasons for
+  automata that do not fit (`nlp/`), progress bar and Stop for long runs (`Run.advance(watch=)`,
+  `run_panel.py`), `.github/workflows/checks.yml`, README pictures retaken plus the Describe page.
+  Guide, design, plan and tests updated; all tests and style checks pass.
+
+### 2027-01-02 14:43 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yes
+````
+
+- **Result:** Fixed the seed of the dishes of automata with chances (`run_logic.culture`, with a test),
+  committed `feature/everyday-wording`, pushed it and opened a pull request into `main`.
