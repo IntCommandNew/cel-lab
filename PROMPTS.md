@@ -4280,3 +4280,16 @@ yes
 
 - **Result:** Fixed the seed of the dishes of automata with chances (`run_logic.culture`, with a test),
   committed `feature/everyday-wording`, pushed it and opened a pull request into `main`.
+
+### 2027-01-02 15:20 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+merged. check if the README pictures need to be updated. if yes, update them, commit and push a new PR.
+````
+
+- **Result:** Confirmed #80 merged and synced `main`. Retook the seven README pictures and compared
+  them: only `lab-world.png` and `definition-specimen.png` were out of date (dishes with a fixed
+  seed). Updated both on `docs/readme-pictures` and opened a pull request.
