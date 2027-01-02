@@ -148,3 +148,21 @@ def test_file_name(name, file):
     run = make_run("wireworld", 1)
     run.automaton = replace(run.automaton, name=name)
     assert gif.gif_name(run) == file
+
+
+def test_the_grids_are_found_in_one_pass():
+    """Searching all stored grids for each one took 40 seconds for 30,000 generations."""
+    run = make_run("rule-30", 40)
+    del run.stored[7], run.stored[8]
+
+    class Counted(dict):
+        passes = 0
+
+        def __iter__(self):
+            Counted.passes += 1
+            return super().__iter__()
+
+    run.stored = Counted(run.stored)
+    grids = list(gif._grids(run, range(41)))
+    assert Counted.passes == 1
+    assert all((grid == run.generation(g)).all() for g, grid in enumerate(grids))

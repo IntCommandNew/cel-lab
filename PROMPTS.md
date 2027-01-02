@@ -3096,6 +3096,18 @@ yes
   author name in 5 entries, unsupported test counts only errors/warnings/questions, new corpus
   feature tag `rule-table` for the spelled-out Rule 30. Pushed to the PR.
 
+### 2026-12-22 18:17 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+merged
+````
+
+- **Result:** Confirmed #53 merged, synced `main` (c760c5e), deleted the local branch, updated the
+  handoff memory. No repository files changed except this log.
+
 ### 2026-12-22 18:29 (UTC+0200) - Georgic&abreve; D&abreve;nu&#x21B;-Liviu
 
 - **Assistant:** Claude Code
@@ -4175,3 +4187,57 @@ yep, create the branch and fix all ten.
   off the cells, no cut or stranded buttons in narrow columns, mix and count lines that wrap
   whole, level labels, no spell-check in the JSON and world text fields, thousands separators.
   `DESIGN.md` updated; checked in a browser from 390 to 1920 px; all tests pass.
+
+### 2027-01-02 11:39 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+read the handoff
+````
+
+- **Result:** Read the handoff notes and checked them against GitHub: they were out of date (#55 to
+  #78 merged since, the parser is done). Updated the handoff memory and summarised the open release
+  tasks. No repository files changed except this log; local `main` not pulled yet.
+
+### 2027-01-02 11:46 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yes, update main and start the end-to-end check. also, do a code review on the new code so we can take another look at it since maybe something slipped by Dănuț. check if his claims about the code are actually true and that they hold. while running the app, check with screenshots the FE's practical functionality and design and show them to me so I can also have a look at them.
+````
+
+- **Result:** Updated `main` to 9eacf60. All 13 presets and one example of each ran in the browser;
+  56 of 57 examples match hand-written rules (one is marked unsupported). The code review found 12
+  problems (a crash, an ignored empty start, misread sentences, saving, slow GIF); 11 UI tests fail
+  on Streamlit 1.66.1 but pass on 1.69. Nothing fixed yet; pictures in
+  `data/screenshots/2027-01-02-end-to-end` (git-ignored).
+
+### 2027-01-02 12:42 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+yes
+````
+
+- **Result:** On `fix/review-findings-2` (not committed): fixed the 12 review findings with tests
+  (`nlp/`, `storage/runs.py`, `ui/run_gif.py`, `ui/run_panel.py`), `streamlit>=1.69`, updated
+  LANGUAGE.md, DESIGN.md and PLANNING.md. All tests pass; the 13 examples were checked again in
+  the browser. Decided: "It dies" after a rule about dead cells is about living ones, with a notice.
+
+### 2027-01-02 13:41 (UTC+0200) - Iacob David-Gabriel
+
+- **Assistant:** Claude Code
+- **Prompt:**
+
+````text
+commit, push and open a pull request into main
+````
+
+- **Result:** Committed the review fixes on `fix/review-findings-2`, pushed the branch and opened a
+  pull request into `main`.

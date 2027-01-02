@@ -121,9 +121,9 @@ def runs_root() -> str:
 
 def _default_shares(automaton: Automaton, default: dict) -> dict[str, float]:
     others = [s for s in automaton.state_names if s != automaton.default_state]
-    return default.get("probabilities") or dict.fromkeys(
-        others, round(0.3 / max(len(others), 1), 3)
-    )
+    if "probabilities" in default:  # empty: every cell in the default state
+        return default["probabilities"] or dict.fromkeys(others, 0.0)
+    return dict.fromkeys(others, round(0.3 / max(len(others), 1), 3))
 
 
 def _centre_state(automaton: Automaton, default: dict) -> str:

@@ -1694,3 +1694,13 @@ def test_the_pattern_example_uses_the_automatons_symbols(app):
     ask_for = next(g for g in app.segmented_control if "pattern" in str(g.options).lower())
     ask_for.set_value("pattern").run()
     assert app.text_area(key="q_pattern").placeholder == ".T.\n..T\nTTT"
+
+
+@pytest.mark.parametrize("start", ["an empty grid", "all cells dead", "0% alive cells"])
+def test_an_empty_start_is_empty(app, start):
+    source(app).set_value("describe").run()
+    text = f"Cells are dead or alive. Dead cells always become alive. Start with {start}."
+    app.text_area(key="describe_text").input(text).run()
+    assert not app.exception and app.number_input(key="w_p_alive").value == 0
+    run_button(app).click().run()
+    assert (app.session_state["run"].generation(0) == 0).all()

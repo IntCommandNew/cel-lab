@@ -255,3 +255,117 @@ def test_a_name_that_needs_quotes_survives_the_round_trip():
     automaton = read(f'{LIFE}Call it "Blinky, radius 2".')
     assert automaton.name == "Blinky, radius 2"
     assert read(in_english(automaton).text).name == automaton.name
+
+
+# --- Second review (January 2027) -----------------------------------------------------------
+
+
+@pytest.mark.parametrize("remark", ["(Overcrowding)", "(overcrowding).", "(Loneliness) (Crowding)"])
+def test_a_reason_in_a_sentence_of_its_own_is_skipped(remark):
+    told = CELLS + "A live cell with more than 3 live neighbours dies. " + remark
+    assert rules(told) == ["An alive cell becomes dead if it has more than 3 alive neighbours."]
+
+
+@pytest.mark.parametrize("each", ["Each step,", "Every turn,", "In each generation,", "Each tick"])
+def test_each_step_lists_no_cell_types(each):
+    assert rules(f"{CELLS}{each} a dead cell with 3 live neighbours becomes alive.") == [BORN]
+    assert BORN_6 in rules(f"{LIFE}{each} a dead cell with 6 live neighbours becomes alive.")
+
+
+def test_each_of_two_cell_types():
+    told = "Cells are red, green or blue. Each red or green cell becomes blue if 3 neighbours are "
+    assert rules(told + "blue.") == [
+        "A red or green cell becomes blue if it has exactly 3 blue neighbours."
+    ]
+
+
+@pytest.mark.parametrize(
+    "told",
+    ["A row of 81 cells, each dead or alive.", "A 20 x 20 grid, each dead or alive, no wrapping."],
+)
+def test_each_can_still_list_cell_types(told):
+    assert read(told).state_names == ("dead", "alive")
+
+
+@pytest.mark.parametrize(
+    "start",
+    [
+        "a 10x10 block of live cells",
+        "a 10 by 10 block",
+        "a 5 x 5 square of live cells in the centre",
+        "a 3x3 glider at row 5, column 5",
+    ],
+)
+def test_the_size_of_a_shape_is_not_the_size_of_the_grid(start):
+    assert "can not be given a size" in error(f"{LIFE}Start with {start}.")
+    assert "can not be given a size" in error(f"{LIFE}The grid is 50 x 50. Start with {start}.")
+
+
+def test_a_grid_size_in_a_sentence_about_the_start():
+    grid = read(LIFE + "Start with a glider on a 20 x 25 grid.").grid
+    assert (grid.width, grid.height) == (20, 25)
+
+
+@pytest.mark.parametrize("who", ["A cells", "All A cells", "An A cell"])
+def test_a_cell_type_called_a(who):
+    verb = "becomes" if who.endswith("cell") else "become"
+    told = f"Cells are A, B or C. {who} with 3 B neighbours {verb} B."
+    assert rules(told) == ["An a cell becomes b if it has exactly 3 b neighbours."]
+
+
+def test_any_cell_next_to_a_type_called_a():
+    told = "Cells are A, B or C. A cell with 3 B neighbours becomes B."
+    assert rules(told) == ["An a or c cell becomes b if it has exactly 3 b neighbours."]
+
+
+@pytest.mark.parametrize("joint", [", ", " and ", ", and "])
+def test_a_threshold_after_the_states_is_no_state(joint):
+    a = read(f"Cyclic automaton with states red, green, blue{joint}threshold 3.")
+    assert a.state_names == ("red", "green", "blue")
+    assert describe_rule(a.rules[0]).endswith("at least 3 green neighbours.")
+
+
+def test_a_size_after_the_states_is_no_state():
+    a = read("States: red, green, blue, 35 x 25.")
+    assert a.state_names == ("red", "green", "blue")
+    assert (a.grid.width, a.grid.height) == (35, 25)
+
+
+@pytest.mark.parametrize(
+    "start", ["live cells in the bottom right corner", "the living cells at row 5, column 5"]
+)
+def test_cells_without_a_number_are_not_one_cell(start):
+    assert "say how many cells" in error(f"{LIFE}Start with {start}.")
+
+
+@pytest.mark.parametrize("one", ["tree", "a tree", "one tree cell", "the tree"])
+def test_one_cell_with_a_place(one):
+    world = read(f"{FIRE}Start with {one} at row 1, column 1.").initial_world
+    assert world.text[0] == "t" and world.text.count("t") == 1
+
+
+def test_it_dies_is_about_living_cells():
+    told = CELLS + "A dead cell becomes alive if it has 3 live neighbours. It dies if it has 4."
+    told = told.replace("has 4.", "has 4 live neighbours.")
+    assert rules(told) == [BORN, "An alive cell becomes dead if it has exactly 4 alive neighbours."]
+    assert any("read as being about alive cells" in i.message for i in parse(told).issues)
+
+
+def test_it_becomes_alive_is_about_dead_cells():
+    told = CELLS + "A live cell with fewer than 2 live neighbours dies. It becomes alive if it has "
+    assert BORN in rules(told + "3 live neighbours.")
+
+
+def test_it_lives_is_still_the_same_cell():
+    told = CELLS + "A live cell with fewer than 2 live neighbours dies. It lives if it has 3 live "
+    assert rules(told + "neighbours.") == [
+        "An alive cell becomes dead if it has fewer than 2 alive neighbours."
+    ]
+
+
+@pytest.mark.parametrize(
+    "edges",
+    ["Non-periodic edges.", "A non-toroidal grid.", "Non-wrapping edges.", "It is not a torus."],
+)
+def test_edges_that_do_not_wrap(edges):
+    assert read(LIFE + edges).grid.boundary == "fixed"

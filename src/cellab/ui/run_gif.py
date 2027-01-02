@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import re
 import unicodedata
+from bisect import bisect_right
 from collections.abc import Iterator, Sequence
 
 import numpy as np
@@ -61,9 +62,10 @@ def gif_note(run: Run, available: Sequence[int], shown: Sequence[int], every: in
 def _grids(run: Run, generations: Sequence[int]) -> Iterator[np.ndarray]:
     """The grids of these generations, in order. What was not stored is computed once, going on
     from the grid before, instead of from the nearest stored one every time."""
+    stored = sorted(run.stored)
     at, grid = 0, run.stored[0]
     for wanted in generations:
-        nearest = max((g for g in list(run.stored) if g <= wanted), default=0)
+        nearest = stored[bisect_right(stored, wanted) - 1]
         if nearest > at:
             at, grid = nearest, run.stored[nearest]
         while at < wanted:

@@ -83,6 +83,7 @@ def save_run(run: Run, folder: str | Path | None = None, root: str | Path = DEFA
         "analyses": [a.to_dict() for a in run.analyses],
     }
     is_new = not folder.exists()
+    replaced: dict[Path, bytes | None] = {}  # the small files as they were
     folder.mkdir(parents=True, exist_ok=True)
     try:
         (folder / (PART + DEFINITION)).write_text(
@@ -99,9 +100,19 @@ def save_run(run: Run, folder: str | Path | None = None, root: str | Path = DEFA
             hashes=np.array(run.hashes),
             populations=run.population_table(),
         )
+        # The history goes last: it is the file another program may have open (on Windows it can
+        # not be replaced then), and the small ones are easily put back.
         for name in FILES:
-            (folder / (PART + name)).replace(folder / name)
+            path = folder / name
+            before = path.read_bytes() if name != HISTORY and path.exists() else None
+            (folder / (PART + name)).replace(path)
+            replaced[path] = before
     except BaseException:
+        for path, before in replaced.items():
+            if before is None:
+                path.unlink(missing_ok=True)
+            else:
+                path.write_bytes(before)
         for name in FILES:
             (folder / (PART + name)).unlink(missing_ok=True)
         if is_new and not any(folder.iterdir()):

@@ -241,3 +241,8 @@ def test_which_otherwise_after_surviving_with_a_chance(joint):
         "Only when the draw fails": [draw],
         "Also when the condition does not hold": [draw, other],
     }
+
+
+def test_no_answer_swaps_two_kinds_of_start():
+    told = FOREST + "Start with fire in the top left corner and trees at random."
+    assert all(not question.answers for question in questions(parse(told)))

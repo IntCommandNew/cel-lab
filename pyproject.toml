@@ -19,7 +19,7 @@ dependencies = [
     "numpy>=2.0",
     "pandas>=2.0",
     "pillow>=10.0",
-    "streamlit>=1.66",
+    "streamlit>=1.69",
 ]
 
 [project.optional-dependencies]

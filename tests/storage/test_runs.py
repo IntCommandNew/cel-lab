@@ -285,6 +285,24 @@ def test_a_save_that_fails_leaves_the_saved_run_as_it_was(saved, monkeypatch):
     assert not (saved.parent / "new").exists()
 
 
+@pytest.mark.parametrize("locked", ["definition.json", "experiment.json", "history.npz"])
+def test_a_file_that_can_not_be_replaced_leaves_the_saved_run(saved, monkeypatch, locked):
+    """On Windows, one that another program has open."""
+    before = {p.name: p.read_bytes() for p in saved.iterdir()}
+    run = load_run(saved).advance(3)
+    replace_file = type(saved).replace
+
+    def refuse(path, target):
+        if target.name == locked:
+            raise PermissionError("Access is denied")
+        return replace_file(path, target)
+
+    monkeypatch.setattr(type(saved), "replace", refuse)
+    with pytest.raises(PermissionError):
+        save_run(run, saved)
+    assert {p.name: p.read_bytes() for p in saved.iterdir()} == before
+
+
 def test_a_very_long_name_can_be_saved(tmp_path):
     life = replace(small("game-of-life"), name="A long name " * 40)
     run = simulate(life, random_world(life, {"alive": 0.3}, seed=1), 2)
