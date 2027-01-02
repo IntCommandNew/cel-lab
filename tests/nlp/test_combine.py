@@ -144,7 +144,9 @@ def test_born_and_survives_in_one_sentence(text):
 
 def test_a_number_with_no_kind_of_neighbour_is_refused():
     assert not parse(CELLS + "A cell is born with 3 neighbours.").ok
-    assert not parse(CELLS + "A cell is born with 3 live neighbours. It survives with 2.").ok
+    assert not parse(
+        CELLS + "A dead cell with 3 live neighbours is born. Live cells die with 2."
+    ).ok
 
 
 # --- names and suggestions ------------------------------------------------------------------
@@ -177,6 +179,6 @@ def test_without_is_not_a_typo_of_with():
     assert "Did you mean" not in result.errors[0].message
 
 
-def test_a_chance_as_a_fraction_gets_advice_about_chances():
-    result = parse(CELLS + "A dead cell becomes alive with probability 1/50.")
+def test_a_chance_that_is_not_clear_gets_advice_about_chances():
+    result = parse(CELLS + "A dead cell becomes alive with a 50/50 chance.")
     assert not result.ok and "1 in 50" in result.errors[0].message

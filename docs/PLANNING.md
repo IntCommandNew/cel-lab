@@ -218,16 +218,21 @@ the quality of the parser is what counts.
 - [x] Freer wording: requests, more ways to list cell types, `->` rules, "people" for cells, Wikipedia's
       Life rules, clearer messages; tested with descriptions written beforehand
 - [x] Leaving out a sentence that is not understood, with a button and a warning when it may be a rule
+- [x] Everyday wording: "never die", "at least half", "does not have", fractions, a count that goes
+      on from the sentence before, a question for a missing cell type, reasons for Langton's Ant &
+      co.
 - [ ] Typo tolerance: fuzzy matching of keywords and state names ("neighbors", "alvie")
 
 ## Release - Final presentation (L14, 15 Jan 2027)
 
 - [x] End-to-end check of every example automaton through the GUI (2 January)
-- [ ] Performance limits (max grid size / generations) and clear messages when hit
+- [x] Performance limits (max grid size / generations) and clear messages when hit
+- [x] Progress and *Stop* for long runs
+- [x] Tests and style checks on GitHub for every pull request
 - [x] More known automata: HighLife, Seeds and Wireworld, each with a starting pattern of its own
 - [x] GIF export of a run, for the slides and the README
 - [ ] *Stretch:* Langton's Ant or Sandpile
 - [x] README: complete installation, configuration and usage; features of Sprint 4
-- [ ] README screenshots: retake the changed ones, add the *Describe* page (close to the deadline)
+- [x] README screenshots: retaken, with the *Describe* page (retake what still changes)
 - [ ] PROMPTS.md complete for every member; AI usage section final
 - [ ] Presentation slides + live demo script

@@ -16,6 +16,7 @@ from cellab.ui.run_logic import (
     build_world,
     cell_size,
     chart_colors,
+    culture,
     default_world,
     drawing_text,
     drawing_world,
@@ -380,3 +381,9 @@ def test_space_time_computes_each_generation_once(monkeypatch):
     )
     np.testing.assert_array_equal(space_time(run, 60), space_time(whole, 60))
     assert len(steps) < 60
+
+
+@pytest.mark.parametrize("preset_id", ["forest-fire-lightning", "sir-epidemic-chances"])
+def test_the_dish_of_random_rules_is_the_same_every_time(preset_id):
+    automaton = preset(preset_id)
+    assert (culture(automaton) == culture(automaton)).all()

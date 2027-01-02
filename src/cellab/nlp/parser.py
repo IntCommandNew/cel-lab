@@ -13,7 +13,7 @@ from cellab.nlp.normalize import Sentence, sentences
 from cellab.nlp.result import UNREAD, ParseResult, Span
 from cellab.nlp.rules import read_rules
 from cellab.nlp.start import pattern_note
-from cellab.nlp.suggest import Explainer, out_of_scope
+from cellab.nlp.suggest import Explainer, not_here, out_of_scope
 from cellab.nlp.world import World, read_world
 
 MAX_EXPLAINED_LENGTH = 200  # characters; every trial reads the sentence again
@@ -40,6 +40,14 @@ def _explain(world: World, found: list[Sentence], unread: list[Sentence], explai
             continue
         if number >= explained:
             world.problem(f'Not understood: "{words}".')
+            continue
+        if missing := not_here(sentence):
+            why, instead = missing
+            place = sentence.start, sentence.end
+            offers = [(f"Use {name}", [(*place, name)]) for name in instead] if not names else ()
+            world.problem(f'"{words}": {why}.', offers=offers)
+            world.refused = world.refused or not names  # the cell types are not what is missing
+            may_leave_out(sentence)
             continue
         # "Otherwise it dies" is only readable after the sentence it continues.
         at = found.index(sentence)

@@ -51,6 +51,9 @@ CelLab marks what it read each phrase as and shows the result in its own words: 
 grid, the rules and the starting world. It also lists what it filled in, here the neighbours: the 8
 surrounding cells. Run it and the gun fires a glider every 30 generations.
 
+![The Describe page: the text with every phrase marked, how it was read, and the glider gun after 120
+generations](docs/screenshots/describe-slip.png)
+
 Everything you can write, with examples, is in the **[language guide](docs/LANGUAGE.md)**.
 
 ## Team
@@ -82,7 +85,8 @@ Everything you can write, with examples, is in the **[language guide](docs/LANGU
 - **Initial worlds** typed as text or drawn on the grid, generated randomly (seeded, with
   probabilities per state) or built from patterns. A generated world can be edited by drawing.
 - **Simulation** on grids of up to 1000 x 1000 cells, with playback and configurable
-  history: keep all, every *k*-th, or only the final generation.
+  history: keep all, every *k*-th, or only the final generation. Long runs show their progress and
+  can be stopped and continued.
 - **Analysis - all five questions:**
   1. What is the state after *N* iterations?
   2. When does the system become stable?
@@ -284,6 +288,9 @@ git checkout -b feature/<short-name>         # or fix/... , docs/...
 # ... work, commit (including the PROMPTS.md entries for your prompts) ...
 git push -u origin feature/<short-name>      # then open a pull request into main on GitHub
 ```
+
+GitHub runs the tests and the style checks on every pull request
+(`.github/workflows/checks.yml`); look at their result before merging.
 
 After merging, GitHub deletes the branch automatically; locally run `git checkout main`,
 `git pull` and `git branch -d feature/<short-name>`.

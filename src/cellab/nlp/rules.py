@@ -87,6 +87,18 @@ _COMMENT = re.compile(
 )
 
 
+# "Live cells never die", "a dead cell does not become alive if ..."; then a verb or a cell type.
+_NOT = r" (?:(?:will |can )?never|(?:does|do|will|can) not) "
+_NOT_VERBS = {
+    r"dies?|be killed": "dead",
+    r"be born|comes? (?:to life|alive)": "alive",
+    r"(?:catch(?:es)?|goes? up in) fire|ignites?|burns?": "fire",
+    r"recovers?": "recovered",
+    r"freezes?": "frozen",
+}
+_TOO = re.compile(r",? (?:too|as well)(?=$|,| (?:if|when|whenever|with)\b)")  # "it dies too"
+
+
 @dataclass(frozen=True)
 class _Event:
     """What happens to cells in `state`: they become `to` (`to == state`: they stay)."""
@@ -186,7 +198,8 @@ class RuleReader:
             "(?:that|which) (?:is|are)", "(?:(?:that|which) )?(?:is|are)(?: an?)?"
         )
         if_first = (
-            rf"{_LEAD}(?:if|when|whenever) {subject}(?:,?(?: and)? (?P<c1>(?:has|have|is|are) .+?)"
+            rf"{_LEAD}(?:if|when|whenever) {subject}(?:,?(?: and)? "
+            r"(?P<c1>(?:has|have|is|are|(?:does|do) not) .+?)"
             r"|(?P<alone>)),? "
             rf"(?:then )?(?:it|they) {action}{_TIME}"
         )
@@ -203,6 +216,14 @@ class RuleReader:
             r" (?:grows?(?: back)?|appears?|sprouts?) (?:on|in|at)"
             rf" (?:(?:an?|the) )?(?P<old>{state})(?: cells?)?"
         )
+        self.about_it = re.compile(rf"{_LEAD}(?:{_IF} )?(?:it|they)\b")
+        self.never = re.compile(
+            rf"(?P<who>{_LEAD}{det}(?:(?P<state>{state})(?: cells?)?|(?P<it>it|they))"
+            rf"(?:,? {having} .+?,?)?){_NOT}"
+            rf"(?:(?P<verb>{'|'.join(_NOT_VERBS)})"
+            rf"|(?:becomes|turns?|gets?|changes?(?: to)?) (?:(?:an?|the) )?(?P<to>{state})"
+            r"(?: cells?)?)\b"
+        )
         self.or_else = re.compile(rf"otherwise,? (?:(?:an?|the) )?(?P<else>{state})(?: cells?)?")
         return re.compile(clause), re.compile(if_first)
 
@@ -216,7 +237,9 @@ class RuleReader:
             sentence = sentence.spliced(*comment.span(), "")
         if not sentence.text.strip():
             return True  # "(Overcrowding)": only a reason
-        self.drawn, self.counted = [], None
+        self.drawn = []
+        if not self.about_it.match(sentence.text):  # else "it dies with 4" counts the same cells
+            self.counted = None
         for text, chance in ((sentence, None), take_chance(sentence) or (None, None)):
             if text and (moves := self.majority.read(text.text) or self.cycle.read(text.text)):
                 self._add_moves(sentence, moves, chance)
@@ -268,6 +291,19 @@ class RuleReader:
                 del self.events[before[0] :]
                 self.subject, self.counted, self.became = before[1:]
         return None
+
+    def _stays(self, never: re.Match) -> str | None:
+        """The state of cells that "never die": with two cell types, not changing into the other
+        one is staying. With more, what they do instead was not said."""
+        it = self.subject[0] if self.subject and len(self.subject) == 1 else None
+        state = self.words[never["state"]] if never["state"] else it
+        if word := never["to"]:
+            target = self.words[word]
+        else:
+            verb = next(w for p, w in _NOT_VERBS.items() if re.fullmatch(p, never["verb"]))
+            target = self.words.get(verb)
+        others = [name for name in self.names if name != state]
+        return state if state and others == [target] else None
 
     def _subjects(self, match: re.Match) -> list[str] | None:
         """The states the clause is about; None = "it" with nothing before it."""
@@ -321,6 +357,13 @@ class RuleReader:
         )
         clause, chance = take_chance(clause) or (clause, None)
         text = clause.text
+        if too := _TOO.search(text):
+            clause = clause.spliced(*too.span(), "")
+            text = clause.text
+        never = None if chance or " unless " in text else self.never.match(text)
+        if never and (stays := self._stays(never)):
+            clause = clause.spliced(never.end("who"), never.end(), f" stays {stays}")
+            text = clause.text
         drawn, self.drawn = self.drawn, []
         if drawn and (short := self.short.fullmatch(text)):
             return self._read_short(short, chance, drawn, whole)
@@ -367,7 +410,7 @@ class RuleReader:
         elif implied and lives and alive and (self.became == [alive] or set(states) == all_states):
             states = [alive]
 
-        conditions = []
+        conditions, reused = [], []
         counted = self.counted
         spans = [Span(*whole, "rule")]
         if chance:
@@ -376,8 +419,12 @@ class RuleReader:
             if groups.get(group):
                 condition = self.conditions.read(groups[group])
                 if condition is None and counted and re.search(NUMBER, groups[group]):
-                    bare = read_quantity(groups[group])  # the same neighbours as before
+                    number = re.sub(r"^(?:(?:it|they) )?(?:has|have) ", "", groups[group])
+                    bare = read_quantity(number)  # the same neighbours as before
                     condition = bare and {"count": counted, **bare}
+                    if condition and start == 0:  # from the sentence before
+                        named = " or ".join([counted] if isinstance(counted, str) else counted)
+                        reused.append(f'"{number}" is read as {number} {named} neighbours.')
                 if condition is None:
                     return None
                 counted = condition.get("count")
@@ -391,6 +438,8 @@ class RuleReader:
         if len(conditions) == 1:
             when = conditions[0]
 
+        for notice in reused:
+            self.world.problem(notice, "info")
         general = not later and (bool(match["any"]) or everything_else or (implied and birth))
         born = False
         target: str | None = None
@@ -421,7 +470,8 @@ class RuleReader:
                 f"are {target} already.",
                 "info",
             )
-        explicit = not (general and (match["to"] or match["verb"]))
+        everyone = general or (implied and set(states) == all_states)  # "a cell ... It dies if"
+        explicit = not (everyone and (match["to"] or match["verb"]))
         value = self._value(chance)
         new = [
             _Event(
