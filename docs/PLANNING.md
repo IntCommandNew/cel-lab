@@ -222,7 +222,7 @@ the quality of the parser is what counts.
 
 ## Release - Final presentation (L14, 15 Jan 2027)
 
-- [ ] End-to-end check of every example automaton through the GUI
+- [x] End-to-end check of every example automaton through the GUI (2 January)
 - [ ] Performance limits (max grid size / generations) and clear messages when hit
 - [x] More known automata: HighLife, Seeds and Wireworld, each with a starting pattern of its own
 - [x] GIF export of a run, for the slides and the README

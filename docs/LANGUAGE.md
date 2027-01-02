@@ -105,6 +105,7 @@ To name the automaton, write `Call it Night Sky.` Settings can follow after a co
 | `The world is a torus.` | 40 x 30, edges wrap around |
 | `A 20 by 30 grid whose edges do not wrap.` | 20 x 30, cells outside the grid count as dead |
 | `The edges do not wrap.` | 40 x 30, cells outside the grid count as dead |
+| `Non-periodic edges.` | 40 x 30, cells outside the grid count as dead |
 | `Cells outside the grid are alive.` | 40 x 30, cells outside the grid count as alive |
 
 Width and height go from 1 to 1000. A number of cells ("the grid has 100 cells") is not enough: say
@@ -391,6 +392,8 @@ some have to be said differently:
 | `Run it for 100 generations.` | That is not part of the automaton: choose it next to the Run button. |
 | `Start with 10 alive cells.` | Only shares work, not exact numbers: `Start with 1% alive cells at random.` |
 | `Start with one alive cell at row 5.` | A place needs a row and a column: `Start with one alive cell at row 5, column 8.` |
+| `Start with live cells in the top left corner.` | Say how many: `Start with one alive cell in the top left corner.` |
+| `Start with a 10 x 10 block of live cells.` | Shapes have no size to choose. Draw it in rows, or paint it with *Draw* in step 2. |
 | `Start with two gliders.` | Say where each one goes: `Start with a glider at row 2, column 2 and a glider at row 12, column 12.` |
 | `Start with a rotated glider.` | Named patterns can not be turned or mirrored: draw it in rows, or paint it with *Draw* in step 2. |
 | `Start with a glider and 20% alive cells at random.` | A pattern can not be put on a random world: `Start with a glider.` or `Start with 20% alive cells at random.` |

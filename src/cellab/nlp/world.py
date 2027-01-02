@@ -37,7 +37,10 @@ N = NUMBER
 _NOT_NAMES = (
     "the|and|or|nor|cells?|each|every|either|neither|both|not|no|in|with|of|its?|is|are|if|when|"
     "where|which|that|there|all|any|only|by|from|to|for|neighbours?|becomes|has|have|otherwise|as|called|named|"
-    "rows?|columns?|edges?|borders?|boundary|boundaries|rules?"
+    "rows?|columns?|edges?|borders?|boundary|boundaries|rules?|"
+    # settings after the list: "red, green, blue, threshold 3, 30 x 30, periodic"
+    rf"(?:threshold|radius|seed)(?: of| is|:)? ?{N}|{N} ?(?:x|by) ?{N}|"
+    "torus|toroidal|periodic|non-periodic|wraps?|wrapping"
 )
 _NAME = rf"(?:an? )?(?!(?:{_NOT_NAMES})\b)[a-z0-9][a-z0-9_-]*\b"
 _LONG_NAME = rf"{_NAME}(?: (?!(?:{_NOT_NAMES}|on)\b)[a-z0-9][a-z0-9_-]*\b){{0,2}}"
@@ -107,7 +110,9 @@ STATES = tuple(
         r"(?: always)? (?:can be|may be|must be|is|are|(?:holds?|has|have) (?:the )?"
         rf"(?:state|opinion|colour|value))(?: always)?(?: either)? {_list_of(_NAME)}",
         # "a row of 81 cells, each dead or alive"
-        rf"{_CLAUSE}each (?:either )?{_list_of(_NAME)}",
+        # but not "each step, a live cell ..." or "each red or green cell becomes ..."
+        rf"{_CLAUSE}each (?!(?:generation|step|turn|tick|time)\b)(?:either )?{_list_of(_NAME)}"
+        r"(?=$|,| (?:and|on|in|with) )",
         # "a torus of susceptible, infected and recovered cells"
         rf"\bof {_list_of(_NAME)} cells\b",
     )
@@ -242,8 +247,8 @@ class World:
         offers = []
         first = self.said_at.get(fact)
         # Only between words that say the same kind of thing: "60 wide" can not replace
-        # "40 by 30" without losing the height.
-        if first and first[2] == facts:
+        # "40 by 30" without losing the height. Two kinds of start are never the same kind.
+        if first and first[2] == facts and facts != {"start"}:
             a, b = first[:2]
             old, new = self.text[a:b], self.text[start:end]
             if "\n" not in old + new:
@@ -377,6 +382,8 @@ def _phrases(words: dict[str, str], one_row: bool = False) -> list[_Phrase]:
 
     wrap = r"wrap(?:s|ping)?(?: around)?"
     add("edges", rf"\b(?:does not|do not|not|without|never|no) {wrap}\b", {"wrap": False})
+    around = rf"(?:{wrap}|torus|toroidal|periodic)"
+    add("edges", rf"\b(?:non[- ]?|not (?:a )?){around}\b", {"wrap": False})
     add("edges", rf"\b(?:{wrap}|torus|toroidal|periodic)\b", {"wrap": True})
     add("edges", r"\b(?:edges|borders|sides) (?:are )?(?:connected|joined)\b", {"wrap": True})
 

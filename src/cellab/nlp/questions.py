@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from cellab.nlp.parser import parse
-from cellab.nlp.result import Offer, ParseResult
+from cellab.nlp.result import UNREAD, Offer, ParseResult
 
 MAX_TRIED = 12  # answers of each sort; each is one more reading of the whole text
 
@@ -38,6 +38,10 @@ def _trouble(result: ParseResult) -> tuple[int, int]:
     return len(result.errors), len(result.warnings)
 
 
+def _unread(result: ParseResult) -> int:
+    return sum(span.kind == UNREAD for span in result.spans)
+
+
 def questions(result: ParseResult) -> list[Question]:
     """The questions the text leaves open, in the order of its issues."""
     before = _trouble(result)
@@ -47,7 +51,8 @@ def questions(result: ParseResult) -> list[Question]:
     leaving = [offer for offer in result.offers if offer.leaves_out]
     for offer in settling[:MAX_TRIED] + leaving[:MAX_TRIED]:
         text = _edited(result.text, offer)
-        if _trouble(parse(text, explain=not offer.leaves_out)) < before:
+        tried = parse(text, explain=not offer.leaves_out)
+        if _trouble(tried) < before and _unread(tried) <= _unread(result):
             answer = Answer(offer.label, text, offer.note)
             if offer.leaves_out:
                 without.setdefault(offer.message, answer)

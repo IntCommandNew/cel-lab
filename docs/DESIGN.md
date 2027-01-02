@@ -242,7 +242,8 @@ A run can be reloaded to browse it, recompute missing generations, re-run analys
 the simulation exactly where it stopped. Damaged or incomplete folders give a clear error; a folder
 whose JSON files cannot be read is skipped in run listings, one whose other data is damaged is
 listed as *Damaged* with an empty dish. A save writes the new files next to the old ones and gives
-them their names only when all are complete, so a save that fails leaves the saved run as it was.
+them their names only when all are complete; if one can not be replaced (on Windows, when another
+program has it open) the others are put back. So a save that fails leaves the saved run as it was.
 The automaton's name is cut to 60 characters in the folder's name. As an indication, 1001
 generations of a 40 x 30 Game of Life take about 35 KB. Answers to analysis questions are kept in
 `experiment.json` (`"analyses"`, oldest first; their grids are recomputed, not saved); folders saved
@@ -307,7 +308,8 @@ error there is no automaton.
 
 **Questions** (`nlp/questions.py`): a problem can carry *offers*, possible answers made of a label
 and edits of the original text. `questions(result)` parses the text with each one applied and gives
-out only those that leave fewer problems, so an answer never leads nowhere. Nothing is remembered
+out only those that leave fewer problems and no new unread sentence, so an answer never leads
+nowhere. Two different kinds of start are never swapped for each other. Nothing is remembered
 outside the text, and `parse` still reports an error until one is chosen. Several meanings: which
 neighbours; "and" with "or" (a sentence for each case, in both readings); "otherwise" after a
 condition with a chance; two values for the same thing. One known correction: a typo, an exact
@@ -355,7 +357,9 @@ accepted with two states, because rules can not compare counts. "Rule 1: ..." (o
 colon) numbers a sentence; it is not elementary rule 1. A cyclic automaton without a threshold gets
 2, reported as a default. After a change, "then it", "and later" and a bare "and becomes c" speak of
 what the cells have become ("a becomes b and then c": b becomes c; decided on 1 January), "otherwise
-it" and "and becomes c if ..." of what they were. "5 by 5 neighbourhood" counts the cell itself:
+it" and "and becomes c if ..." of what they were. When "it" can not change into the named type,
+because it is that type already ("a dead cell becomes alive ... It dies with 4"), it is also what the
+cells have become, and a notice says so. "5 by 5 neighbourhood" counts the cell itself:
 radius 2. A number of cells is the neighbourhood only when the sentence speaks of neighbours,
 looking or counting; a grid needs its width and height. The minus sign of a number is never skipped.
 
@@ -408,14 +412,15 @@ column, counted from 1, of its top-left cell, a corner, or the centre. One thing
 goes in the centre, which is reported; with several, each needs a place. The result is stored as the
 rows of the whole grid, so the engine, the JSON form and saved runs know nothing about names.
 Errors, never guesses: a pattern that does not fit or overlaps another one, "two gliders" without
-places, a row without a column, a turned pattern, a pattern on a random world. Buttons settle "at
-(5, 7)" (which one is the row?) and the cell type when there are more than two. If the rules do not
-do what B3/S23 does, however they are written, a notice says that the pattern may behave
-differently. The way back (`patterns.pieces_in`) finds the named patterns in a drawing of the whole
-grid: up to 6 pieces, at most 2 of them single cells; anything else is told as the rows of the part
-that is not empty, and its place. In a drawn
-pattern "." is the default state, "#" or "1" the other of two states, and the first letter of a
-state's name works too when no other state starts with it.
+places, "live cells" in a place without a number, a row without a column, a turned pattern, a shape
+with a size ("a 10 x 10 block", which is not the size of the grid), a pattern on a random world.
+Buttons settle "at (5, 7)" (which one is the row?) and the cell type when there are more than two.
+If the rules do not do what B3/S23 does, however they are written, a notice says that the pattern
+may behave differently. The way back (`patterns.pieces_in`) finds the named patterns in a drawing of
+the whole grid: up to 6 pieces, at most 2 of them single cells; anything else is told as the rows of
+the part that is not empty, and its place. In a drawn pattern "." is the default state, "#" or "1"
+the other of two states, and the first letter of a state's name works too when no other state starts
+with it.
 
 **Canonical English** (`model.to_english`, checked by `nlp.in_english`, `nlp/readback.py`): the way
 back, one sentence per fact: name, cell types, grid, neighbours, rules, start. `in_english` parses

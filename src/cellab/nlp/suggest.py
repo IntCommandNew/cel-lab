@@ -110,7 +110,7 @@ _NO_STATE = frozenset(
 # no "with".
 _NO_TYPO = frozenset(
     ["without", "after", "before", "until", "except", "never", "neither", "nor", "nothing", "none"]
-    + ["cannot", "unlike", "within", "inside", "beside", "besides"]
+    + ["cannot", "non", "unlike", "within", "inside", "beside", "besides"]
 )
 _VAGUE = re.compile(r"\b(?:lots|many|few|some|several|most|mostly)\b")
 

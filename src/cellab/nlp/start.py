@@ -81,6 +81,8 @@ _SPOT = (
     r"(?:[- ]hand)?(?: corner)?"
     rf"(?: of (?:the|a) {_WORLD})?)"
 )
+# "a 10x10 block": a size that is not the grid's
+_AREA = r"(?:square|rectangle|patch|area|region|cluster|blob)"
 _ONE = r"(?:(?:only|just|exactly) )?(?:(?:an?|one|1|the) )?"
 
 
@@ -196,6 +198,13 @@ class StartReader:
         self.patterns = [
             (kind, re.compile(pattern))
             for kind, pattern in (
+                (
+                    "sized",
+                    rf"{N} ?(?:by|x) ?{N}(?: cells?)? (?:(?:{names})(?![\w-]) )?"
+                    rf"(?:(?:{'|'.join(self.named.values()) or _AREA})\b|{_AREA}(?= of (?:{names})"
+                    rf"(?![\w-])))(?: of (?:{names})(?![\w-])(?: cells?\b)?)?"
+                    rf"(?:,? (?:{_SPOT}|{_CENTRE}))?",
+                ),
                 *(
                     (
                         f"piece {name}",
@@ -209,7 +218,7 @@ class StartReader:
                 ),
                 (
                     f"piece {CELL}",
-                    rf"\b{_ONE}(?:another )?(?:(?:single|lone) )?(?P<name>{state})"
+                    rf"\b(?P<one>{_ONE}(?:another )?(?:(?:single|lone) )?)(?P<name>{state})"
                     rf"(?P<spot>,? {_SPOT})",
                 ),
                 ("spot", _SPOT),
@@ -285,7 +294,7 @@ class StartReader:
                         share=read_share(groups["share"]) if groups.get("share") else 0.0,
                         number=read_number(groups["number"]) if groups.get("number") else 0,
                         name=kind.partition(" ")[2],
-                        many=_several(groups),
+                        many=_several(groups) or self._plural(groups),
                         spot=_spot(groups),
                         named_end=match.end("name") if "name" in groups else 0,
                         spot_start=match.start("spot") if groups.get("spot") else 0,
@@ -296,6 +305,17 @@ class StartReader:
         if "mention" in kinds and not kinds & {"random", "equal"}:
             return text, []  # "start with alive cells": how many?
         return text, found
+
+    def _plural(self, groups: dict) -> bool:
+        """ "Live cells at row 5": no number, and more than one."""
+        if "one" not in groups or groups["one"].strip() not in ("", "the"):
+            return False
+        word = groups["state"]
+        ending = next((e for e in ("ies", "es", "s") if word.endswith(e)), None)
+        alone = word.removesuffix("ies") + "y" if ending == "ies" else word
+        singular = {alone, word.removesuffix("es"), word.removesuffix("s")} - {word}
+        same = any(self.words.get(w) == self.words[word] for w in singular)
+        return groups["name"].endswith(" cells") or bool(ending and same)
 
 
 def _several(groups: dict) -> bool:
@@ -312,6 +332,13 @@ def tell_start(world, found: list[Found], where) -> None:
         place = where(f.start, f.end)
         words = world.quote(*place)
         state = f.states[0] if f.states else None
+        if f.kind == "sized":
+            world.problem(
+                f'"{words}": a shape in the start can not be given a size. Draw it in rows under '
+                '"Start with this pattern:", or paint it with Draw in step 2.'
+            )
+            world.spans.append(Span(*place, PROBLEM))
+            continue
         if f.kind == "spot":  # of the rows under the sentence
             start.spot = f.spot
             world.said.setdefault("start_spot", words)
@@ -565,7 +592,12 @@ def _pieces(world, definition: dict, notice, problem) -> dict | None:
     for t in told:
         words, name = world.quote(*t.place), t.name
         state = t.state or (others[0] if len(others) == 1 else None)
-        if t.many:
+        if t.many and name == CELL:
+            problem(
+                f'"{words}": say how many cells and where each one goes, for example "one '
+                f'{state or "alive"} cell at row 5, column 5".'
+            )
+        elif t.many:
             problem(
                 f'"{words}": say where each one goes, for example "a {name} at row 2, column 2 and '
                 f'a {name} at row 12, column 12".'

@@ -59,7 +59,7 @@ _THEN = r"(?:then|later(?: on)?|afterwards?|after (?:that|this)|eventually)"
 _LEAD = (
     r"(?:(?:(?:the )?rules?(?: are)?|births?|survival|deaths?) ?: ?)?"
     rf"(?:(?:similarly|also|finally|{_THEN}|and|but"
-    r"|(?:in|at) (?:each|every) (?:generation|step|turn|tick)),? )*"
+    r"|(?:(?:in|at) )?(?:each|every) (?:generation|step|turn|tick)),? )*"
 )
 # A longer sentence is not a rule, and matching one could take minutes.
 MAX_LENGTH = 500  # characters
@@ -152,7 +152,9 @@ class RuleReader:
         state = "|".join(re.escape(w) for w in sorted(self.words, key=len, reverse=True))
         one = rf"(?:(?:an?|the) )?(?:{state})"
         other = r"(?:all |any |every |the )?(?:other|remaining)"
-        det = rf"(?:(?P<other>{other} )|(?:an?|any|every|each|all|the) )?"
+        # "A cells become B": with a cell type called "a" that is no article
+        an = r"an?(?! (?:cells|ones)\b)" if {"a", "an"} & self.words.keys() else "an?"
+        det = rf"(?:(?P<other>{other} )|(?:{an}|any|every|each|all|the) )?"
         cells = "cells?" if "one" in self.words else "cells?|ones?"  # "one becomes two"
         subject = (
             rf"{det}(?:cells? (?:with (?:opinion|state|value|colour)|in(?: the)?(?: state)?"
@@ -212,6 +214,8 @@ class RuleReader:
             return False
         for comment in reversed(list(_COMMENT.finditer(sentence.text))):
             sentence = sentence.spliced(*comment.span(), "")
+        if not sentence.text.strip():
+            return True  # "(Overcrowding)": only a reason
         self.drawn, self.counted = [], None
         for text, chance in ((sentence, None), take_chance(sentence) or (None, None)):
             if text and (moves := self.majority.read(text.text) or self.cycle.read(text.text)):
@@ -289,8 +293,10 @@ class RuleReader:
         after = _AFTER.match(text)
         bare = not first and not chance and not any(groups.get(g) for g in ("c1", "c2", "c3"))
         target = self._target(match)
-        if not after and not first and not match["any"] and self.subject == [target]:
-            # "a dead cell with 3 ... is born and dies with 4": dead cells can not die
+        again = not first or (match["it"] and match["verb"] not in ("live", "lives"))
+        if not after and again and not match["any"] and self.subject == [target]:
+            # "a dead cell with 3 ... is born and dies with 4": dead cells can not die. The same
+            # for a sentence of its own, "It dies with 4".
             return None if match["stay"] else self.became
         if not after and (not bare or match["any"]):
             return None
@@ -409,6 +415,12 @@ class RuleReader:
                 )
         elif general and match["keep"].startswith(("surviv", "live")) and "alive" in self.words:
             states = [self.words["alive"]]
+        if later and start == 0 and not _AFTER.match(text) and self.subject == [target]:
+            self.world.problem(
+                f'"{words}" is read as being about {" and ".join(later)} cells: {target} cells '
+                f"are {target} already.",
+                "info",
+            )
         explicit = not (general and (match["to"] or match["verb"]))
         value = self._value(chance)
         new = [
